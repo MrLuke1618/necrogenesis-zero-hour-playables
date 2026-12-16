@@ -2533,7 +2533,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         onClose={onClose}
         footerLeft={loadoutFooterLeft}
         footerRight={loadoutFooterRight}>
-        <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll lg:overflow-hidden touch-auto grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+        <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll lg:overflow-hidden touch-auto grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
           {/* LEFT ZONE — ON-BODY CONTAINMENT BAY, HOLSTERS, ATTIRE & LIVE STATS */}
           <div
             className="lg:col-span-6 pr-0.5 touch-auto"
@@ -2547,7 +2547,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               gap: '8px',
             }}>
             <div
-              className="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch"
+              className="grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch"
               style={{
                 flex: 1,
                 minHeight: 0,
@@ -3451,7 +3451,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
             )}
 
-            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll pr-0.5 touch-auto grid grid-cols-3 sm:grid-cols-4 gap-2 content-start">
+            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll pr-0.5 touch-auto grid grid-cols-3 grid-cols-1 gap-2 content-start">
               {inventory.map((slot, idx) => {
                 const isSelected =
                   selectedFocus.zone === 'backpack' &&
@@ -3819,7 +3819,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               <span className="text-[#F8FAFC]">{bp.name.toUpperCase()}</span>
             </div>
           }>
-          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
             <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-3 flex flex-col min-h-0 gap-2">
               <div
                 className="flex items-center justify-between gap-2 text-[11px] font-bold"
@@ -4419,7 +4419,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               • 4-ROOM SANDBOX CLUSTER
             </div>
           }>
-          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-stretch">
+          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
             <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-3 flex flex-col min-h-0 gap-2 overflow-hidden">
               <div
                 className="flex items-center justify-between text-[11px] font-bold shrink-0"
@@ -5171,7 +5171,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         onClose={onClose}
         footerLeft={mapFooterLeft}
         footerRight={mapFooterRight}>
-        <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+        <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
           {/* LEFT: DEDICATED HEADER + AUTO-FIT BLUEPRINT CANVAS + DEDICATED FOOTER */}
           <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-2 flex flex-col min-h-0 overflow-hidden justify-between gap-1.5">
               {/* DEDICATED FLEX HEADER BAR ABOVE MAP CANVAS (NEVER FLOATS OVER ROOMS) */}
@@ -6392,8 +6392,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             aria-label="Evidence Archive Categories"
             className={`shrink-0 grid grid-cols-2 ${
               ngPlusActive || discoveredAnomalies.length > 0
-                ? 'sm:grid-cols-6'
-                : 'sm:grid-cols-5'
+                ? 'grid-cols-1'
+                : 'grid-cols-1'
             } gap-1.5 mb-2.5 border-b border-[#1E293B] pb-2`}>
             <button
               type="button"
@@ -6558,7 +6558,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           </div>
 
           {isAnomalyTab ? (
-            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1 grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1 grid grid-cols-1 grid-cols-1 gap-2.5">
               {anomalyEntries.map((an) => (
                 <div
                   key={an.id}
@@ -6604,7 +6604,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               ))}
             </div>
           ) : isRadioTab ? (
-            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
               {/* LEFT: 12 OVERLORD RADIO INTEL LOGS + CLUE KEY */}
               <div className="lg:col-span-4 bg-[#060A10] border border-slate-800 rounded p-2 flex flex-col min-h-0 overflow-hidden gap-2">
                 <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 flex flex-col gap-1.5">
@@ -6759,7 +6759,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
             </div>
           ) : (
-            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-2.5 items-stretch">
+            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
               <div className="lg:col-span-4 bg-[#060A10] border border-slate-800 rounded p-2 flex flex-col min-h-0 overflow-hidden gap-1.5">
                 <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 flex flex-col gap-1.5">
                   {tabEntries.map((entry) => {
@@ -7455,7 +7455,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </strong>
               !
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 grid-cols-1 gap-3">
               <button
                 type="button"
                 onClick={onClose}
@@ -7537,7 +7537,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           </button>
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
-          <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4">
             <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2 text-[13px]">
               <div className="text-[12px] font-bold text-[#22D3EE] tracking-widest border-b border-[#1E293B] pb-1.5">
                 EXTRACTION READINESS BRIEFING
@@ -7634,7 +7634,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <span>SYNCED ACROSS 1F BREAKROOM · B1 DARKROOM · B2 BUNK</span>
           )
         }>
-        <div className="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
+        <div className="flex-1 min-h-0 grid grid-cols-1 grid-cols-1 gap-4 h-full">
           <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col min-h-0">
             <div className="shrink-0 text-xs font-bold text-[#22D3EE] mb-2 tracking-wider">
               {t('tactical.backpackVaultTitle')} ({inventory.length})
@@ -7711,7 +7711,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           )
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
-          <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 gap-4 items-stretch">
+          <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4 items-stretch">
             <div className="md:col-span-7 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2.5 text-[13px]">
               <div className="flex items-center justify-between font-bold text-slate-200 border-b border-[#1E293B] pb-2">
                 <span className="text-[#22D3EE]">FACILITY PROGRESS</span>
@@ -8010,7 +8010,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           )
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
-          <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4 items-center">
             <div className="md:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3">
               <div className="grid grid-cols-4 gap-2 bg-[#0C121C] border border-[#1E293B] rounded p-2.5">
                 {[0, 1, 2, 3].map((pos) => {
@@ -8160,7 +8160,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           )
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
-          <div className="w-full max-w-3xl grid grid-cols-1 md:grid-cols-12 gap-4">
+          <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4">
             <div className="md:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3 text-[13px]">
               <div className="flex items-center justify-between font-bold">
                 <span className="text-slate-300">CHAMBER OXYGEN GAUGE</span>
@@ -8272,7 +8272,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <span>SELECT TEST SPECIMEN TO DEPLOY IN EAST PIT</span>
           )
         }>
-        <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto grid grid-cols-1 sm:grid-cols-3 gap-3 content-center">
+        <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto grid grid-cols-1 grid-cols-1 gap-3 content-center">
           {waves.map((wv) => (
             <button
               key={wv.id}
@@ -8454,7 +8454,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           </span>
         }>
         <div className="h-full overflow-y-auto dark-scroll touch-auto pr-1 flex items-center justify-center">
-          <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+          <div className="w-full grid grid-cols-1 grid-cols-1 gap-4 items-stretch">
             {cards.map((card, idx) => (
               <button
                 key={card.id}

@@ -84,67 +84,61 @@ export const TacticalModalShell: React.FC<TacticalModalShellProps> = ({
             : undefined
         }
         className="w-[min(516px,95vw)] h-[min(864px,calc(100dvh-88px))] max-w-[516px] max-h-[calc(100dvh-88px)] flex flex-col overflow-hidden rounded-lg bg-[#0A0F18] border border-[#1E293B] shadow-2xl text-[#F8FAFC]">
-        {/* FIXED HEADER ZONE (min-h-16 shrink-0) */}
-        <header className="min-h-16 shrink-0 border-b border-[#1E293B] bg-[#06090F]/80 px-4 md:px-5 py-2 flex items-center justify-between gap-2.5">
-          <div
-            className={`flex items-center gap-2 min-w-0 ${
-              headerTabs
-                ? 'shrink-0 max-w-[36%]'
-                : 'shrink-0 max-w-[56%] sm:max-w-[50%]'
-            }`}>
-            {icon && (
-              <span className="shrink-0 flex items-center justify-center text-[#22D3EE]">
-                {icon}
-              </span>
-            )}
-            <div className="min-w-0 leading-tight">
-              <h2
-                id={titleId}
-                className="text-sm sm:text-base md:text-lg font-bold tracking-wider text-[#F8FAFC] whitespace-nowrap leading-tight"
-                style={{
-                  fontFamily: DESIGN_TOKENS.fonts.display,
-                  fontWeight: 700,
-                }}>
-                {sanitizedTitle}
-              </h2>
-              {sanitizedSubtitle && (
-                <div
-                  className="text-[11px] font-semibold tracking-wider text-[#94A3B8] whitespace-normal break-words leading-tight mt-0.5"
-                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  {sanitizedSubtitle}
-                </div>
+        {/* FIXED HEADER ZONE (PORTRAIT ROW 1: TITLE + CLOSE, ROW 2: WRAPPED TABS) */}
+        <header className="shrink-0 border-b border-[#1E293B] bg-[#06090F]/80 px-3 py-2 flex flex-col gap-2">
+          <div className="w-full flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0 flex-1">
+              {icon && (
+                <span className="shrink-0 flex items-center justify-center text-[#22D3EE]">
+                  {icon}
+                </span>
+              )}
+              <div className="min-w-0 leading-tight">
+                <h2
+                  id={titleId}
+                  className="text-[15px] font-bold tracking-wider text-[#F8FAFC] leading-tight"
+                  style={{
+                    fontFamily: DESIGN_TOKENS.fonts.display,
+                    fontWeight: 700,
+                  }}>
+                  {sanitizedTitle}
+                </h2>
+                {sanitizedSubtitle && (
+                  <div
+                    className="text-[12px] font-semibold tracking-wider text-[#94A3B8] whitespace-normal break-words leading-tight mt-0.5"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                    {sanitizedSubtitle}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0">
+              {headerRight}
+              {onClose && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    onClose();
+                  }}
+                  aria-label={`${closeLabel} [ESC]`}
+                  data-guide="Close this window and return to the previous screen without losing your current progress."
+                  data-guide-key="[ESC]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                  className="min-h-[48px] min-w-[48px] px-3 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-[14px] font-bold tracking-wider text-[#E2E8F0] hover:text-[#F8FAFC] flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                  <span className="text-[14px]">{closeLabel}</span>
+                  <X size={16} className="shrink-0" />
+                </button>
               )}
             </div>
           </div>
 
           {headerTabs && (
-            <div className="flex-1 min-w-0 flex items-center overflow-x-auto md:overflow-visible no-scrollbar touch-auto">
-              <div className="mx-auto flex items-center min-w-0">
-                {headerTabs}
-              </div>
+            <div className="w-full flex flex-wrap items-center justify-center gap-1.5">
+              {headerTabs}
             </div>
           )}
-
-          <div className="flex items-center gap-2 shrink-0 ml-auto">
-            {headerRight}
-            {onClose && (
-              <button
-                type="button"
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  onClose();
-                }}
-                aria-label={`${closeLabel} [ESC]`}
-                data-guide="Close this window and return to the previous screen without losing your current progress."
-                data-guide-key="[ESC]"
-                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                className="min-h-[48px] min-w-[48px] px-3.5 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-[14px] font-bold tracking-wider text-[#E2E8F0] hover:text-[#F8FAFC] flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
-                <span className="hidden sm:inline text-[#94A3B8]">ESC /</span>
-                <span className="hidden md:inline">{closeLabel}</span>
-                <X size={15} className="shrink-0" />
-              </button>
-            )}
-          </div>
         </header>
 
         {/* ROLE-ADAPTIVE BODY ZONE (flex-1 min-h-0 overflow-hidden) */}

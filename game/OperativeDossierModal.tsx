@@ -1035,12 +1035,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       `}</style>
 
       {/* Layer 1 — Full-Bleed Backdrop Art + Directional Cinematic Scrim + CRT Scanlines */}
-      <img
-        src={ASSET_URLS.sector09_menu_backdrop_bg}
-        alt=""
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full object-cover opacity-80 brightness-110 contrast-[1.04] scale-[1.03] ng-title-backdrop-drift will-change-transform pointer-events-none select-none"
-      />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+        <img
+          src={ASSET_URLS.sector09_menu_backdrop_bg}
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full object-cover opacity-80 brightness-110 contrast-[1.04] ng-title-backdrop-drift will-change-transform pointer-events-none select-none"
+        />
+      </div>
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none"
@@ -1066,32 +1068,31 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         }}
       />
 
-      {/* Layer 2 — Borderless Ambient Sonar Projection */}
-      <div className="hidden sm:block absolute inset-y-0 right-0 w-[60%] md:w-[68%] pointer-events-none z-0">
+      {/* Layer 2 — Borderless Ambient Sonar Projection (centered for 9:16 portrait) */}
+      <div className="block absolute inset-0 pointer-events-none z-0 opacity-75">
         <TitleSonarCanvas
           active={stage === 'TITLE' && !showArchivesModal && !showSettingsModal}
           ambient
         />
       </div>
 
-      {/* Main Hero Workspace */}
-      <main className="relative z-10 flex-1 min-h-0 overflow-y-auto no-scrollbar">
-        <div className="min-h-full w-full flex items-center px-5 sm:px-10 lg:px-14 [@media(max-height:480px)]:px-6 py-3 [@media(max-height:480px)]:py-2">
-          <div className="w-full max-w-[380px] sm:max-w-[430px] flex flex-col justify-center">
-          {/* 1. Bold Title Lockup */}
+      {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between px-4 pt-[84px] pb-6 overflow-hidden">
+        <div className="w-full max-w-[480px] mx-auto flex flex-col items-center text-center">
+          {/* 1. Bold Title Lockup (y: 92..165) */}
           <h1
             id="sector09-main-title"
-            className="font-black tracking-[0.06em] text-white leading-[0.94] whitespace-nowrap"
+            className="font-black tracking-[0.06em] text-white leading-[0.94]"
             style={{
               fontFamily: FONT_DISPLAY,
-              fontSize: 'clamp(1.75rem, min(4.5vw, 6.4vh), 3.75rem)',
+              fontSize: '32px',
               textShadow:
                 '0 2px 22px rgba(0,0,0,0.75), 0 0 24px rgba(34,211,238,0.22)',
             }}>
             NECROGENESIS
           </h1>
           <div
-            className="text-sm sm:text-base [@media(max-height:480px)]:text-xs font-bold tracking-[0.42em] text-cyan-400 uppercase mt-1.5 [@media(max-height:480px)]:mt-0.5"
+            className="text-[16px] font-bold tracking-[0.38em] text-cyan-400 uppercase mt-2"
             style={{
               fontFamily: FONT_DISPLAY,
               textShadow: '0 2px 12px rgba(0,0,0,0.75)',
@@ -1100,13 +1101,15 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           </div>
           <div
             aria-hidden="true"
-            className="w-14 h-[2px] bg-gradient-to-r from-cyan-400 to-transparent mt-3 [@media(max-height:480px)]:mt-1.5"
+            className="w-24 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent mt-3"
           />
+        </div>
 
-          {/* 2. Simple, Legible Navigation */}
+        {/* 2. Centered 480px Portrait Mode Stack (y: 190..740) */}
+        <div className="w-full max-w-[480px] mx-auto rounded-xl border border-cyan-500/35 bg-[#06090F]/82 backdrop-blur-md p-4 flex flex-col gap-3 shadow-[0_0_32px_rgba(6,9,15,0.85)]">
           <nav
             aria-label="Primary Title Navigation"
-            className="mt-6 sm:mt-7 [@media(max-height:480px)]:mt-3 flex flex-col gap-3 [@media(max-height:480px)]:gap-2">
+            className="flex flex-col gap-3">
             {hasSavedRun && onContinueSavedRun ? (
               <>
                 <button
@@ -1118,10 +1121,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     gameAudio.playConfirmSelect();
                     onContinueSavedRun();
                   }}
-                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-emerald-400 border border-emerald-400/60 backdrop-blur-md bg-[#07111C]/55 hover:bg-[#0D1E2E]/70 hover:border-emerald-300 hover:shadow-[0_0_24px_rgba(52,211,153,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                  className="w-full min-h-[52px] rounded border-l-4 border-l-emerald-400 border border-emerald-400/60 bg-[#07111C]/85 hover:bg-[#0D1E2E] px-4 py-3 text-white text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
                   <span className="flex items-center gap-3 min-w-0">
                     <Play
-                      size={16}
+                      size={18}
                       className="text-emerald-400 fill-emerald-400/30 shrink-0"
                     />
                     <span style={{fontFamily: FONT_DISPLAY}}>
@@ -1129,7 +1132,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     </span>
                   </span>
                   <ChevronRight
-                    size={17}
+                    size={18}
                     className="text-emerald-300 shrink-0"
                   />
                 </button>
@@ -1142,17 +1145,17 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     gameAudio.playConfirmSelect();
                     setStage('BRIEFING');
                   }}
-                  className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border border-cyan-500/50 backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                  className="w-full min-h-[52px] rounded border border-cyan-500/55 bg-[#070E17]/80 hover:bg-[#0D1825] px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                   <span className="flex items-center gap-3 min-w-0">
                     <Play
-                      size={16}
+                      size={18}
                       className="text-cyan-400 fill-cyan-400/25 shrink-0"
                     />
                     <span style={{fontFamily: FONT_DISPLAY}}>
                       {t('menu.storyCampaignBtn')}
                     </span>
                   </span>
-                  <ChevronRight size={17} className="text-cyan-400 shrink-0" />
+                  <ChevronRight size={18} className="text-cyan-400 shrink-0" />
                 </button>
               </>
             ) : (
@@ -1166,17 +1169,17 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   gameAudio.playConfirmSelect();
                   setStage('BRIEFING');
                 }}
-                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded border-l-4 border-l-cyan-400 border border-cyan-500/55 backdrop-blur-md bg-[#07111C]/55 hover:bg-[#0D1E2E]/70 hover:border-cyan-300 hover:shadow-[0_0_24px_rgba(34,211,238,0.2)] px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-white text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                className="w-full min-h-[54px] rounded border-l-4 border-l-cyan-400 border border-cyan-500/60 bg-[#07111C]/85 hover:bg-[#0D1E2E] px-4 py-3 text-white text-[16px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <span className="flex items-center gap-3 min-w-0">
                   <Play
-                    size={16}
+                    size={18}
                     className="text-cyan-400 fill-cyan-400/30 shrink-0"
                   />
                   <span style={{fontFamily: FONT_DISPLAY}}>
                     {t('menu.storyCampaignBtn')}
                   </span>
                 </span>
-                <ChevronRight size={17} className="text-cyan-400 shrink-0" />
+                <ChevronRight size={18} className="text-cyan-400 shrink-0" />
               </button>
             )}
 
@@ -1184,29 +1187,29 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               <button
                 type="button"
                 data-testid="training-area-button"
-                data-guide="Enter the TR-00 Training Area to test weapons, dodging, and enemy AI without risking your run."
+                data-guide="Enter the TR 00 Training Area to test weapons, dodging, and enemy AI without risking your run."
                 onClick={() => {
                   gameAudio.playConfirmSelect();
                   onStartTraining();
                 }}
-                className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-cyan-500/40 hover:border-cyan-400 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-100 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-cyan-500/45 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <span className="flex items-center gap-3 min-w-0">
-                  <Crosshair size={16} className="text-cyan-400 shrink-0" />
+                  <Crosshair size={18} className="text-cyan-400 shrink-0" />
                   <span style={{fontFamily: FONT_DISPLAY}}>
                     TRAINING AREA
                   </span>
                 </span>
                 <span
-                  className="text-xs font-mono font-semibold text-cyan-300 shrink-0"
+                  className="text-[14px] font-mono font-semibold text-cyan-300 shrink-0"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  TR-00
+                  TR 00
                 </span>
               </button>
             )}
 
             <button
               type="button"
-              data-guide="Open Archives & Records to browse unlocked endings, achievements, and lore files."
+              data-guide="Open Archives and Records to browse unlocked endings, achievements, and lore files."
               onClick={() => {
                 gameAudio.playCrispClick();
                 if (onOpenArchives) {
@@ -1215,15 +1218,15 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   setShowArchivesModal(true);
                 }
               }}
-              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+              className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
-                <BookOpen size={16} className="text-slate-300 shrink-0" />
+                <BookOpen size={18} className="text-slate-300 shrink-0" />
                 <span style={{fontFamily: FONT_DISPLAY}}>
                   {t('menu.archivesRecordsBtn')}
                 </span>
               </span>
               <span
-                className="text-xs font-mono font-semibold text-slate-300 shrink-0"
+                className="text-[14px] font-mono font-semibold text-slate-300 shrink-0"
                 style={{fontFamily: FONT_TELEMETRY}}>
                 {achievementsUnlockedCount}/30
               </span>
@@ -1231,29 +1234,29 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
 
             <button
               type="button"
-              data-guide="Open Settings & Controls to adjust audio volume, visual filters, language, and keybinds."
+              data-guide="Open Settings and Controls to adjust audio volume, visual filters, language, and touch controls."
               onClick={() => {
                 gameAudio.playCrispClick();
                 setSettingsInitialSlide(undefined);
                 setShowSettingsModal(true);
               }}
-              className="w-full min-h-[48px] [@media(max-height:480px)]:min-h-[40px] rounded backdrop-blur-sm bg-[#070E17]/48 hover:bg-[#0D1825]/68 border border-slate-700/75 hover:border-slate-500 px-4 py-2.5 [@media(max-height:480px)]:py-1.5 text-slate-200 text-sm sm:text-[15px] font-bold tracking-[0.14em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
+              className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
-                <Settings size={16} className="text-slate-300 shrink-0" />
+                <Settings size={18} className="text-slate-300 shrink-0" />
                 <span style={{fontFamily: FONT_DISPLAY}}>
                   {t('menu.settingsControlsBtn')}
                 </span>
               </span>
-              <ChevronRight size={17} className="text-slate-400 shrink-0" />
+              <ChevronRight size={18} className="text-slate-400 shrink-0" />
             </button>
           </nav>
-
-          <div
-            className="mt-4 [@media(max-height:480px)]:mt-2.5 text-[10px] sm:text-[11px] font-mono tracking-[0.12em] text-slate-300/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] pl-0.5"
-            style={{fontFamily: FONT_TELEMETRY}}>
-            {t('menu.creditFooter')}
-          </div>
         </div>
+
+        {/* 3. Clean Bottom Credit Bar (y: 850..910) */}
+        <div
+          className="w-full max-w-[480px] mx-auto text-center text-[14px] font-mono tracking-[0.06em] text-slate-300/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
+          style={{fontFamily: FONT_TELEMETRY}}>
+          {t('menu.creditFooter')}
         </div>
       </main>
 
@@ -1386,9 +1389,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       false,
                     );
                   }}
-                  className={`${
-                    isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                  } px-4 py-1 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[13px] tracking-[0.08em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC] transition-all`}>
+                  className="min-h-[52px] px-4 py-2 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[15px] tracking-[0.08em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC] transition-all">
                   <Play size={14} className="fill-current shrink-0" />
                   <span>
                     ▷{' '}
@@ -1411,13 +1412,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               )}
             </>
           }>
-          <div className="h-full overflow-y-auto md:overflow-hidden grid grid-cols-1 md:grid-cols-12 gap-2.5 items-stretch">
-            {/* LEFT BENTO CELL: TACTICAL BEAM STAGE + DEDICATED TITLE BAR + SINGLE-TIER CAROUSEL */}
-            <div className="md:col-span-5 h-full min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-2 flex flex-col justify-between gap-1.5 overflow-hidden">
+          <div className="h-full overflow-y-auto no-scrollbar flex flex-col gap-2.5">
+            {/* TOP BENTO CELL: TACTICAL BEAM STAGE + SINGLE-TIER CAROUSEL */}
+            <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-2 flex flex-col justify-between gap-1.5">
               {/* LIVE VOLUMETRIC FLASHLIGHT & LASER BEAM PREVIEW STAGE */}
               <div
                 ref={previewStageRef}
-                className="relative flex-1 min-h-[250px] sm:min-h-[285px] w-full rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
+                className="relative h-[165px] w-full rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
                 <TacticalBeamStagePreview
                   active={stage === 'BRIEFING'}
                   tier={previewTier}
@@ -2006,21 +2007,21 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       {selectedOperative === 'elena' ? (
                         <>
                           <li>
-                            − Scarce-ammo survival profile: ~50% tactical firearm
-                            reserve with guaranteed &gt;= 110% zone solvability
+                            Scarce ammo survival profile: ~50% tactical firearm
+                            reserve with guaranteed 110% zone solvability
                           </li>
                           <li>
-                            − Vulnerable 85 Max HP &amp; civilian marksmanship
-                            (-15% firearm DMG, slower reload)
+                            85 Max HP and civilian marksmanship
+                            (15% lower firearm damage, slower reload)
                           </li>
                           <li>
-                            − 2 Quick-Slots [Keys 1–2] until Holster Strap;
+                            2 Quick Slots [Keys 1 and 2] until Holster Strap;
                             needs Generator for B1 Armory
                           </li>
                         </>
                       ) : (
                         activeOpText.weaknesses.map((w, idx) => (
-                          <li key={idx}>− {w}</li>
+                          <li key={idx}>{w}</li>
                         ))
                       )}
                     </ul>

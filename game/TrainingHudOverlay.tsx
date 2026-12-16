@@ -57,7 +57,7 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
   return (
     <div
       data-testid="training-hud-overlay"
-      className="absolute top-3 left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[min(640px,calc(100vw-24px))]">
+      className="absolute top-[82px] left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[min(492px,calc(100vw-24px))]">
       <div
         className="rounded-lg border px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex flex-col gap-2"
         style={{
@@ -70,18 +70,18 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
             : '0 0 22px rgba(34, 211, 238, 0.16)',
         }}>
         {/* Top Row: Sector Tag + Step Counter + Controls */}
-        <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2 min-w-0">
             <span
-              className="text-[11px] font-bold tracking-[0.14em] uppercase truncate"
+              className="text-[14px] font-bold tracking-[0.1em] uppercase"
               style={{
                 fontFamily: DESIGN_TOKENS.fonts.telemetry,
                 color: isComplete ? '#34D399' : DESIGN_TOKENS.colors.cyan,
               }}>
-              TR-00 // PROVING RANGE
+              PROVING RANGE
             </span>
             <span
-              className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#CBD5E1] shrink-0"
+              className="text-[14px] font-semibold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#CBD5E1] shrink-0"
               style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
               {isComplete ? `${totalDrills} / ${totalDrills} CLEARED` : `STEP ${clampedIdx + 1} / ${totalDrills}`}
             </span>

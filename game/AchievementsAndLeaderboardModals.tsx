@@ -173,7 +173,7 @@ export const AchievementsModal: React.FC<AchievementsModalProps> = ({
           )}
         </div>
 
-        <div className="flex-1 min-h-0 h-full overflow-y-auto pr-2 dark-scroll touch-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 content-stretch">
+        <div className="flex-1 min-h-0 h-full overflow-y-auto pr-2 dark-scroll touch-auto grid grid-cols-1 grid-cols-1 grid-cols-1 gap-2.5 content-stretch">
           {pagedList.map((def) => {
             const isUnlocked = Boolean(meta.unlockedAchievements[def.id]);
             const curProgress =

@@ -2797,9 +2797,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       {/* TOP-CENTER EXTRACTION WAVE OBJECTIVE BANNER & BOSS HEALTH BAR */}
       {showCorners && (bossHud || (isExtractionActive && extractionHud !== null)) && (
         <div
-          className={`absolute top-[80px] left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full px-3 flex flex-col items-center gap-1.5 ${
-            isMobile ? 'max-w-[240px] sm:max-w-[360px]' : 'max-w-[560px]'
-          }`}>
+          className="absolute top-[80px] left-1/2 -translate-x-1/2 z-20 pointer-events-none w-full px-3 flex flex-col items-center gap-1.5 max-w-[492px]">
           {waveObjText && (
             <div
               data-testid="extraction-wave-objective-banner"
@@ -3798,24 +3796,19 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           <div
             aria-live="polite"
             data-testid="live-cinema-subtitle-bar"
-            className={`absolute ${
-              isMobile
-                ? 'top-3 max-w-[320px] sm:max-w-[400px]'
-                : 'bottom-[68px] max-w-[640px]'
-            } left-1/2 -translate-x-1/2 z-30 pointer-events-none w-full px-3`}>
+            className="absolute top-[550px] max-w-[492px] left-1/2 -translate-x-1/2 z-30 pointer-events-none w-full px-3">
             <div
               className="mx-auto px-4 py-2 rounded-lg text-center shadow-2xl border flex flex-col items-center gap-0.5"
               style={{
                 borderColor: 'rgba(51, 65, 85, 0.35)',
                 background:
                   'linear-gradient(180deg, rgba(7, 11, 18, 0.90) 0%, rgba(6, 9, 14, 0.92) 100%)',
-                fontFamily:
-                  "'Inter', 'Noto Sans', 'Noto Sans SC', 'Noto Sans JP', 'Noto Sans KR', sans-serif",
-                fontSize: 'clamp(13.5px, 1.15vw, 15px)',
+                fontFamily: DESIGN_TOKENS.fonts.body,
+                fontSize: '15px',
                 lineHeight: 1.4,
               }}>
               <span
-                className="text-[11px] font-bold tracking-wider uppercase"
+                className="text-[14px] font-bold tracking-wider uppercase"
                 style={{
                   color: speakerAccent(subtitleSpeaker),
                 }}>

@@ -150,11 +150,9 @@ export const CutsceneOverlay: React.FC<CutsceneOverlayProps> = ({
         onContinueBeat();
       }}
       className="absolute inset-0 z-40 flex flex-col justify-between pointer-events-auto cursor-pointer select-none">
-      {/* TOP CINEMA LETTERBOX BAR */}
+      {/* TOP CINEMA LETTERBOX BAR (SAFE BELOW 76PX YOUTUBE HEADER) */}
       <div
-        className={`w-full bg-[#04060A]/95 border-b border-[#22D3EE]/35 ${
-          hookMobile ? 'px-8 py-2.5' : 'px-5 py-2.5'
-        } flex items-center justify-between gap-3`}>
+        className="w-full bg-[#04060A]/95 border-b border-[#22D3EE]/35 px-4 pt-[80px] pb-2.5 flex items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 min-w-0">
           <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse shrink-0" />
           <span

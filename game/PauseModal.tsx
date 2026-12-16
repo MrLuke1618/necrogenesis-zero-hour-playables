@@ -184,10 +184,10 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           <span>{t('menu.resumeMission')}</span>
         </button>
       }>
-      <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto">
-        <div className="min-h-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* LEFT BENTO COLUMN: LIVE MISSION TELEMETRY & CRT SAVE RECOVERY */}
-          <div className="lg:col-span-5 flex flex-col gap-3">
+      <div className="h-full overflow-y-auto pr-1 dark-scroll touch-auto">
+        <div className="min-h-full flex flex-col gap-3 items-stretch">
+          {/* TOP BENTO COLUMN: LIVE MISSION TELEMETRY & CRT SAVE RECOVERY */}
+          <div className="flex flex-col gap-3">
             <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3">
               <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                 <span
@@ -387,7 +387,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
 
               <div
                 className={`grid grid-cols-1 ${
-                  onOpenArchives ? 'sm:grid-cols-3' : 'sm:grid-cols-2'
+                  onOpenArchives ? 'grid-cols-1' : 'grid-cols-1'
                 } gap-2.5`}>
                 <button
                   type="button"
@@ -502,7 +502,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="grid grid-cols-1 gap-2.5">
                 <button
                   type="button"
                   data-guide="Open Settings & Controls to adjust graphics, keybinds, and gameplay options."
@@ -538,7 +538,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             </div>
 
             {/* BENTO 3: MISSION RESTART / QUIT TO MENU */}
-            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-auto">
+            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 grid grid-cols-1 gap-2.5 mt-auto">
               <button
                 type="button"
                 data-guide={isExtractionMode ? 'Restart this Extraction Arena run from Wave 1.' : 'Restart the current mission from Sector 01 with fresh supplies.'}

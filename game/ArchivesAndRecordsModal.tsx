@@ -307,7 +307,7 @@ export const ArchivesAndRecordsModal: React.FC<
     <div
       role="tablist"
       aria-label="Archives Categories"
-      className="min-w-0 flex-1 flex items-center gap-1.5 bg-[#0C121C] border border-[#1E293B] rounded p-1">
+      className="min-w-0 w-full flex flex-wrap items-center justify-center gap-1.5 bg-[#0C121C] border border-[#1E293B] rounded p-1">
       {(
         [
           {
@@ -343,7 +343,7 @@ export const ArchivesAndRecordsModal: React.FC<
               gameAudio.playCrispClick();
               setActiveTab(tab.id);
             }}
-            className={`min-h-[34px] px-2.5 py-1.5 rounded border text-[11px] font-semibold tracking-[0.06em] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+            className={`min-h-[48px] px-2.5 py-1.5 rounded border text-[13px] font-semibold tracking-[0.04em] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
               isSel
                 ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
                 : 'bg-transparent text-[#94A3B8] border-transparent hover:text-[#F8FAFC]'
@@ -504,7 +504,7 @@ export const ArchivesAndRecordsModal: React.FC<
             )}
           </div>
 
-          <div className="flex-1 min-h-0 h-full overflow-y-auto pr-2 dark-scroll touch-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 content-stretch">
+          <div className="flex-1 min-h-0 h-full overflow-y-auto pr-1 dark-scroll touch-auto grid grid-cols-1 gap-2.5 content-start">
             {pagedAchievements.map((def) => {
               const isUnlocked = Boolean(meta.unlockedAchievements[def.id]);
               const curProgress =
@@ -616,9 +616,9 @@ export const ArchivesAndRecordsModal: React.FC<
 
       {/* TAB 3: ENDINGS (70% LEFT CINEMA THEATER & OUTCOME DOSSIER / 30% RIGHT 6x2 ZERO-SCROLL SELECTOR) */}
       {activeTab === 'ENDINGS' && (
-        <div className="flex-1 min-h-0 h-full overflow-hidden grid grid-cols-1 lg:grid-cols-[7fr_3fr] gap-3.5 items-stretch">
-          {/* LEFT LARGE STAGE (70%): ENDING CINEMATIC MOVIE THEATER & OUTCOME DOSSIER */}
-          <div className="min-h-0 h-full bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-y-auto lg:overflow-hidden dark-scroll">
+        <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll flex flex-col gap-3 items-stretch">
+          {/* TOP STAGE: ENDING CINEMATIC MOVIE THEATER & OUTCOME DOSSIER */}
+          <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5">
             {(() => {
               const selToneCol = getEndingGrammarColor(
                 selectedEndingBase.tone,
@@ -884,8 +884,8 @@ export const ArchivesAndRecordsModal: React.FC<
             })()}
           </div>
 
-          {/* RIGHT PANEL (30%): COMPACT ZERO-SCROLL 6x2 ENDINGS SELECTOR */}
-          <div className="min-h-0 h-full overflow-y-auto lg:overflow-hidden dark-scroll pr-0.5 grid grid-cols-2 lg:grid-rows-6 gap-1.5 content-stretch">
+          {/* BOTTOM PANEL: SINGLE-COLUMN ENDINGS SELECTOR */}
+          <div className="shrink-0 grid grid-cols-1 gap-2">
             {ALL_ENDING_IDS.map((eId) => {
               const baseMeta = ENDING_REGISTRY[eId];
               const eMeta = {...baseMeta, ...getEndingText(eId)};

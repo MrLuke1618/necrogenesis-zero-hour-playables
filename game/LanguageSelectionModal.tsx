@@ -193,7 +193,7 @@ export const LanguageSelectionModal: React.FC<LanguageSelectionModalProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-auto">
+        <div className="grid grid-cols-1 grid-cols-1 gap-3 my-auto">
           {LOCALE_LIST.map((item) => {
             const isSelected = selectedCode === item.code;
             const isPrimaryPair = item.isPrimary;

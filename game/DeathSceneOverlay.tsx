@@ -1149,7 +1149,7 @@ export const DeathSceneOverlay: React.FC<DeathSceneOverlayProps> = ({
       }}
       className="absolute inset-0 z-40 bg-[#04060A] overflow-y-auto touch-auto select-none">
       <div className="min-h-full flex flex-col items-center justify-center px-4 md:px-6 pt-5 pb-4">
-        <div className="w-full max-w-5xl flex flex-col justify-between gap-2.5">
+        <div className="w-full max-w-[492px] pt-[76px] pb-4 flex flex-col justify-between gap-2.5">
           {/* TOP CINEMA LETTERBOX BAND */}
           <div className="shrink-0 min-h-[48px] flex items-center justify-center">
             {stampRevealed ? (
@@ -1181,7 +1181,7 @@ export const DeathSceneOverlay: React.FC<DeathSceneOverlayProps> = ({
 
           {/* CENTER FRAMED 2D ANIMATED DEATH VIGNETTE CANVAS */}
           <div className="w-full flex items-center justify-center">
-            <div className="relative w-full max-w-[840px] max-h-[48vh] aspect-[800/330] rounded border-2 border-[#D90429]/65 bg-[#05070C] shadow-[0_0_32px_rgba(0,0,0,0.95)] overflow-hidden flex items-center justify-center">
+            <div className="relative w-full max-w-[492px] max-h-[38vh] aspect-[800/330] rounded border-2 border-[#D90429]/65 bg-[#05070C] shadow-[0_0_32px_rgba(0,0,0,0.95)] overflow-hidden flex items-center justify-center">
               <canvas
                 ref={canvasRef}
                 width={800}
@@ -1196,7 +1196,7 @@ export const DeathSceneOverlay: React.FC<DeathSceneOverlayProps> = ({
               />
               <div className="absolute bottom-2 inset-x-3 pointer-events-none flex justify-center">
                 <div
-                  className="px-3.5 py-1.5 rounded-md border border-[#D90429]/50 text-xs text-center max-w-[620px] shadow-xl"
+                  className="px-3.5 py-1.5 rounded-md border border-[#D90429]/50 text-[14px] text-center max-w-[476px] shadow-xl"
                   style={{
                     backgroundColor: 'rgba(6, 9, 13, 0.86)',
                     backdropFilter: 'blur(6px)',
@@ -1217,7 +1217,7 @@ export const DeathSceneOverlay: React.FC<DeathSceneOverlayProps> = ({
                 ? 'opacity-100 translate-y-0 pointer-events-auto'
                 : 'opacity-0 translate-y-1 pointer-events-none'
             }`}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-xs">
+            <div className="grid grid-cols-1 gap-2 text-[14px]">
               <div className="bg-[#0B0F17] border border-[#D90429]/55 rounded px-2.5 py-1.5 flex items-center justify-between gap-2 sm:block">
                 <div className="text-[9px] text-slate-400 tracking-widest whitespace-normal break-words leading-snug">
                   {sanitizeDialogueAndHudText(

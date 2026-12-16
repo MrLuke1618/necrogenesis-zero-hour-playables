@@ -789,7 +789,7 @@ export const EndingEpilogueOverlay: React.FC<EndingEpilogueOverlayProps> = ({
             {/* Synchronized 2-Line Yellow Active-Word Karaoke Subtitle */}
             <div className="flex-1 min-h-[42px] flex items-center justify-center px-2">
               {activeStep && (
-                <div className="text-[13px] md:text-[14px] text-[#F8FAFC] leading-snug text-center max-w-4xl">
+                <div className="text-[13px] md:text-[14px] text-[#F8FAFC] leading-snug text-center max-w-[492px]">
                   <KaraokeSubtitle
                     text={activeStep.script}
                     active={narrationActive}
@@ -912,11 +912,11 @@ export const EndingEpilogueOverlay: React.FC<EndingEpilogueOverlayProps> = ({
           </div>
 
           {/* Middle 2-Column Debrief Body (Zero Scrollbars) */}
-          <div className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-2.5 overflow-hidden">
+          <div className="flex-1 min-h-0 grid grid-cols-1 grid-cols-1 gap-2.5 overflow-hidden">
             {/* Left 7 Cols: Run Telemetry + UNLOCKED OPTICS & FLAME TIERS */}
             <div className="lg:col-span-7 min-h-0 flex flex-col gap-2.5 overflow-hidden">
               {/* 6-Card Run Telemetry */}
-              <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11.5px]">
+              <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 grid grid-cols-2 grid-cols-1 gap-2 text-[11.5px]">
                 <div className="bg-[#0C121C] border border-[#1E293B] rounded px-2.5 py-2">
                   <div
                     className="text-[9.5px] text-[#94A3B8] flex items-center gap-1"
@@ -1095,7 +1095,7 @@ export const EndingEpilogueOverlay: React.FC<EndingEpilogueOverlayProps> = ({
                   <span className="text-[#22D3EE]">CLICK TILE TO REPLAY</span>
                 </div>
 
-                <div className="grid grid-cols-6 grid-rows-2 gap-1.5">
+                <div className="grid grid-cols-2 gap-1.5">
                   {ALL_ENDING_IDS.map((eId) => {
                     const em = ENDING_REGISTRY[eId];
                     const isUnl = unlockedSet.has(eId) || qaOverrideActive;
