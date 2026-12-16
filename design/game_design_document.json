@@ -1,0 +1,176 @@
+{
+  "title": "Necrogenesis: Zero Hour",
+  "language": [
+    "en"
+  ],
+  "hook": "Escape The Cradle before midnight",
+  "game_overview": "Deploy as Marcus Vance or Elena Rostova inside The Cradle black-site under a 6-hour Zero Hour countdown with a 2.5D raycast flashlight, dual RPG rig, and crossed-paths partner events.",
+  "artstyle": "gritty-horror",
+  "genre": "action_adventure",
+  "winning_condition": "Navigate 40 rooms across 1F, B1, and B2 before 00:00 Zero Hour, synthesize and inject the Cryo-Necrosis Neutralizer, recover the Necrogenesis Master Ledger, defeat the Apex Bio-Warden aboard the Freight Elevator, and unlock all 12 Endings.",
+  "losing_condition": "The operative's ECG health drops to zero from facility threats or untreated bio-infection (triggering an enemy-specific animated death vignette), or the 6-hour facility clock reaches 00:00 Midnight for the Zero Hour thermal wipe.",
+  "player_mode": "single_player",
+  "supported_orientations": [
+    "landscape"
+  ],
+  "input_methods": [
+    "keyboard",
+    "mouse",
+    "touch"
+  ],
+  "score_options": {
+    "score_type": "time",
+    "score_order": "lower_is_better"
+  },
+  "low_end_device_support": true,
+  "mobile_playable": true,
+  "tv_playable": false,
+  "content_descriptors": [
+    "violence",
+    "fear_horror",
+    "blood_gore"
+  ],
+  "controls": [
+    {
+      "input": "WASD / Arrow Keys",
+      "action": "Move Agent Vance across corridors and facility rooms."
+    },
+    {
+      "input": "Left Shift (Hold)",
+      "action": "Sprint faster while consuming regenerating Stamina."
+    },
+    {
+      "input": "Mouse Cursor",
+      "action": "Free 360-degree real-time weapon aiming, reticle tracking, and 2D raycast flashlight rotation."
+    },
+    {
+      "input": "Right-Click / Spacebar (Hold)",
+      "action": "Aim-Focus with raycast-clamped red laser sight and tightened crosshair reticle for critical knee-stagger shots."
+    },
+    {
+      "input": "Left-Click",
+      "action": "Fire 9mm Tactical Pistol or perform Combat Knife melee slash/shove."
+    },
+    {
+      "input": "R",
+      "action": "Reload equipped 9mm Tactical Pistol."
+    },
+    {
+      "input": "E",
+      "action": "Interact with doors, pick up items, use terminals/chests, or inspect environmental hotspots."
+    },
+    {
+      "input": "Q",
+      "action": "Execute an instant 180-degree Quick Turn."
+    },
+    {
+      "input": "F",
+      "action": "Toggle flashlight cone ON or OFF."
+    },
+    {
+      "input": "H",
+      "action": "Quick-Heal using the best available medicinal herb or crafted Bio-Gel."
+    },
+    {
+      "input": "1 / 2 / 3 / 4",
+      "action": "4-Slot Weapon Quick-Swap (1 = 9mm Tactical Pistol, 2 = Combat Knife, 3 & 4 = reserved tactical weapon slots)."
+    },
+    {
+      "input": "I / Tab",
+      "action": "Open or close the Tactical Inventory & Operative Loadout screen."
+    },
+    {
+      "input": "M",
+      "action": "Open or close the Interactive Facility Map blueprint (color-coded room clear status, live player marker, and lock icons)."
+    },
+    {
+      "input": "J",
+      "action": "Open or close the Journal / Lore Archive (Notes, Newspapers, CRT Emails, and Audio Logs)."
+    },
+    {
+      "input": "Esc",
+      "action": "Close any active tactical overlay or open the System / Pause Menu."
+    },
+    {
+      "input": "Virtual Touch Joystick & Action Buttons",
+      "action": "Mobile touch movement, aim/fire, focus, quick-turn, flashlight, interact, and overlays."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Design Pillars & Modular Branding",
+      "content": "1. Display Title & Credits: Present the full stylized banner 'BIO-PROTOCOL: SECTOR 09' on the Start Screen and UI chrome, with a clean footer credit on the Start Screen reading '@2026 Developed by MrLuke1618.' (zero URLs). 2. Strict Color Palette: Enforce pitch shadow (#07090D), emergency crimson (#D90429), bio-hazard amber (#F4A261), CRT terminal green (#2EC4B6), and cold flashlight beam (#FFF3B0) with subtle CRT scanline and security-monitor vignette aesthetics. 3. Tension Through Scarcity & Sightlines: Every corner hides potential threats behind real-time raycast shadows, rewarding deliberate Aim-Focus shots, knee-stagger dodges, and careful 6-slot resource management. 4. Clean Modular Architecture: Structure rooms, entity registries, dialogue scripts, inventory items, puzzles, and multi-profile save data in decoupled TypeScript modules so future floors (B1+), bosses, and emblem puzzles plug in cleanly without rewriting the engine.",
+      "summary": "Core survival horror philosophy, color palette, modular architecture, and start screen branding."
+    },
+    {
+      "title": "Strict 16:9 Widescreen Layout & Zero-Overlap UI/UX",
+      "content": "Wrap the entire application inside a responsive locked 16:9 stage (max-width: 100vw; max-height: 100vh; aspect-ratio: 16 / 9; margin: auto;) centered on a pitch-black letterbox backdrop for clean 1080p capture. Use CSS Grid/Flexbox with explicit gap and safe padding to strictly separate three non-overlapping horizontal bands: (1) Top Status Bar: real-time animated HP ECG heart-rate monitor (Fine #2EC4B6, Caution #F4A261, Danger #D90429, plus Bio-Infection badge and Stamina bar), Equipped Weapon & Mag/Reserve Ammo readout, Current Zone & Room Name, Music/SFX Mute toggle, and Voice: ON/OFF toggle; (2) Main Gameplay Canvas: dedicated playable viewport with zero overlapping HUD badges or tooltips; (3) Bottom Inspection/Subtitle Bar: fixed-height safe panel using clamp() typography and overflow-y: auto to display Agent Vance's environmental inspection logs, interaction hints, and color-coded speaker subtitles cleanly.",
+      "summary": "Locked 16:9 letterboxed shell with strictly separated Top HUD, Main Gameplay Canvas, and Bottom Inspection/Subtitle Bar."
+    },
+    {
+      "title": "Interactive Opening Cutscene & Human-Like VoiceDirector",
+      "content": "Starting a New Game launches a 20-second Interactive Opening Cutscene directly inside the live 16:9 engine at the flickering Reception & Front Gate: smooth cinema letterbox bars slide in and HUD chrome fades out while Agent Vance receives an emergency radio call from Commander Hale. Mid-transmission, present two interactive player choices: '[REPORT BREACH]' vs. '[DEMAND EXTRACTION]'. Selecting '[REPORT BREACH]' triggers Hale's tactical containment response and awards +1 extra 9mm Ammo Mag (+12 rounds); selecting '[DEMAND EXTRACTION]' triggers Hale's grim lockdown warning and awards +1 Green Herb. Implement a reusable VoiceDirector module around window.speechSynthesis: wait for voiceschanged, prioritize voices matching 'Natural', 'Neural', 'Online', or 'Enhanced', and assign distinct male voices to Agent Vance (rate 0.95, pitch 0.88) and Commander Hale (rate 0.97, pitch 0.90). Parse dialogue clauses with pause tags ([short]=220ms, [beat]=550ms, [long]=900ms) to eliminate robotic run-ons and browser cutoff bugs, automatically duck background music to 25% volume while speaking, inject a subtle Web Audio radio static squelch click before/after Commander Hale's lines, cancel cleanly on Space/Skip, and synchronize high-contrast speaker-coded subtitles inside the bottom bar.",
+      "summary": "Live-engine 20-second radio cutscene with player dialogue choice and anti-robotic Web Speech synthesis."
+    },
+    {
+      "title": "Core Loop",
+      "content": "Players guide Agent Vance from Reception through the 5 interconnected rooms of Floor 1F (Upper Facility). Moment-to-moment gameplay cycles between sweeping pitch-dark rooms with the raycast flashlight, reading environmental inspection hotspots for lore and tactical clues, deciding whether to spend scarce 9mm rounds or Focus-stagger and slip past shambling Bio-Husks in 2.5x-wide corridors, scavenging herbs/gunpowder/casings into the 6-slot inventory, crafting healing Bio-Gels or ammunition, and retreating to the Breakroom Safe Room to organize gear in the Storage Chest and record progress to a player profile using a Save Disk at the Retro CRT Save Terminal. Game Over occurs if Vance's HP reaches zero; completing the Floor 1F recon objectives unlocks a Sector 09 Recon Summary while allowing continued exploration.",
+      "summary": "Explore dark rooms, manage scarce resources, stagger or evade Bio-Husks, craft supplies, and save progress."
+    },
+    {
+      "title": "Core Mechanics: Raycast Lighting, Veteran Combat & 6-Slot Inventory",
+      "content": "1. Dynamic 2D Raycast Flashlight: Cast a smooth real-time visibility polygon/cone (#FFF3B0) from Agent Vance toward the mouse cursor, accurately blocked by walls, structural pillars, and closed doors so unlit corridors stay shrouded in #07090D darkness, complemented by flickering crimson (#D90429) and amber (#F4A261) emergency ceiling lights. 2. Aim-Focus, Knee-Stagger & Shove: Holding Right-Click or Space activates a red laser sight that slightly slows movement and focuses critical accuracy; landing a focused pistol shot triggers a 1.5-second Knee-Stagger animation on a Bio-Husk so veteran players can slip past in 2.5x-wide corridors without wasting ammo. Equipping the Combat Knife allows rapid melee slashes, close-quarters shoves, and smashing wooden crates for hidden supplies. Pressing Q performs an instant 180-degree Quick Turn. 3. Classic 6-Slot Inventory & Crafting: Pressing Tab/I pauses combat and opens a zero-overlap 6-Slot Tactical Grid Inventory. Starter gear: 9mm Tactical Pistol (12-round mag, scarce reserve ammo) and Combat Knife. Full item menu supports Equip, Use, Examine, Discard, and Combine: Green Herb + Green Herb = Enhanced Bio-Gel (75% Heal); Green Herb + Red Herb = Full Bio-Gel (100% Heal + Cure Infection); Standard Gunpowder + Casings = 9mm Ammo (+8 rounds).",
+      "summary": "Real-time 2D raycast flashlight occlusion, Aim-Focus laser sight with 1.5s knee-stagger, Combat Knife, and item combining."
+    },
+    {
+      "title": "Zone 1 (Floor 1F \u2014 Upper Facility) & Room Inspections",
+      "content": "Implement 5 interconnected rooms on Floor 1F connected by interactive doors (E) with smooth black fade transitions: (1) Reception & Front Gate: starting entry with flickering emergency lights, welded front barricade, and 3 inspection hotspots (welded blast shutters, scattered brass casings, offline security kiosk). (2) Main Atrium Hub: central hall housing the locked 3-Emblem Statue, locked B1 Service Elevator, Reception Desk with Standard Gunpowder & Casings, and 3 inspection hotspots (3-Emblem Statue sockets, B1 elevator emergency clamp, blood-streaked directory). (3) East Medical Wing: tense 2.5x-wide clinical hallways, dark crimson floor trails, 2 Bio-Husks (1 shambling patrol, 1 playing dead on the tiles that lunges when approached or disturbed), Green Herb, Red Herb, breakable wooden crate, locked Supply Locker (unlockable via code found by inspecting Floor 1F medical/security logs, rewarding extra supplies), and 3 inspection hotspots (clawed quarantine door, overturned surgical gurney, shattered vitals monitor). (4) Security Checkpoint: guard corridor patrolled by 2 Bio-Husks, containing 9mm Ammo, wooden crate, 1 Save Disk, and 3 inspection hotspots (flickering CCTV wall, locker claw gouges, spent tactical shells). (5) Breakroom Safe Room: enemy-free sanctuary playing calm save-room piano, featuring a linked Storage Chest (deposit/withdraw items across multi-slot vault storage), a Retro CRT Save Terminal (consumes 1 Save Disk to save to the active player profile in localStorage), and 2 inspection hotspots (cold coffee brewer, pinned evacuation memo).",
+      "summary": "Five interconnected rooms with smooth door fade transitions, enemy ambushes, Safe Room piano, and 2-3 inspection hotspots per room."
+    },
+    {
+      "title": "Movement & Scrolling Alignment",
+      "content": "Scrolling Axis: Multi-Directional (free XY movement within room architecture). Asset Orientation Baseline: True 90-degree orthogonal top-down perspective; rotating entities (Agent Vance, Bio-Husks) use 0-radian right-facing (3 o'clock) baseline rotated dynamically via atan2 toward aim/facing angle. Movement Physics Dynamics: Responsive top-down velocity with crisp tactical acceleration and zero floaty drift; walking speed allows clean corridor navigation, sprinting (Shift) boosts speed by 45% while draining regenerating Stamina, and Aim-Focus (Right-Click/Space) reduces move speed by 35% while tightening reticle convergence. Camera Behavior: Smooth damped camera tracking Agent Vance with subtle mouse-aim look-ahead clamped cleanly to room bounds so gameplay fills the entire Main Gameplay Canvas.",
+      "summary": "Orthogonal 90-degree top-down multi-directional movement with sprint stamina, cursor aim rotation, and smooth room camera."
+    },
+    {
+      "title": "Visual Hierarchy & Layering",
+      "content": "Layer Separation: Render floor tiles in low-contrast dark slate and shadow (#07090D to #151B24) with subtle grid seams and non-colliding crimson floor trails; render walls, pillars, doors, crates, and lockers with crisp metallic highlights and hard raycast shadow edges so obstacles never blend into the floor. Hazard Affordance: Bio-Husks telegraph lunges with an unmistakable crimson shoulder flash and audio groan; interactive doors, items, and inspection hotspots display subtle CRT green (#2EC4B6) or amber (#F4A261) proximity glints when illuminated. Procedural & Sprite Hybrid Visuals: Render crisp top-down visuals for Agent Vance (tactical vest, aimed pistol/knife posture, subtle walking bob), Bio-Husks (shambling gait, lunge wind-up, knee-stagger crouch, motionless playing-dead floor pose), flickering CRT terminals, supply lockers, storage chest, and wooden crates across the entire width and height of the gameplay canvas.",
+      "summary": "High-contrast architectural silhouettes, procedural + sprite tactical rendering, and full canvas utilization."
+    },
+    {
+      "title": "Characters & Enemies",
+      "content": "1. Agent Vance (Player): Special containment operative equipped with a tactical vest, shoulder flashlight, 9mm Tactical Pistol, and Combat Knife; delivers terse, grounded observations when inspecting the facility. 2. Commander Hale (Radio Support): Mission director communicating over encrypted radio with static squelches and reactive dialogue during the opening cutscene. 3. Bio-Husk (Patrol & Playing-Dead Ambush Variants): Infected Sector 09 staff with shambling footsteps, guttural groans, telegraphed short-range lunges (capable of inflicting mild Bio-Infection status cured by Full Bio-Gel), and a 1.5-second knee-stagger state when struck by a focused shot.",
+      "summary": "Agent Vance, Commander Hale on tactical comms, and shambling/ambush Bio-Husks."
+    },
+    {
+      "title": "Fairness Tools",
+      "content": "1. Laser Sight Focus Indicator: Laser beam brightens and tightens when Aim-Focus reaches critical knee-stagger readiness. 2. Corridor Spacing: East Medical Wing and Security Checkpoint corridors are built to 2.5x entity width so skilled players can reliably slip past a staggered Bio-Husk without getting snagged on walls. 3. Ambush Tell: Playing-dead Bio-Husks exhibit a faint micro-twitch or react immediately to a pre-emptive knife/pistol check. 4. Safe Room Guarantee: Breakroom doors strictly block enemy pursuit and pause ambient threat tension.",
+      "summary": "Converging laser reticle, audio/visual enemy telegraphs, generous 2.5x stagger bypass corridors, and safe room refuge."
+    },
+    {
+      "title": "Juice, Game Feel & Strictly Instrumental Horror Audio",
+      "content": "1. Anticipation Juice: Tightening crimson laser line on Aim-Focus, subtle breathing bob, and crimson telegraph crouch before Bio-Husk lunges. 2. State Change Juice: Top-bar ECG waveform accelerates and shifts color (#2EC4B6 -> #F4A261 -> #D90429) as HP drops; subtle amber bio-infection pulse; smooth cinema letterbox transitions. 3. Impact Juice: Muzzle flash burst lighting up nearby walls for 60ms, subtle camera kickback, 50ms hit-stop on critical knee-stagger shots, pooled crimson splatter/wooden splinter particles (locked 60 FPS, zero GC spikes). 4. Strictly Instrumental Audio Engine: Synthesize an eerie 1990s survival-horror Web Audio soundtrack (melancholic save-room piano arpeggio in the Breakroom; tense low-drone industrial heartbeat in corridors\u2014strictly instrumental, zero vocals) alongside crisp procedural SFX (footsteps, echoing 9mm gunshot, empty mag click, reload clack, knife slash, metallic door creak, CRT hum, Bio-Husk groan).",
+      "summary": "Tactical hit-stops, pooled muzzle/crate particles, ECG tension feedback, and procedural 1990s Web Audio soundtrack + SFX."
+    },
+    {
+      "title": "Social Mechanics & Audience",
+      "content": "Designed for fans of classic 1990s survival horror, tactical resource management, and speedrunning. Includes a Multi-Profile Save Manager (e.g., Profile Slot 1, Slot 2, Slot 3, or named profiles) stored safely via try/catch localStorage so multiple players can start a New Game and save at the CRT Terminal without overwriting anyone else's progress.",
+      "summary": "Single-player survival horror fans, speedrunners, and multi-profile local households."
+    },
+    {
+      "title": "Accessibility",
+      "content": "Provide independent 'Audio: ON/OFF' and 'Voice: ON/OFF' toggles in the Top Status Bar, synchronized high-contrast speaker-coded subtitles in the dedicated Bottom Bar with responsive clamp() sizing and overflow-y: auto scrolling, color + waveform speed dual-coding on the ECG health monitor, and full combat pause whenever Inventory, Storage Chest, or CRT Save Terminal menus are open.",
+      "summary": "Non-overlapping clamp() subtitles, independent Voice and Audio toggles, high-contrast status cues, and paused inventory."
+    },
+    {
+      "title": "Structural Integrity",
+      "content": "Flow: Start Screen ('BIO-PROTOCOL: SECTOR 09', Profile Selector, New Game, Continue/Load Profile, Controls Modal, '@2026 Developed by MrLuke1618.' footer) -> 20s Interactive Opening Cutscene -> Live Floor 1F Exploration (5 rooms with door fade transitions) -> Tactical Overlays (6-Slot Inventory, Storage Chest, CRT Save Terminal, Pause Menu) -> Game Over / Retry from Last CRT Save or Restart. All localStorage reads/writes are wrapped in safe try/catch blocks, and particle/raycast arrays are pre-allocated for locked 60 FPS performance.",
+      "summary": "Complete screen lifecycle, multi-profile localStorage persistence, and 60 FPS loop stability."
+    },
+    {
+      "title": "Virtual Touch Controls Implementation",
+      "content": "Conditionally render virtual touch controls (left-side Virtual Joystick for movement/sprint and right-side tactical buttons for Aim-Focus, Fire/Slash, Interact, Quick-Turn, Reload, Flashlight, and Inventory) ONLY when a mobile/touch device is detected via useIsMobile(). Wire onPointerUp, onPointerLeave, and onPointerCancel on every virtual control to prevent stuck inputs, apply touch-none directly to the <button> elements to prevent scrolling, and apply pointer-events-auto strictly to individual <button> elements rather than full-width parent containers so canvas interactions remain unobstructed.",
+      "summary": "Conditional mobile touch overlay with safe pointer event cleanup."
+    }
+  ]
+}

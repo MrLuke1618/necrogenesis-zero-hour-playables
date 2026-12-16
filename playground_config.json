@@ -1,0 +1,83 @@
+{
+  "schema": [
+    {
+      "name": "maxHealth",
+      "type": "number",
+      "label": "Agent Max Health",
+      "default": 100,
+      "min": 50,
+      "max": 200,
+      "step": 10
+    },
+    {
+      "name": "startingReserveAmmo",
+      "type": "number",
+      "label": "Starting Reserve 9mm Ammo",
+      "default": 6,
+      "min": 0,
+      "max": 36,
+      "step": 2
+    },
+    {
+      "name": "playerWalkSpeed",
+      "type": "number",
+      "label": "Agent Walk Speed",
+      "default": 175,
+      "min": 120,
+      "max": 260,
+      "step": 5
+    },
+    {
+      "name": "huskWalkSpeed",
+      "type": "number",
+      "label": "Bio-Husk Shamble Speed",
+      "default": 76,
+      "min": 40,
+      "max": 140,
+      "step": 4
+    },
+    {
+      "name": "huskAttackDamage",
+      "type": "number",
+      "label": "Bio-Husk Lunge Damage",
+      "default": 22,
+      "min": 10,
+      "max": 50,
+      "step": 2
+    },
+    {
+      "name": "kneeStaggerSeconds",
+      "type": "number",
+      "label": "Knee-Stagger Duration (s)",
+      "default": 1.5,
+      "min": 0.5,
+      "max": 3.5,
+      "step": 0.25
+    },
+    {
+      "name": "flashlightRange",
+      "type": "number",
+      "label": "Flashlight Beam Range",
+      "default": 520,
+      "min": 300,
+      "max": 800,
+      "step": 20
+    },
+    {
+      "name": "enableScanlines",
+      "type": "boolean",
+      "label": "Enable CRT Scanline Filter",
+      "default": true
+    }
+  ],
+  "values": {
+    "maxHealth": 100,
+    "startingReserveAmmo": 6,
+    "playerWalkSpeed": 175,
+    "huskWalkSpeed": 76,
+    "huskAttackDamage": 22,
+    "kneeStaggerSeconds": 1.5,
+    "flashlightRange": 520,
+    "enableScanlines": true
+  }
+}
