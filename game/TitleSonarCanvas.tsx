@@ -153,11 +153,11 @@ export const TitleSonarCanvas: React.FC<TitleSonarCanvasProps> = ({
         const tSec = now / 1000;
         const scopeH = ambient ? 0 : compact ? 42 : 64;
         const radarAreaH = Math.max(80, cssH - scopeH);
-        const cx = ambient ? cssW * 0.56 : cssW * 0.52;
-        const cy = ambient ? radarAreaH * 0.5 : radarAreaH * 0.51;
+        const cx = cssW * 0.5;
+        const cy = radarAreaH * 0.5;
         const maxR = Math.max(
           44,
-          Math.min(cssW * (ambient ? 0.41 : 0.39), radarAreaH * 0.42),
+          Math.min(cssW * (ambient ? 0.34 : 0.36), radarAreaH * 0.36),
         );
 
         // 1. Deep Neutral Dark Slate background (transparent in borderless ambient mode)

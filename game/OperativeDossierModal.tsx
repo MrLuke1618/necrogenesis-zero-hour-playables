@@ -12,10 +12,10 @@ import {
   UserCheck,
   Zap,
 } from 'lucide-react';
-import React, {useEffect, useMemo, useRef, useState} from 'react';
-import {TacticalModalShell} from '../components/TacticalModalShell';
-import {ASSET_URLS, getZeroHourStartClock} from '../constants';
-import {DESIGN_TOKENS} from '../theme';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { TacticalModalShell } from '../components/TacticalModalShell';
+import { ASSET_URLS, getZeroHourStartClock } from '../constants';
+import { DESIGN_TOKENS } from '../theme';
 import {
   gameAudio,
   useIsMobile,
@@ -27,7 +27,7 @@ import {
   NecrogenesisMetaState,
   createDefaultMetaState,
 } from './achievementDirector';
-import {GraphicsSettings} from './graphicsSettings';
+import { GraphicsSettings } from './graphicsSettings';
 import {
   ArchivesAndRecordsModal,
   ArchivesTabId,
@@ -42,9 +42,9 @@ import {
   DIFFICULTY_SPECS,
   loadGlobalUnlockedLoreIds,
 } from './difficulty';
-import {loadUnlockedEndings} from './endingSystem';
-import {ItemIcon} from './ItemIcons';
-import {useLocalization} from './localizationDirector';
+import { loadUnlockedEndings } from './endingSystem';
+import { ItemIcon } from './ItemIcons';
+import { useLocalization } from './localizationDirector';
 import {
   DEFAULT_MASTERY_STATE,
   OUTFIT_ORDER,
@@ -53,15 +53,15 @@ import {
   computeMasterySummary,
   isOutfitUnlocked,
 } from './masterySystem';
-import {OPERATIVE_SPECS} from './operatives';
-import {HudMiniIcon, ProceduralItemIcon} from './ProceduralIcons';
-import {SettingsAndControlsModal} from './SettingsAndControlsModal';
+import { OPERATIVE_SPECS } from './operatives';
+import { HudMiniIcon, ProceduralItemIcon } from './ProceduralIcons';
+import { SettingsAndControlsModal } from './SettingsAndControlsModal';
 import {
   TACTICAL_LOADOUT_TIERS,
   TacticalLoadoutTier,
   getTacticalLoadoutTier,
 } from './tacticalLoadoutTiers';
-import {TitleSonarCanvas} from './TitleSonarCanvas';
+import { TitleSonarCanvas } from './TitleSonarCanvas';
 import {
   THROWABLE_STAT_PROFILES,
   WEAPON_STAT_PROFILES,
@@ -157,14 +157,14 @@ const FONT_BODY = DESIGN_TOKENS.fonts.body;
 const FONT_TELEMETRY = DESIGN_TOKENS.fonts.telemetry;
 const C = DESIGN_TOKENS.colors;
 
-const DEFAULT_DOSSIER_FIGURE_SIZE = {width: 320, height: 280};
+const DEFAULT_DOSSIER_FIGURE_SIZE = { width: 320, height: 280 };
 
 interface TacticalBeamStagePreviewProps {
   active: boolean;
   tier: TacticalLoadoutTier;
   operativeId: OperativeId;
   equippedWeapon?: EquippedWeapon;
-  figureSize?: {width: number; height: number};
+  figureSize?: { width: number; height: number };
 }
 
 const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
@@ -180,9 +180,9 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
     tier: TacticalLoadoutTier;
     operativeId: OperativeId;
     equippedWeapon: EquippedWeapon;
-    figureSize: {width: number; height: number};
-  }>({tier, operativeId, equippedWeapon, figureSize});
-  stateRef.current = {tier, operativeId, equippedWeapon, figureSize};
+    figureSize: { width: number; height: number };
+  }>({ tier, operativeId, equippedWeapon, figureSize });
+  stateRef.current = { tier, operativeId, equippedWeapon, figureSize };
 
   useEffect(() => {
     if (!active) return;
@@ -216,13 +216,13 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
         const emitterAnchor = isElena
           ? getDossierLighterScreenOffset(figW, figH, cssW, cssH, 'elena')
           : getDossierVancePistolScreenOffset(
-              figW,
-              figH,
-              cssW,
-              cssH,
-              st.equippedWeapon,
-              t,
-            );
+            figW,
+            figH,
+            cssW,
+            cssH,
+            st.equippedWeapon,
+            t,
+          );
         const originX = emitterAnchor.x;
         const originY = emitterAnchor.y;
         const aimAngle = -0.1 + Math.sin(t * 0.85) * 0.11;
@@ -298,9 +298,9 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
           const poolRadius = Math.max(
             78,
             Math.min(cssW, cssH) *
-              0.44 *
-              elenaLightMult *
-              (1 + flickA * 0.025 + flickB * 0.015),
+            0.44 *
+            elenaLightMult *
+            (1 + flickA * 0.025 + flickB * 0.015),
           );
 
           ctx.save();
@@ -671,14 +671,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const previewStageRef = useRef<HTMLDivElement | null>(null);
   const isMobile = useIsMobile();
-  const {locale, t, getDifficultyText, getOperativeText, getItemText} =
+  const { locale, t, getDifficultyText, getOperativeText, getItemText } =
     useLocalization();
 
   const [stage, setStage] = useState<'TITLE' | 'BRIEFING'>('TITLE');
   const [stageBounds, setStageBounds] = useState<{
     width: number;
     height: number;
-  }>({width: 420, height: 300});
+  }>({ width: 420, height: 300 });
 
   useEffect(() => {
     if (stage !== 'BRIEFING') return;
@@ -692,7 +692,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       setStageBounds((prev) =>
         prev.width === nextW && prev.height === nextH
           ? prev
-          : {width: nextW, height: nextH},
+          : { width: nextW, height: nextH },
       );
     };
 
@@ -731,9 +731,9 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   useOverlayFocusNavigation(
     containerRef,
     stage === 'TITLE' &&
-      !showArchivesModal &&
-      !showSettingsModal &&
-      !isExternalModalOpen,
+    !showArchivesModal &&
+    !showSettingsModal &&
+    !isExternalModalOpen,
   );
 
   const unlockedEndings = unlockedEndingsProp ?? loadUnlockedEndings();
@@ -866,21 +866,21 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   const survivabilityPct =
     selectedOperative === 'vance'
       ? Math.round(
-          (activeSpec.comparisonBars.vitality +
-            (1 - activeSpec.physicalDamageTakenMultiplier) * 100 +
-            48) /
-            2,
-        )
+        (activeSpec.comparisonBars.vitality +
+          (1 - activeSpec.physicalDamageTakenMultiplier) * 100 +
+          48) /
+        2,
+      )
       : Math.round(
-          (activeSpec.comparisonBars.vitality +
-            (1 - activeSpec.infectionChanceMultiplier) * 60) /
-            2,
-        );
+        (activeSpec.comparisonBars.vitality +
+          (1 - activeSpec.infectionChanceMultiplier) * 60) /
+        2,
+      );
   const mobilityCraftPct = Math.round(
     (activeSpec.comparisonBars.mobility +
       activeSpec.comparisonBars.capacity +
       activeSpec.comparisonBars.science) /
-      3,
+    3,
   );
 
   const stageBStatBars = [
@@ -907,78 +907,78 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   const starterLoadoutChips: ItemId[] =
     selectedOperative === 'vance'
       ? [
-          'pistol_9mm',
-          'combat_knife',
-          'frag_grenade',
-          'tactical_flashlight',
-          'security_override_card',
-        ]
+        'pistol_9mm',
+        'combat_knife',
+        'frag_grenade',
+        'tactical_flashlight',
+        'security_override_card',
+      ]
       : [
-          'revolver_38',
-          'stun_baton',
-          'cryo_canister',
-          'bio_scanner',
-          'lab_access_badge',
-        ];
+        'revolver_38',
+        'stun_baton',
+        'cryo_canister',
+        'bio_scanner',
+        'lab_access_badge',
+      ];
 
   const starterWeaponStats =
     selectedOperative === 'vance'
       ? (() => {
-          const p9 = getWeaponStatProfile('pistol_9mm');
-          const kn = getWeaponStatProfile('combat_knife');
-          const fg = THROWABLE_STAT_PROFILES.frag_grenade;
-          return [
-            {
-              itemId: 'pistol_9mm' as ItemId,
-              roleLabel: 'SIDEARM',
-              name: p9.displayName,
-              damageClass: p9.damageClass,
-              trait: `${p9.baseDamage} DMG • ${p9.traitTag}`,
-            },
-            {
-              itemId: 'combat_knife' as ItemId,
-              roleLabel: 'MELEE',
-              name: kn.displayName,
-              damageClass: kn.damageClass,
-              trait: `${kn.baseDamage} DMG • ${kn.traitTag}`,
-            },
-            {
-              itemId: 'frag_grenade' as ItemId,
-              roleLabel: '[X] THROW',
-              name: fg.displayName,
-              damageClass: fg.damageClass,
-              trait: `${fg.baseDamage} AoE • ${fg.traitTag}`,
-            },
-          ];
-        })()
+        const p9 = getWeaponStatProfile('pistol_9mm');
+        const kn = getWeaponStatProfile('combat_knife');
+        const fg = THROWABLE_STAT_PROFILES.frag_grenade;
+        return [
+          {
+            itemId: 'pistol_9mm' as ItemId,
+            roleLabel: 'SIDEARM',
+            name: p9.displayName,
+            damageClass: p9.damageClass,
+            trait: `${p9.baseDamage} DMG • ${p9.traitTag}`,
+          },
+          {
+            itemId: 'combat_knife' as ItemId,
+            roleLabel: 'MELEE',
+            name: kn.displayName,
+            damageClass: kn.damageClass,
+            trait: `${kn.baseDamage} DMG • ${kn.traitTag}`,
+          },
+          {
+            itemId: 'frag_grenade' as ItemId,
+            roleLabel: '[X] THROW',
+            name: fg.displayName,
+            damageClass: fg.damageClass,
+            trait: `${fg.baseDamage} AoE • ${fg.traitTag}`,
+          },
+        ];
+      })()
       : (() => {
-          const r38 = getWeaponStatProfile('revolver_38');
-          const sb = getWeaponStatProfile('stun_baton');
-          const cc = THROWABLE_STAT_PROFILES.cryo_canister;
-          return [
-            {
-              itemId: 'revolver_38' as ItemId,
-              roleLabel: 'SIDEARM',
-              name: r38.displayName,
-              damageClass: r38.damageClass,
-              trait: `${r38.baseDamage} DMG • ${r38.traitTag}`,
-            },
-            {
-              itemId: 'stun_baton' as ItemId,
-              roleLabel: 'MELEE',
-              name: sb.displayName,
-              damageClass: sb.damageClass,
-              trait: `${sb.baseDamage} DMG • ${sb.traitTag}`,
-            },
-            {
-              itemId: 'cryo_canister' as ItemId,
-              roleLabel: '[X] THROW',
-              name: 'Liquid Cryo-Canister',
-              damageClass: cc.damageClass,
-              trait: `${cc.baseDamage} AoE • ${cc.traitTag}`,
-            },
-          ];
-        })();
+        const r38 = getWeaponStatProfile('revolver_38');
+        const sb = getWeaponStatProfile('stun_baton');
+        const cc = THROWABLE_STAT_PROFILES.cryo_canister;
+        return [
+          {
+            itemId: 'revolver_38' as ItemId,
+            roleLabel: 'SIDEARM',
+            name: r38.displayName,
+            damageClass: r38.damageClass,
+            trait: `${r38.baseDamage} DMG • ${r38.traitTag}`,
+          },
+          {
+            itemId: 'stun_baton' as ItemId,
+            roleLabel: 'MELEE',
+            name: sb.displayName,
+            damageClass: sb.damageClass,
+            trait: `${sb.baseDamage} DMG • ${sb.traitTag}`,
+          },
+          {
+            itemId: 'cryo_canister' as ItemId,
+            roleLabel: '[X] THROW',
+            name: 'Liquid Cryo-Canister',
+            damageClass: cc.damageClass,
+            trait: `${cc.baseDamage} AoE • ${cc.traitTag}`,
+          },
+        ];
+      })();
 
   const tierWeaponProfile =
     previewTier.startingGearItemId in WEAPON_STAT_PROFILES
@@ -987,8 +987,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
 
   const entryLineText =
     selectedOperative === 'vance'
-      ? t('menu.entryVanceLine', {clock: activeStartClock})
-      : t('menu.entryElenaLine', {clock: activeStartClock});
+      ? t('menu.entryVanceLine', { clock: activeStartClock })
+      : t('menu.entryElenaLine', { clock: activeStartClock });
 
   const difficultyRuleSummary =
     selectedDifficulty === 'standard'
@@ -1014,7 +1014,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       data-overlay-container=""
       data-playground-modal="true"
       className="fixed inset-0 z-50 flex flex-col justify-between bg-[#06090F] text-slate-100 select-none overflow-hidden"
-      style={{fontFamily: FONT_BODY}}>
+      style={{ fontFamily: FONT_BODY }}>
       {/* =====================================================================
           STAGE A — ATMOSPHERIC TITLE SHELL (UNIFIED BARS + BORDERLESS SONAR)
       ===================================================================== */}
@@ -1034,13 +1034,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         }
       `}</style>
 
-      {/* Layer 1 — Full-Bleed Backdrop Art + Directional Cinematic Scrim + CRT Scanlines */}
+      {/* Layer 1 — Full-Bleed 9:16 Centered Backdrop Art + Directional Cinematic Scrim + CRT Scanlines */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
         <img
           src={ASSET_URLS.sector09_menu_backdrop_bg}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover opacity-80 brightness-110 contrast-[1.04] ng-title-backdrop-drift will-change-transform pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-80 brightness-110 contrast-[1.04] pointer-events-none select-none"
         />
       </div>
       <div
@@ -1077,7 +1077,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       </div>
 
       {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
-      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between px-4 pt-[84px] pb-6 overflow-hidden">
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between px-4 pt-[94px] pb-5 overflow-hidden">
         <div className="w-full max-w-[480px] mx-auto flex flex-col items-center text-center">
           {/* 1. Bold Title Lockup (y: 92..165) */}
           <h1
@@ -1127,7 +1127,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       size={18}
                       className="text-emerald-400 fill-emerald-400/30 shrink-0"
                     />
-                    <span style={{fontFamily: FONT_DISPLAY}}>
+                    <span style={{ fontFamily: FONT_DISPLAY }}>
                       {t('menu.continueBtn')}
                     </span>
                   </span>
@@ -1151,7 +1151,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       size={18}
                       className="text-cyan-400 fill-cyan-400/25 shrink-0"
                     />
-                    <span style={{fontFamily: FONT_DISPLAY}}>
+                    <span style={{ fontFamily: FONT_DISPLAY }}>
                       {t('menu.storyCampaignBtn')}
                     </span>
                   </span>
@@ -1175,7 +1175,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     size={18}
                     className="text-cyan-400 fill-cyan-400/30 shrink-0"
                   />
-                  <span style={{fontFamily: FONT_DISPLAY}}>
+                  <span style={{ fontFamily: FONT_DISPLAY }}>
                     {t('menu.storyCampaignBtn')}
                   </span>
                 </span>
@@ -1195,13 +1195,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                 className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-cyan-500/45 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
                 <span className="flex items-center gap-3 min-w-0">
                   <Crosshair size={18} className="text-cyan-400 shrink-0" />
-                  <span style={{fontFamily: FONT_DISPLAY}}>
+                  <span style={{ fontFamily: FONT_DISPLAY }}>
                     TRAINING AREA
                   </span>
                 </span>
                 <span
                   className="text-[14px] font-mono font-semibold text-cyan-300 shrink-0"
-                  style={{fontFamily: FONT_TELEMETRY}}>
+                  style={{ fontFamily: FONT_TELEMETRY }}>
                   TR 00
                 </span>
               </button>
@@ -1221,13 +1221,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
                 <BookOpen size={18} className="text-slate-300 shrink-0" />
-                <span style={{fontFamily: FONT_DISPLAY}}>
+                <span style={{ fontFamily: FONT_DISPLAY }}>
                   {t('menu.archivesRecordsBtn')}
                 </span>
               </span>
               <span
                 className="text-[14px] font-mono font-semibold text-slate-300 shrink-0"
-                style={{fontFamily: FONT_TELEMETRY}}>
+                style={{ fontFamily: FONT_TELEMETRY }}>
                 {achievementsUnlockedCount}/30
               </span>
             </button>
@@ -1243,7 +1243,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
               <span className="flex items-center gap-3 min-w-0">
                 <Settings size={18} className="text-slate-300 shrink-0" />
-                <span style={{fontFamily: FONT_DISPLAY}}>
+                <span style={{ fontFamily: FONT_DISPLAY }}>
                   {t('menu.settingsControlsBtn')}
                 </span>
               </span>
@@ -1252,10 +1252,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           </nav>
         </div>
 
-        {/* 3. Clean Bottom Credit Bar (y: 850..910) */}
+        {/* 3. Compact Portrait Helper Bar Below Menu Card (x: 24..516, 14px+ wrapped) */}
         <div
-          className="w-full max-w-[480px] mx-auto text-center text-[14px] font-mono tracking-[0.06em] text-slate-300/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]"
-          style={{fontFamily: FONT_TELEMETRY}}>
+          className="w-full max-w-[480px] mx-auto rounded-lg border border-[#1E293B] bg-[#06090F]/88 px-4 py-2.5 text-center text-[14px] leading-snug text-slate-200 whitespace-normal break-words"
+          style={{ fontFamily: FONT_TELEMETRY }}>
           {t('menu.creditFooter')}
         </div>
       </main>
@@ -1294,13 +1294,11 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                         onSelectOperative(opId);
                       }
                     }}
-                    className={`${
-                      isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
-                    } px-3 py-0.5 rounded border text-[12px] font-semibold tracking-wider transition-all flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-                      isSel
+                    className={`${isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
+                      } px-3 py-0.5 rounded border text-[12px] font-semibold tracking-wider transition-all flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${isSel
                         ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#F8FAFC]'
                         : 'border-transparent bg-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
-                    }`}>
+                      }`}>
                     <span
                       style={{
                         fontFamily: FONT_TELEMETRY,
@@ -1363,10 +1361,9 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     setSelectedPreviewOutfitId('standard_issue');
                     onSelectOutfit?.(selectedOperative, 'standard_issue');
                   }}
-                  style={{fontFamily: FONT_TELEMETRY}}
-                  className={`${
-                    isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                  } px-3 py-1 rounded border border-[#22D3EE] bg-[#0C121C] hover:bg-[#22D3EE]/15 text-[#22D3EE] font-bold text-[11.5px] tracking-wider flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
+                  style={{ fontFamily: FONT_TELEMETRY }}
+                  className={`${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
+                    } px-3 py-1 rounded border border-[#22D3EE] bg-[#0C121C] hover:bg-[#22D3EE]/15 text-[#22D3EE] font-bold text-[11.5px] tracking-wider flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
                   <RotateCw size={13} />
                   <span>[RESET TO UNLOCKED TIER 01]</span>
                 </button>
@@ -1403,9 +1400,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   type="button"
                   disabled
                   data-testid="start-button"
-                  className={`${
-                    isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                  } px-4 py-1 rounded bg-[#0C121C] border border-[#F59E0B]/50 text-[#F59E0B] font-bold text-[12px] tracking-[0.06em] flex items-center justify-center gap-2 opacity-90 cursor-not-allowed`}>
+                  className={`${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
+                    } px-4 py-1 rounded bg-[#0C121C] border border-[#F59E0B]/50 text-[#F59E0B] font-bold text-[12px] tracking-[0.06em] flex items-center justify-center gap-2 opacity-90 cursor-not-allowed`}>
                   <Lock size={14} className="shrink-0" />
                   <span>SEALED ATTIRE — COMPLETE CHALLENGE TO DEPLOY</span>
                 </button>
@@ -1432,11 +1428,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   className="absolute top-2 left-2 z-30 pointer-events-none px-2 py-0.5 rounded bg-[#06090F]/85 border text-[10px] font-bold tracking-wider flex items-center gap-1.5"
                   style={{
                     fontFamily: FONT_TELEMETRY,
-                    borderColor: `${
-                      selectedOperative === 'elena'
-                        ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
-                        : previewTier.flashlightGlowHex
-                    }88`,
+                    borderColor: `${selectedOperative === 'elena'
+                      ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
+                      : previewTier.flashlightGlowHex
+                      }88`,
                     color:
                       selectedOperative === 'elena'
                         ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
@@ -1471,7 +1466,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     <span
                       data-testid="dossier-commendation-badge"
                       className="px-1.5 py-0.5 rounded bg-[#06090F]/90 border border-[#F59E0B] text-[9.5px] font-bold text-[#FEF08A] flex items-center gap-1"
-                      style={{fontFamily: FONT_TELEMETRY}}>
+                      style={{ fontFamily: FONT_TELEMETRY }}>
                       <Shield size={10} className="text-[#F59E0B]" />
                       <span>0-SAVE COMMENDATION</span>
                     </span>
@@ -1480,18 +1475,17 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     !safeMasteryState.aegis00Unlocked && (
                       <span
                         className="px-1.5 py-0.5 rounded bg-[#06090F]/90 border border-[#F59E0B]/60 text-[10px] font-bold text-[#F59E0B] flex items-center gap-0.5"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         <Zap size={10} />
                         <span>NG+</span>
                       </span>
                     )}
                   <span
-                    className={`px-2 py-0.5 rounded bg-[#06090F]/90 border text-[10px] font-bold tracking-wider ${
-                      previewUnlocked
-                        ? 'border-[#22D3EE]/70 text-[#22D3EE]'
-                        : 'border-[#F59E0B]/70 text-[#F59E0B]'
-                    }`}
-                    style={{fontFamily: FONT_TELEMETRY}}>
+                    className={`px-2 py-0.5 rounded bg-[#06090F]/90 border text-[10px] font-bold tracking-wider ${previewUnlocked
+                      ? 'border-[#22D3EE]/70 text-[#22D3EE]'
+                      : 'border-[#F59E0B]/70 text-[#F59E0B]'
+                      }`}
+                    style={{ fontFamily: FONT_TELEMETRY }}>
                     {previewUnlocked ? 'UNLOCKED' : 'SEALED'}
                   </span>
                 </div>
@@ -1521,12 +1515,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               <div className="shrink-0 rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <span
                   className="text-[12px] font-bold tracking-wide text-[#F8FAFC] whitespace-normal break-words leading-snug"
-                  style={{fontFamily: FONT_DISPLAY}}>
+                  style={{ fontFamily: FONT_DISPLAY }}>
                   {previewTier.tierCode} • {previewTier.tierTitle}
                 </span>
                 <span
                   className="text-[10.5px] font-bold text-[#22D3EE] shrink-0"
-                  style={{fontFamily: FONT_TELEMETRY}}>
+                  style={{ fontFamily: FONT_TELEMETRY }}>
                   TIER 0{previewTier.tierNumber} / 05
                 </span>
               </div>
@@ -1542,9 +1536,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     aria-label="Previous Tier"
                     data-guide="Preview the previous tactical outfit tier and its stat bonuses."
                     onClick={() => stepCarouselTier(-1)}
-                    className={`${
-                      isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
-                    } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
+                    className={`${isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
+                      } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
                     <ChevronLeft size={18} />
                   </button>
 
@@ -1570,15 +1563,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                               aria-label={`${tInfo.tierCode} ${tInfo.tierTitle}`}
                               data-testid={`tier-dot-${idx}`}
                               onClick={() => selectCarouselTier(oId)}
-                              className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-                                isAct
-                                  ? isUnl
-                                    ? 'w-7 bg-[#22D3EE]'
-                                    : 'w-7 bg-[#F59E0B]'
-                                  : isUnl
-                                    ? 'w-2.5 bg-[#475569] hover:bg-[#94A3B8]'
-                                    : 'w-2.5 bg-[#334155] hover:bg-[#F59E0B]/70'
-                              }`}
+                              className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${isAct
+                                ? isUnl
+                                  ? 'w-7 bg-[#22D3EE]'
+                                  : 'w-7 bg-[#F59E0B]'
+                                : isUnl
+                                  ? 'w-2.5 bg-[#475569] hover:bg-[#94A3B8]'
+                                  : 'w-2.5 bg-[#334155] hover:bg-[#F59E0B]/70'
+                                }`}
                             />
                           );
                         })}
@@ -1587,7 +1579,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     <span
                       data-testid="tier-carousel-counter"
                       className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[11px] font-bold text-[#F8FAFC] shrink-0"
-                      style={{fontFamily: FONT_TELEMETRY}}>
+                      style={{ fontFamily: FONT_TELEMETRY }}>
                       {activeTierIdx + 1} / {OUTFIT_ORDER.length}
                     </span>
                   </div>
@@ -1598,9 +1590,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     aria-label="Next Tier"
                     data-guide="Preview the next tactical outfit tier and its unlock challenge."
                     onClick={() => stepCarouselTier(1)}
-                    className={`${
-                      isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
-                    } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
+                    className={`${isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
+                      } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
                     <ChevronRight size={18} />
                   </button>
                 </div>
@@ -1628,15 +1619,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           onClick={() => selectCarouselTier(oId)}
                           className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded border border-[#1E293B]/60 bg-[#0C121C] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                           <span
-                            className={`h-2.5 rounded-full transition-all ${
-                              isAct
-                                ? isUnl
-                                  ? 'w-6 bg-[#22D3EE]'
-                                  : 'w-6 bg-[#F59E0B]'
-                                : isUnl
-                                  ? 'w-2.5 bg-[#475569]'
-                                  : 'w-2.5 bg-[#334155]'
-                            }`}
+                            className={`h-2.5 rounded-full transition-all ${isAct
+                              ? isUnl
+                                ? 'w-6 bg-[#22D3EE]'
+                                : 'w-6 bg-[#F59E0B]'
+                              : isUnl
+                                ? 'w-2.5 bg-[#475569]'
+                                : 'w-2.5 bg-[#334155]'
+                              }`}
                           />
                         </button>
                       );
@@ -1667,12 +1657,11 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       {previewTier.opticsLabel.toUpperCase()}
                     </span>
                     <span
-                      className={`px-1.5 py-0.5 rounded border text-[9.5px] font-bold shrink-0 inline-flex items-center gap-1 ${
-                        previewUnlocked
-                          ? 'bg-[#22D3EE]/15 border-[#22D3EE]/60 text-[#22D3EE]'
-                          : 'bg-[#F59E0B]/15 border-[#F59E0B]/60 text-[#F59E0B]'
-                      }`}
-                      style={{fontFamily: FONT_TELEMETRY}}>
+                      className={`px-1.5 py-0.5 rounded border text-[9.5px] font-bold shrink-0 inline-flex items-center gap-1 ${previewUnlocked
+                        ? 'bg-[#22D3EE]/15 border-[#22D3EE]/60 text-[#22D3EE]'
+                        : 'bg-[#F59E0B]/15 border-[#F59E0B]/60 text-[#F59E0B]'
+                        }`}
+                      style={{ fontFamily: FONT_TELEMETRY }}>
                       {!previewUnlocked && <HudMiniIcon kind="lock" size={9} />}
                       <span>{previewUnlocked ? 'UNLOCKED' : 'SEALED'}</span>
                     </span>
@@ -1710,7 +1699,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     {tierWeaponProfile && (
                       <div
                         className="text-[9.5px] font-semibold text-[#CBD5E1] whitespace-normal break-words leading-tight pl-5"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         {tierWeaponProfile.baseDamage} DMG •{' '}
                         {tierWeaponProfile.traitTag}
                       </div>
@@ -1725,14 +1714,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     {previewUnlocked ? (
                       <span
                         className="text-[10.5px] font-semibold text-[#22D3EE] whitespace-normal break-words leading-snug"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         STATUS: UNLOCKED • READY FOR DEPLOYMENT
                       </span>
                     ) : (
                       <>
                         <span
                           className="text-[10.5px] font-semibold text-[#F59E0B] whitespace-normal break-words leading-snug"
-                          style={{fontFamily: FONT_TELEMETRY}}>
+                          style={{ fontFamily: FONT_TELEMETRY }}>
                           CHALLENGE: {previewTier.unlockChallenge}
                         </span>
                         <button
@@ -1742,10 +1731,9 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             setSelectedPreviewOutfitId('standard_issue');
                             onSelectOutfit?.(selectedOperative, 'standard_issue');
                           }}
-                          style={{fontFamily: FONT_TELEMETRY}}
-                          className={`${
-                            isMobile ? 'min-h-[48px] px-3' : 'px-2 py-0.5'
-                          } rounded border border-[#22D3EE]/60 bg-[#06090F] hover:bg-[#22D3EE]/15 text-[#22D3EE] text-[10px] font-bold shrink-0`}>
+                          style={{ fontFamily: FONT_TELEMETRY }}
+                          className={`${isMobile ? 'min-h-[48px] px-3' : 'px-2 py-0.5'
+                            } rounded border border-[#22D3EE]/60 bg-[#06090F] hover:bg-[#22D3EE]/15 text-[#22D3EE] text-[10px] font-bold shrink-0`}>
                           [RESET TIER 01]
                         </button>
                       </>
@@ -1762,18 +1750,18 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <h3
                     className="text-lg md:text-xl font-bold tracking-wider text-[#F8FAFC] leading-tight"
-                    style={{fontFamily: FONT_DISPLAY, fontWeight: 700}}>
+                    style={{ fontFamily: FONT_DISPLAY, fontWeight: 700 }}>
                     {activeOpText.name}
                   </h3>
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
                       className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[#94A3B8] text-[11px] font-semibold"
-                      style={{fontFamily: FONT_TELEMETRY}}>
+                      style={{ fontFamily: FONT_TELEMETRY }}>
                       {activeStartClock} → 00:00:00
                     </span>
                     <span
                       className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[#22D3EE] text-[11px] font-semibold"
-                      style={{fontFamily: FONT_TELEMETRY}}>
+                      style={{ fontFamily: FONT_TELEMETRY }}>
                       {activeSpec.callsign}
                     </span>
                   </div>
@@ -1791,11 +1779,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       gameAudio.playCrispClick();
                       setBriefingTab('STATS');
                     }}
-                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${
-                      briefingTab === 'STATS'
-                        ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                        : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
-                    }`}>
+                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${briefingTab === 'STATS'
+                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
+                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}>
                     COMBAT PROFILE &amp; RIG
                   </button>
                   <button
@@ -1805,11 +1792,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       gameAudio.playCrispClick();
                       setBriefingTab('NOTES');
                     }}
-                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${
-                      briefingTab === 'NOTES'
-                        ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                        : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
-                    }`}>
+                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${briefingTab === 'NOTES'
+                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
+                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}>
                     {t('menu.tacticalNotesToggle')}
                   </button>
                 </div>
@@ -1825,7 +1811,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       </div>
                       <div
                         className="text-[14px] font-bold text-[#F8FAFC]"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         {activeSpec.baseMaxHp} HP
                       </div>
                     </div>
@@ -1836,7 +1822,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       </div>
                       <div
                         className="text-[14px] font-bold text-[#F8FAFC]"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         {activeSpec.baseBackpackSlots} {t('menu.slotsLabel')}
                       </div>
                     </div>
@@ -1911,7 +1897,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             <div className="flex flex-wrap items-center justify-between gap-1 min-w-0">
                               <span
                                 className="flex items-center gap-1 text-[9.5px] font-bold text-[#94A3B8] shrink-0"
-                                style={{fontFamily: FONT_TELEMETRY}}>
+                                style={{ fontFamily: FONT_TELEMETRY }}>
                                 <ItemIcon itemId={ws.itemId} size={13} />
                                 <span>{ws.roleLabel}</span>
                               </span>
@@ -1931,7 +1917,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             </div>
                             <div
                               className="text-[9px] font-semibold text-[#CBD5E1] whitespace-normal break-words leading-tight"
-                              style={{fontFamily: FONT_TELEMETRY}}>
+                              style={{ fontFamily: FONT_TELEMETRY }}>
                               {ws.trait}
                             </div>
                           </div>
@@ -1941,7 +1927,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     {selectedOperative === 'elena' && (
                       <div
                         className="mt-1 pt-1 border-t border-[#1E293B] text-[10px] text-[#CBD5E1] whitespace-normal break-words leading-tight"
-                        style={{fontFamily: FONT_TELEMETRY}}>
+                        style={{ fontFamily: FONT_TELEMETRY }}>
                         <span className="text-[#F59E0B] font-bold">
                           360° LIGHTER:
                         </span>{' '}
@@ -2057,9 +2043,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           color: isSel ? C.textPrimary : C.textMuted,
                           fontFamily: FONT_TELEMETRY,
                         }}
-                        className={`${
-                          isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
-                        } px-3 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
+                        className={`${isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
+                          } px-3 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
                         {pillLabel}
                       </button>
                     );
@@ -2148,8 +2133,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         masteryState={safeMasteryState}
         qaFilterOverride={Boolean(
           safeMasteryState.qaMasteryOverride ||
-            safeMasteryState.allOutfitsUnlocked ||
-            metaState?.allOutfitsUnlocked,
+          safeMasteryState.allOutfitsUnlocked ||
+          metaState?.allOutfitsUnlocked,
         )}
       />
     </div>

@@ -303,60 +303,76 @@ export const ArchivesAndRecordsModal: React.FC<
     ];
   const activeVaultTier = getTacticalLoadoutTier(outfitId, operativeId);
 
+  const ARCHIVES_TABS = [
+    {
+      id: 'ACHIEVEMENTS' as ArchivesTabId,
+      label: `${t('menu.tabAchievements')} (${unlockedAchCount}/30)`,
+      icon: <Award size={15} />,
+    },
+    {
+      id: 'LEADERBOARD' as ArchivesTabId,
+      label: t('menu.tabLeaderboard'),
+      icon: <Trophy size={15} />,
+    },
+    {
+      id: 'ENDINGS' as ArchivesTabId,
+      label: `${t('menu.tabEndings')} (${endingsUnlockedDisplay}/12)`,
+      icon: <Sparkles size={15} />,
+    },
+    {
+      id: 'MASTERY' as ArchivesTabId,
+      label: `${t('menu.tabMastery')} (${masterySummary.percent}%)`,
+      icon: null,
+    },
+  ] as const;
+
+  const activeTabIndex = Math.max(
+    0,
+    ARCHIVES_TABS.findIndex((tb) => tb.id === activeTab),
+  );
+  const activeTabMeta = ARCHIVES_TABS[activeTabIndex] ?? ARCHIVES_TABS[0];
+
   const headerTabList = (
     <div
       role="tablist"
       aria-label="Archives Categories"
-      className="min-w-0 w-full flex flex-wrap items-center justify-center gap-1.5 bg-[#0C121C] border border-[#1E293B] rounded p-1">
-      {(
-        [
-          {
-            id: 'ACHIEVEMENTS' as ArchivesTabId,
-            label: `${t('menu.tabAchievements')} (${unlockedAchCount}/30)`,
-            icon: <Award size={13} />,
-          },
-          {
-            id: 'LEADERBOARD' as ArchivesTabId,
-            label: t('menu.tabLeaderboard'),
-            icon: <Trophy size={13} />,
-          },
-          {
-            id: 'ENDINGS' as ArchivesTabId,
-            label: `${t('menu.tabEndings')} (${endingsUnlockedDisplay}/12)`,
-            icon: <Sparkles size={13} />,
-          },
-          {
-            id: 'MASTERY' as ArchivesTabId,
-            label: `${t('menu.tabMastery')} (${masterySummary.percent}%)`,
-            icon: null,
-          },
-        ] as const
-      ).map((tab) => {
-        const isSel = activeTab === tab.id;
-        return (
-          <button
-            key={tab.id}
-            type="button"
-            role="tab"
-            aria-selected={isSel}
-            onClick={() => {
-              gameAudio.playCrispClick();
-              setActiveTab(tab.id);
-            }}
-            className={`min-h-[48px] px-2.5 py-1.5 rounded border text-[13px] font-semibold tracking-[0.04em] flex items-center gap-1.5 whitespace-nowrap shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-              isSel
-                ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                : 'bg-transparent text-[#94A3B8] border-transparent hover:text-[#F8FAFC]'
-            }`}>
-            {tab.icon && (
-              <span className={isSel ? 'text-[#22D3EE]' : 'text-[#94A3B8]'}>
-                {tab.icon}
-              </span>
-            )}
-            <span>{tab.label}</span>
-          </button>
-        );
-      })}
+      className="w-full flex items-center justify-between gap-2 bg-[#0C121C] border border-[#1E293B] rounded p-1">
+      <button
+        type="button"
+        data-testid="archives-tab-prev"
+        onClick={() => {
+          gameAudio.playCrispClick();
+          const prev =
+            ARCHIVES_TABS[
+              (activeTabIndex - 1 + ARCHIVES_TABS.length) % ARCHIVES_TABS.length
+            ];
+          setActiveTab(prev.id);
+        }}
+        style={{fontFamily: FONT_TELEMETRY}}
+        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+        <span>&lt; PREV</span>
+      </button>
+
+      <div
+        className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] flex items-center justify-center gap-1.5 uppercase"
+        style={{fontFamily: FONT_TELEMETRY}}>
+        {activeTabMeta.icon}
+        <span>{activeTabMeta.label}</span>
+      </div>
+
+      <button
+        type="button"
+        data-testid="archives-tab-next"
+        onClick={() => {
+          gameAudio.playCrispClick();
+          const next =
+            ARCHIVES_TABS[(activeTabIndex + 1) % ARCHIVES_TABS.length];
+          setActiveTab(next.id);
+        }}
+        style={{fontFamily: FONT_TELEMETRY}}
+        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+        <span>NEXT &gt;</span>
+      </button>
     </div>
   );
 
@@ -614,11 +630,11 @@ export const ArchivesAndRecordsModal: React.FC<
         />
       )}
 
-      {/* TAB 3: ENDINGS (70% LEFT CINEMA THEATER & OUTCOME DOSSIER / 30% RIGHT 6x2 ZERO-SCROLL SELECTOR) */}
+      {/* TAB 3: ENDINGS (SINGLE-CARD < PREV | 1 / 12 | NEXT > CAROUSEL, ZERO SCROLLBARS) */}
       {activeTab === 'ENDINGS' && (
-        <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll flex flex-col gap-3 items-stretch">
-          {/* TOP STAGE: ENDING CINEMATIC MOVIE THEATER & OUTCOME DOSSIER */}
-          <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5">
+        <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+          {/* SINGLE ENDING DOSSIER CARD */}
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
             {(() => {
               const selToneCol = getEndingGrammarColor(
                 selectedEndingBase.tone,
@@ -884,107 +900,51 @@ export const ArchivesAndRecordsModal: React.FC<
             })()}
           </div>
 
-          {/* BOTTOM PANEL: SINGLE-COLUMN ENDINGS SELECTOR */}
-          <div className="shrink-0 grid grid-cols-1 gap-2">
-            {ALL_ENDING_IDS.map((eId) => {
-              const baseMeta = ENDING_REGISTRY[eId];
-              const eMeta = {...baseMeta, ...getEndingText(eId)};
-              const unlocked =
-                unlockedEndingSet.has(eId) || masterySummary.qaOverrideActive;
-              const isSel = selectedEndingId === eId;
-              const toneCol = getEndingGrammarColor(baseMeta.tone);
-              const recordedLabel = t('epilogue.recordedBadge') || 'RECORDED';
-              const lockedPrefix = t('epilogue.lockedPrefix') || 'LOCKED';
-              const secretTag = baseMeta.secretDifficultyTag;
-              const tagBadgeCls =
-                secretTag === 'NM'
-                  ? 'border-[#EF4444]/60 bg-[#EF4444]/15 text-[#EF4444]'
-                  : secretTag === 'HC'
-                    ? 'border-[#F59E0B]/60 bg-[#F59E0B]/15 text-[#F59E0B]'
-                    : 'border-[#22D3EE]/60 bg-[#22D3EE]/15 text-[#22D3EE]';
-
-              return (
+          {/* BOTTOM SINGLE-CARD ENDINGS CAROUSEL (< PREV | 1 / 12 | NEXT >) */}
+          {(() => {
+            const curEndIdx = Math.max(
+              0,
+              ALL_ENDING_IDS.indexOf(selectedEndingId),
+            );
+            return (
+              <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
                 <button
-                  key={eId}
                   type="button"
-                  data-testid={`ending-card-${eId}`}
+                  data-testid="endings-carousel-prev"
                   onClick={() => {
                     gameAudio.playCrispClick();
-                    setSelectedEndingId(eId);
+                    const prevId =
+                      ALL_ENDING_IDS[
+                        (curEndIdx - 1 + ALL_ENDING_IDS.length) %
+                          ALL_ENDING_IDS.length
+                      ];
+                    setSelectedEndingId(prevId);
                   }}
-                  style={
-                    unlocked && !isSel
-                      ? {borderLeftWidth: '3px', borderLeftColor: toneCol}
-                      : undefined
-                  }
-                  className={`min-h-[78px] lg:min-h-0 rounded-md border p-2 text-left flex flex-col justify-between gap-1 transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-                    isSel
-                      ? 'border-[#22D3EE] bg-[#0C121C] ring-1 ring-[#22D3EE]/50 shadow-[0_0_14px_rgba(34,211,238,0.22)]'
-                      : 'border-[#1E293B] bg-[#06090F] hover:border-[#334155]'
-                  }`}>
-                  <div className="flex items-center justify-between gap-1 w-full">
-                    <span className="flex items-center gap-1 shrink-0">
-                      <span
-                        className={`text-[10.5px] font-bold tracking-wider ${
-                          isSel
-                            ? 'text-[#22D3EE]'
-                            : unlocked
-                              ? 'text-[#F8FAFC]'
-                              : 'text-[#64748B]'
-                        }`}
-                        style={{fontFamily: FONT_TELEMETRY}}>
-                        #{eMeta.numberPadded}
-                      </span>
-                      {secretTag && (
-                        <span
-                          data-testid={`ending-card-tag-${eId}`}
-                          className={`px-1 py-0.2 rounded border text-[8.5px] font-bold leading-tight ${tagBadgeCls}`}
-                          style={{fontFamily: FONT_TELEMETRY}}>
-                          {secretTag}
-                        </span>
-                      )}
-                    </span>
-
-                    {unlocked ? (
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <div className="w-10 h-5 rounded-sm overflow-hidden border border-[#1E293B] bg-[#04070D] shrink-0">
-                          <EndingThumbnailCanvas
-                            visualCategory={baseMeta.visualCategory}
-                            operativeId={operativeId}
-                            outfitId="standard_issue"
-                            assets={assets}
-                            className="w-full h-full object-cover block"
-                          />
-                        </div>
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{backgroundColor: toneCol}}
-                          title={recordedLabel}
-                        />
-                      </div>
-                    ) : (
-                      <span
-                        className="inline-flex items-center gap-1 text-[9px] font-bold text-[#64748B] shrink-0"
-                        style={{fontFamily: FONT_TELEMETRY}}>
-                        <HudMiniIcon kind="lock" size={11} />
-                        <span>{lockedPrefix}</span>
-                      </span>
-                    )}
-                  </div>
-
-                  <div
-                    className={`text-[11px] font-bold whitespace-normal break-words leading-tight ${
-                      unlocked ? 'text-[#F8FAFC]' : 'text-[#64748B]'
-                    }`}
-                    style={{fontFamily: FONT_DISPLAY}}>
-                    {unlocked
-                      ? eMeta.shortTitle
-                      : t('epilogue.classifiedOutcome')}
-                  </div>
+                  style={{fontFamily: FONT_TELEMETRY}}
+                  className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                  <span>&lt; PREV</span>
                 </button>
-              );
-            })}
-          </div>
+                <div
+                  className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  {`ENDING ${String(curEndIdx + 1).padStart(2, '0')} OF ${String(ALL_ENDING_IDS.length).padStart(2, '0')}`}
+                </div>
+                <button
+                  type="button"
+                  data-testid="endings-carousel-next"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    const nextId =
+                      ALL_ENDING_IDS[(curEndIdx + 1) % ALL_ENDING_IDS.length];
+                    setSelectedEndingId(nextId);
+                  }}
+                  style={{fontFamily: FONT_TELEMETRY}}
+                  className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                  <span>NEXT &gt;</span>
+                </button>
+              </div>
+            );
+          })()}
         </div>
       )}
 

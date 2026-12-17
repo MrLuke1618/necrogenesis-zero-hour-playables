@@ -729,9 +729,9 @@ export const LeaderboardSplitPanel: React.FC<{
           : C.crimson;
 
   return (
-    <div className="flex-1 min-h-0 h-full overflow-y-auto lg:overflow-hidden dark-scroll grid grid-cols-1 lg:grid-cols-[62fr_38fr] gap-3.5">
-      {/* LEFT COLUMN (62%): TOP-10 STORY CAMPAIGN STANDINGS TABLE */}
-      <div className="min-h-0 flex flex-col overflow-hidden bg-[#06090F] border border-[#1E293B] rounded-lg p-3 gap-2.5">
+    <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+      {/* SINGLE FULL-WIDTH PORTRAIT STANDINGS CARD */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#06090F] border border-[#1E293B] rounded-lg p-3 gap-2.5">
         <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
           <div
             className="px-3 py-1 rounded border bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE] text-[12px] font-semibold tracking-wider"
@@ -754,7 +754,7 @@ export const LeaderboardSplitPanel: React.FC<{
                   gameAudio.playCrispClick();
                   setCampaignFilter(f.id);
                 }}
-                className={`min-h-[32px] px-2.5 py-1 rounded border text-[11.5px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                className={`min-h-[48px] px-3 py-1 rounded border text-[14px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
                   campaignFilter === f.id
                     ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
                     : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8]'
@@ -767,14 +767,12 @@ export const LeaderboardSplitPanel: React.FC<{
 
         {/* Table Column Headers */}
         <div
-          className="shrink-0 grid grid-cols-[44px_minmax(0,1fr)_54px_78px_72px_54px] items-center gap-2 px-2.5 py-1.5 rounded bg-[#0C121C] border border-[#1E293B] text-[10.5px] font-bold tracking-wider text-[#94A3B8]"
+          className="shrink-0 grid grid-cols-[44px_minmax(0,1fr)_52px_72px] items-center gap-2 px-2.5 py-1.5 rounded bg-[#0C121C] border border-[#1E293B] text-[12px] font-bold tracking-wider text-[#94A3B8]"
           style={{fontFamily: FONT_TELEMETRY}}>
           <span className="text-center">{t('leaderboard.rankWord')}</span>
           <span>OPERATIVE</span>
           <span className="text-center">GRADE</span>
-          <span className="text-right">CLEAR TIME</span>
-          <span className="text-right">ACCURACY</span>
-          <span className="text-right">SAVES</span>
+          <span className="text-right">TIME</span>
         </div>
 
         {/* Standings Body */}
@@ -820,7 +818,7 @@ export const LeaderboardSplitPanel: React.FC<{
               return (
                 <div
                   key={entry.id}
-                  className="rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-2 grid grid-cols-[44px_minmax(0,1fr)_54px_78px_72px_54px] items-center gap-2 text-[12.5px]">
+                  className="rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-2 grid grid-cols-[44px_minmax(0,1fr)_52px_72px] items-center gap-2 text-[14px]">
                   <div className="text-center">
                     <span
                       className="font-bold text-[#94A3B8]"
@@ -879,34 +877,12 @@ export const LeaderboardSplitPanel: React.FC<{
                     style={{fontFamily: FONT_TELEMETRY}}>
                     {formatHhMmSs(entry.elapsedSeconds)}
                   </div>
-
-                  <div
-                    className="text-right text-[#94A3B8]"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    <div>
-                      {entry.accuracyPct !== undefined
-                        ? `${entry.accuracyPct}%`
-                        : '--'}
-                    </div>
-                    <div className="text-[9.5px] text-[#22D3EE]">
-                      {entry.relicsCount}/3 REL
-                    </div>
-                  </div>
-
-                  <div
-                    className="text-right font-semibold text-[#CBD5E1]"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    {entry.savesUsed}
-                  </div>
                 </div>
               );
             })
           )}
         </div>
       </div>
-
-      {/* RIGHT COLUMN (38%): LIVE ANIMATED GRADING TELEMETRY */}
-      <AegisEvaluationSimulator active={active} mode="CAMPAIGN" assets={assets} />
     </div>
   );
 };
@@ -1472,6 +1448,12 @@ export const MasteryVaultShowcasePanel: React.FC<{
     outfitId ?? 'standard_issue',
   );
   const [previewOp, setPreviewOp] = useState<OperativeId>(operativeId);
+  const [masteryCardIdx, setMasteryCardIdx] = useState<number>(0);
+  const MASTERY_CARD_LABELS = [
+    '100% MASTERY AND SECTOR 10 GATE',
+    'TACTICAL RANK AND LOADOUT TIERS',
+    'MASTER SEAL AND BONUS UNLOCK',
+  ] as const;
 
   const sealLocks: SealLockItem[] = useMemo(
     () => [
@@ -1534,24 +1516,25 @@ export const MasteryVaultShowcasePanel: React.FC<{
   );
 
   return (
-    <div className="flex-1 min-h-0 h-full overflow-hidden grid grid-cols-1 lg:grid-cols-12 gap-3">
-      {/* LEFT COLUMN: 6 MILESTONES + 5 TACTICAL BEAM & GEAR TIERS (ZERO SCROLLBAR) */}
-      <div className="lg:col-span-5 min-h-0 h-full flex flex-col gap-2 overflow-hidden">
-        <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 space-y-1.5 shrink-0">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-1">
+    <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+      {/* SINGLE CARD VIEWPORT (NO SCROLLBARS, NO MULTI-COLUMN SQUEEZE) */}
+      <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+        {masteryCardIdx === 0 && (
+        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2">
+          <div className="flex items-center justify-between border-b border-[#1E293B] pb-1.5">
             <span
-              className="text-[14px] font-bold text-[#F8FAFC] tracking-wider"
+              className="text-[15px] font-bold text-[#F8FAFC] tracking-wider"
               style={{fontFamily: FONT_DISPLAY}}>
-              100% MASTERY — SECTOR 00 GATE
+              100% MASTERY AND SECTOR 10 GATE
             </span>
             <span
-              className="text-[15px] font-bold text-[#22D3EE]"
+              className="text-[16px] font-bold text-[#22D3EE]"
               style={{fontFamily: FONT_TELEMETRY}}>
               {masterySummary.percent}%
             </span>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-[11.5px]">
+          <div className="grid grid-cols-1 gap-2 text-[14px]">
             <div className="flex items-center justify-between gap-1">
               <span>1. Standard Clear</span>
               <span
@@ -1631,9 +1614,11 @@ export const MasteryVaultShowcasePanel: React.FC<{
             </div>
           )}
         </div>
+        )}
 
-        {/* Clickable & Hoverable 5 Tactical Beam Optics & Gear Tiers (Zero Vertical Scrollbar) */}
-        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-1.5 overflow-hidden">
+        {masteryCardIdx === 1 && (
+        /* Card 2: 5 Tactical Rank & Loadout Tiers */
+        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2 overflow-hidden">
           <div className="flex items-center justify-between border-b border-[#1E293B] pb-1 shrink-0">
             <span
               className="text-[13px] font-bold text-[#F8FAFC] tracking-wider"
@@ -1722,12 +1707,12 @@ export const MasteryVaultShowcasePanel: React.FC<{
             })}
           </div>
         </div>
-      </div>
+        )}
 
-      {/* RIGHT COLUMN: ANIMATED 6-LOCK HEXAGONAL SEAL + LIVE VAULT BEAM SHOWCASE */}
-      <div className="lg:col-span-7 min-h-0 h-full flex flex-col gap-2 overflow-hidden">
-        {/* TOP: ANIMATED 6-LOCK HEXAGONAL CONTAINMENT SEAL */}
-        <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 flex flex-col sm:flex-row items-center gap-3">
+        {masteryCardIdx === 2 && (
+      /* Card 3: ANIMATED 6-LOCK HEXAGONAL SEAL & BONUS UNLOCK */
+      <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+        <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col items-center gap-2.5">
           <div className="rounded-md border border-[#1E293B] bg-[#04070D] p-1 flex items-center justify-center shrink-0">
             <HexagonalVaultSealCanvas
               active={active}
@@ -2002,11 +1987,44 @@ export const MasteryVaultShowcasePanel: React.FC<{
                 ? 'UNLOCKED • ACTIVE IN SAFE ROOM VAULT & DOSSIER'
                 : 'SEALED REQUIREMENT'}
             </span>
-            <span className="text-[#CBD5E1] whitespace-normal break-words">
+            <span className="text-[14px] text-[#CBD5E1] whitespace-normal break-words">
               {activeTier.unlockChallenge}
             </span>
           </div>
         </div>
+      </div>
+        )}
+      </div>
+
+      {/* BOTTOM MASTERY CAROUSEL (< PREV | 1 / 3 | NEXT >) */}
+      <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+        <button
+          type="button"
+          data-testid="mastery-carousel-prev"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            setMasteryCardIdx((prev) => (prev - 1 + 3) % 3);
+          }}
+          style={{fontFamily: FONT_TELEMETRY}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">
+          <span>PREV</span>
+        </button>
+        <div
+          className="flex-1 min-w-0 text-center text-[13px] font-bold tracking-wider text-[#22D3EE] uppercase"
+          style={{fontFamily: FONT_TELEMETRY}}>
+          {`${masteryCardIdx + 1} / 3 ${MASTERY_CARD_LABELS[masteryCardIdx]}`}
+        </div>
+        <button
+          type="button"
+          data-testid="mastery-carousel-next"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            setMasteryCardIdx((prev) => (prev + 1) % 3);
+          }}
+          style={{fontFamily: FONT_TELEMETRY}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">
+          <span>NEXT</span>
+        </button>
       </div>
     </div>
   );

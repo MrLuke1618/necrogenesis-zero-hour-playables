@@ -2599,11 +2599,13 @@ export const SettingsAndControlsModal: React.FC<
     const [activeSlide, setActiveSlide] = useState<number>(() =>
       resolveInitialSlide(),
     );
+    const [subPage, setSubPage] = useState<number>(0);
     const prevOpenRef = useRef<boolean>(false);
 
     useEffect(() => {
       if (isOpen && !prevOpenRef.current) {
         setActiveSlide(resolveInitialSlide());
+        setSubPage(0);
       }
       prevOpenRef.current = isOpen;
     }, [isOpen, resolveInitialSlide]);
@@ -2635,7 +2637,28 @@ export const SettingsAndControlsModal: React.FC<
     const stepSlide = useCallback((delta: -1 | 1) => {
       gameAudio.playCrispClick();
       setActiveSlide((prev) => (prev + delta + 4) % 4);
+      setSubPage(0);
     }, []);
+
+    const subPageCount =
+      activeSlide === 0 ? 2 : activeSlide === 1 ? 3 : activeSlide === 3 ? 2 : 1;
+    const safeSubPage = Math.max(0, Math.min(subPageCount - 1, subPage));
+    const subPageTitle =
+      activeSlide === 0
+        ? safeSubPage === 0
+          ? 'AUDIO MIXER'
+          : 'TELEMETRY VISUALIZER'
+        : activeSlide === 1
+          ? safeSubPage === 0
+            ? 'DISPLAY AND GRAPHICS'
+            : safeSubPage === 1
+              ? 'SECTOR 09 VIEWPORT'
+              : 'GPU DIAGNOSTIC'
+          : activeSlide === 3
+            ? safeSubPage === 0
+              ? 'TOUCH RIG OPTIONS'
+              : 'TOUCH SIMULATOR'
+            : 'DESKTOP CONTROLS';
 
     // Keyboard ArrowLeft / ArrowRight carousel navigation while Settings is open
     useEffect(() => {
@@ -2815,15 +2838,16 @@ export const SettingsAndControlsModal: React.FC<
             </button>
           </div>
 
-          {/* SINGLE ACTIVE SLIDE VIEWPORT (9:16 PORTRAIT, ZERO OFF-SCREEN OVERFLOW) */}
-          <div className="flex-1 min-h-0 w-full overflow-hidden">
+          {/* SINGLE ACTIVE SLIDE VIEWPORT (9:16 PORTRAIT, ZERO OFF-SCREEN OVERFLOW, ONE PANEL AT A TIME) */}
+          <div className="flex-1 min-h-0 w-full overflow-hidden flex flex-col gap-2">
             {/* ===============================================================
                 SLIDE 1: 01 // AUDIO & TELEMETRY MIXER
             =============================================================== */}
             {activeSlide === 0 && (
               <section
-                className="w-full h-full overflow-y-auto no-scrollbar flex flex-col gap-3">
-                {/* Left Column: 4 Sliders + Test Buttons */}
+                className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
+                {/* Sub-page 1: 4 Sliders + Test Buttons */}
+                {safeSubPage === 0 ? (
                 <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                     <div className="flex items-center gap-2">
@@ -2927,9 +2951,9 @@ export const SettingsAndControlsModal: React.FC<
                     </button>
                   </div>
                 </div>
-
-                {/* Right Column: Live Dual-Channel Oscilloscope + Frequency Visualizer */}
-                <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
+                ) : (
+                /* Sub-page 2: Live Dual-Channel Oscilloscope + Frequency Visualizer */
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 shrink-0">
                     <span
                       className="text-[13.5px] font-bold tracking-wider text-[#F8FAFC]"
@@ -2951,6 +2975,7 @@ export const SettingsAndControlsModal: React.FC<
                     />
                   </div>
                 </div>
+                )}
               </section>
             )}
 
@@ -2959,8 +2984,8 @@ export const SettingsAndControlsModal: React.FC<
             =============================================================== */}
             {activeSlide === 1 && (
               <section
-                className="w-full h-full overflow-y-auto no-scrollbar flex flex-col gap-3">
-                {/* Left Column: Input Mode, Graphics & Performance, Language, Toggles */}
+                className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
+                {safeSubPage === 0 && (
                 <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 flex flex-col justify-between gap-1.5 overflow-y-auto dark-scroll touch-auto">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-1 shrink-0">
                     <span
@@ -3242,28 +3267,29 @@ export const SettingsAndControlsModal: React.FC<
                     isMobile={isMobile}
                   />
                 </div>
+                )}
 
-                {/* Right Column: Live Sector-09 Tactical Viewport Preview + GPU & WebGPU Boost Diagnostic */}
-                <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-y-auto dark-scroll touch-auto">
+                {safeSubPage === 1 && (
+                /* Sub-page 2: Live Sector-09 Tactical Viewport Preview */
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2">
                       <Monitor size={15} className="text-[#22D3EE]" />
                       <span
-                        className="text-[13px] font-bold tracking-wider text-[#F8FAFC]"
+                        className="text-[14px] font-bold tracking-wider text-[#F8FAFC]"
                         style={{ fontFamily: FONT_DISPLAY }}>
-                        SECTOR-09 TACTICAL VIEWPORT PREVIEW
+                        SECTOR 09 VIEWPORT PREVIEW
                       </span>
                     </div>
                     <span
-                      className="text-[11px] font-semibold text-[#22D3EE]"
+                      className="text-[12px] font-semibold text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      {activeInputScheme} •{' '}
-                      {isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}
+                      {activeInputScheme} {isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}
                     </span>
                   </div>
-                  <div className="h-[170px] lg:h-[185px] shrink-0">
+                  <div className="flex-1 min-h-0">
                     <InterfaceHudPreviewCanvas
-                      active={isOpen && activeSlide === 1}
+                      active={isOpen && activeSlide === 1 && safeSubPage === 1}
                       inputModePreference={inputModePreference}
                       activeInputScheme={activeInputScheme}
                       locale={locale}
@@ -3272,11 +3298,14 @@ export const SettingsAndControlsModal: React.FC<
                       ngPlusActive={ngPlusActive}
                     />
                   </div>
+                </div>
+                )}
 
-                  {/* GPU & WEBGPU BOOST DIAGNOSTIC */}
+                {safeSubPage === 2 && (
+                  /* Sub-page 3: GPU & WEBGPU BOOST DIAGNOSTIC */
                   <div
                     data-testid="gpu-webgpu-hints-panel"
-                    className="bg-[#0B1016] border border-slate-700/80 rounded p-2.5 text-[11px] flex flex-col gap-2 shrink-0">
+                    className="flex-1 min-h-0 bg-[#0B1016] border border-slate-700/80 rounded-lg p-3 text-[14px] flex flex-col gap-2 overflow-hidden">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <Cpu size={13} className="text-[#2EC4B6] shrink-0" />
@@ -3522,7 +3551,7 @@ export const SettingsAndControlsModal: React.FC<
                       </>
                     )}
                   </div>
-                </div>
+                )}
               </section>
             )}
 
@@ -3531,7 +3560,7 @@ export const SettingsAndControlsModal: React.FC<
             =============================================================== */}
             {activeSlide === 2 && (
               <section
-                className="w-full h-full overflow-hidden">
+                className="w-full flex-1 min-h-0 overflow-hidden">
                 <InteractiveKeycapSchematic active={isOpen && activeSlide === 2} />
               </section>
             )}
@@ -3541,8 +3570,8 @@ export const SettingsAndControlsModal: React.FC<
             =============================================================== */}
             {activeSlide === 3 && (
               <section
-                className="w-full h-full overflow-y-auto no-scrollbar flex flex-col gap-3">
-                {/* Left Column: 3-Zone Mobile Ergonomics Summary */}
+                className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
+                {safeSubPage === 0 ? (
                 <div className="lg:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2 shrink-0">
                     <div className="flex items-center gap-2">
@@ -3634,9 +3663,9 @@ export const SettingsAndControlsModal: React.FC<
                     })}
                   </div>
                 </div>
-
-                {/* Right Column: Live Landscape Mobile Touch Simulator */}
-                <div className="lg:col-span-7 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
+                ) : (
+                /* Sub-page 2: Live Touch Gesture Simulator */
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 shrink-0">
                     <span
                       className="text-[13.5px] font-bold tracking-wider text-[#F8FAFC]"
@@ -3658,7 +3687,43 @@ export const SettingsAndControlsModal: React.FC<
                     />
                   </div>
                 </div>
+                )}
               </section>
+            )}
+
+            {/* BOTTOM SUB-CAROUSEL BAR (< PREV | 1 / N PANEL | NEXT >) */}
+            {subPageCount > 1 && (
+              <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+                <button
+                  type="button"
+                  data-testid="settings-subpage-prev"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    setSubPage((prev) => (prev - 1 + subPageCount) % subPageCount);
+                  }}
+                  style={{ fontFamily: FONT_TELEMETRY }}
+                  className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">
+                  <ChevronLeft size={16} />
+                  <span>PREV</span>
+                </button>
+                <div
+                  className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-slate-200 uppercase"
+                  style={{ fontFamily: FONT_TELEMETRY }}>
+                  {`${safeSubPage + 1} / ${subPageCount} ${subPageTitle}`}
+                </div>
+                <button
+                  type="button"
+                  data-testid="settings-subpage-next"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    setSubPage((prev) => (prev + 1) % subPageCount);
+                  }}
+                  style={{ fontFamily: FONT_TELEMETRY }}
+                  className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">
+                  <span>NEXT</span>
+                  <ChevronRight size={16} />
+                </button>
+              </div>
             )}
           </div>
         </div>
