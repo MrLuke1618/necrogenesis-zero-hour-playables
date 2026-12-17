@@ -628,6 +628,374 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
   );
 };
 
+// =============================================================================
+// ANIMATED LIVE PREVIEWS FOR MODES 2/4, 3/4 & 4/4
+// =============================================================================
+const TrainingRangeStagePreview: React.FC<{ active: boolean }> = ({ active }) => {
+  const cvsRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const render = (now: number) => {
+      const cvs = cvsRef.current;
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const rect = cvs.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 440));
+      const cssH = Math.max(180, Math.round(rect.height || 300));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cvs.width !== Math.round(cssW * dpr) || cvs.height !== Math.round(cssH * dpr)) {
+        cvs.width = Math.round(cssW * dpr);
+        cvs.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = (now - t0) / 1000;
+
+      ctx.fillStyle = '#04070D';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Subtle range grid
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.08)';
+      ctx.lineWidth = 1;
+      for (let x = 24; x < cssW; x += 28) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, cssH); ctx.stroke();
+      }
+      for (let y = 24; y < cssH; y += 28) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cssW, y); ctx.stroke();
+      }
+
+      // Moving sprint pad + ballistic target simulation
+      const padX = Math.round(cssW * 0.23);
+      const padY = Math.round(cssH * 0.62);
+      const targetX = Math.round(cssW * 0.77);
+      const targetY = Math.round(cssH * 0.42);
+      const cycle = (t % 2.4) / 2.4;
+
+      // Dashed waypoint path
+      ctx.save();
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.4)';
+      ctx.setLineDash([6, 6]);
+      ctx.lineDashOffset = -t * 28;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(padX, padY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+      ctx.restore();
+
+      // Cyan Sprint Calibration Pad
+      const padPulse = 1 + Math.sin(t * 4.2) * 0.12;
+      ctx.strokeStyle = '#22D3EE';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(padX, padY, 26 * padPulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(34, 211, 238, 0.14)';
+      ctx.beginPath();
+      ctx.arc(padX, padY, 20, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Moving operative chevron near pad -> lane
+      const opX = padX + Math.sin(t * 1.6) * 28;
+      const opY = padY - 26 + Math.cos(t * 1.6) * 14;
+      const aimAngle = Math.atan2(targetY - opY, targetX - opX) + Math.sin(t * 3.1) * 0.05;
+
+      // Flashlight sweep cone toward ballistic target
+      const beam = ctx.createRadialGradient(opX, opY, 4, opX, opY, cssW * 0.68);
+      beam.addColorStop(0, 'rgba(34, 211, 238, 0.28)');
+      beam.addColorStop(1, 'rgba(34, 211, 238, 0)');
+      ctx.fillStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(opX, opY);
+      ctx.arc(opX, opY, cssW * 0.68, aimAngle - 0.24, aimAngle + 0.24);
+      ctx.closePath();
+      ctx.fill();
+
+      // Laser lock line
+      ctx.strokeStyle = cycle > 0.72 ? '#F59E0B' : '#EF4444';
+      ctx.lineWidth = cycle > 0.72 ? 2.2 : 1.5;
+      ctx.beginPath();
+      ctx.moveTo(opX, opY);
+      ctx.lineTo(targetX, targetY);
+      ctx.stroke();
+
+      // Ballistic bullseye target rings
+      const hitFlash = Math.max(0, 1 - Math.abs(cycle - 0.78) * 10);
+      for (const r of [30, 20, 10]) {
+        ctx.strokeStyle = hitFlash > 0.2 ? '#FACC15' : '#EF4444';
+        ctx.lineWidth = r === 10 ? 2.5 : 1.6;
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, r + hitFlash * 4, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (hitFlash > 0.05) {
+        ctx.strokeStyle = `rgba(250, 204, 21, ${hitFlash * 0.8})`;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(targetX, targetY, 32 + (1 - hitFlash) * 28, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Operative chevron dot
+      ctx.fillStyle = '#22D3EE';
+      ctx.beginPath();
+      ctx.arc(opX, opY, 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // Clean HUD labels
+      ctx.font = 'bold 14px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#22D3EE';
+      ctx.fillText('PAD 01', padX - 24, padY + 46);
+      ctx.fillStyle = hitFlash > 0.2 ? '#FACC15' : '#F8FAFC';
+      ctx.fillText(hitFlash > 0.2 ? 'HIT +100' : 'TARGET', targetX - 30, targetY + 52);
+
+      // CRT scanlines
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let sy = 0; sy < cssH; sy += 3) ctx.fillRect(0, sy, cssW, 1);
+
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  return (
+    <canvas
+      ref={cvsRef}
+      data-testid="training-range-stage-preview"
+      aria-label="Animated Training Range Live Preview"
+      className="absolute inset-0 z-0 w-full h-full block pointer-events-none"
+    />
+  );
+};
+
+const ArchivesVaultStagePreview: React.FC<{
+  active: boolean;
+  medalsUnlocked: number;
+  endingsUnlocked: number;
+  masteryPercent: number;
+}> = ({ active, medalsUnlocked, endingsUnlocked, masteryPercent }) => {
+  const cvsRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const render = (now: number) => {
+      const cvs = cvsRef.current;
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const rect = cvs.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 440));
+      const cssH = Math.max(180, Math.round(rect.height || 300));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cvs.width !== Math.round(cssW * dpr) || cvs.height !== Math.round(cssH * dpr)) {
+        cvs.width = Math.round(cssW * dpr);
+        cvs.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = (now - t0) / 1000;
+
+      ctx.fillStyle = '#04070D';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Rotating Hexagonal Containment Seal on center-left
+      const cx = Math.round(cssW * 0.34);
+      const cy = Math.round(cssH * 0.5);
+      const glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 110);
+      glow.addColorStop(0, 'rgba(245, 158, 11, 0.24)');
+      glow.addColorStop(1, 'rgba(4, 7, 13, 0)');
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(t * 0.32);
+      ctx.strokeStyle = 'rgba(245, 158, 11, 0.65)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const hx = Math.cos(a) * 68;
+        const hy = Math.sin(a) * 68;
+        if (i === 0) ctx.moveTo(hx, hy);
+        else ctx.lineTo(hx, hy);
+      }
+      ctx.closePath();
+      ctx.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        const a = (Math.PI / 3) * i;
+        const nx = Math.cos(a) * 68;
+        const ny = Math.sin(a) * 68;
+        ctx.fillStyle = (Math.floor(t * 2.2) % 6 === i) ? '#22D3EE' : '#F59E0B';
+        ctx.beginPath();
+        ctx.arc(nx, ny, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+
+      ctx.font = 'bold 20px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#F8FAFC';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${masteryPercent}%`, cx, cy + 7);
+      ctx.textAlign = 'left';
+
+      // Right-side animated record telemetry cards
+      const cardX = Math.round(cssW * 0.56);
+      const cardW = cssW - cardX - 18;
+      const rows = [
+        { label: 'MEDALS', val: `${medalsUnlocked} / 30`, pct: medalsUnlocked / 30, col: '#F59E0B' },
+        { label: 'ENDINGS', val: `${endingsUnlocked} / 12`, pct: endingsUnlocked / 12, col: '#22D3EE' },
+        { label: 'MASTERY', val: `${masteryPercent}%`, pct: masteryPercent / 100, col: '#34D399' },
+      ];
+      rows.forEach((row, idx) => {
+        const ry = Math.round(cssH * 0.22 + idx * 62);
+        ctx.fillStyle = '#0C121C';
+        ctx.strokeStyle = (Math.floor(t * 0.9) % 3 === idx) ? row.col : '#1E293B';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(cardX, ry, cardW, 48);
+        ctx.strokeRect(cardX, ry, cardW, 48);
+
+        ctx.font = 'bold 14px "JetBrains Mono", monospace';
+        ctx.fillStyle = '#CBD5E1';
+        ctx.fillText(row.label, cardX + 10, ry + 20);
+        ctx.fillStyle = row.col;
+        ctx.textAlign = 'right';
+        ctx.fillText(row.val, cardX + cardW - 10, ry + 20);
+        ctx.textAlign = 'left';
+
+        ctx.fillStyle = '#04070D';
+        ctx.fillRect(cardX + 10, ry + 30, cardW - 20, 7);
+        const animW = Math.max(8, (cardW - 20) * Math.max(row.pct, 0.14 + Math.sin(t * 2.5 + idx) * 0.06));
+        ctx.fillStyle = row.col;
+        ctx.fillRect(cardX + 10, ry + 30, animW, 7);
+      });
+
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let sy = 0; sy < cssH; sy += 3) ctx.fillRect(0, sy, cssW, 1);
+
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [active, medalsUnlocked, endingsUnlocked, masteryPercent]);
+
+  return (
+    <canvas
+      ref={cvsRef}
+      data-testid="archives-vault-stage-preview"
+      aria-label="Animated Archives and Vault Records Preview"
+      className="absolute inset-0 z-0 w-full h-full block pointer-events-none"
+    />
+  );
+};
+
+const SettingsSystemsStagePreview: React.FC<{ active: boolean }> = ({ active }) => {
+  const cvsRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const render = (now: number) => {
+      const cvs = cvsRef.current;
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const rect = cvs.getBoundingClientRect();
+      const cssW = Math.max(240, Math.round(rect.width || 440));
+      const cssH = Math.max(180, Math.round(rect.height || 300));
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      if (cvs.width !== Math.round(cssW * dpr) || cvs.height !== Math.round(cssH * dpr)) {
+        cvs.width = Math.round(cssW * dpr);
+        cvs.height = Math.round(cssH * dpr);
+      }
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const t = (now - t0) / 1000;
+
+      ctx.fillStyle = '#04070D';
+      ctx.fillRect(0, 0, cssW, cssH);
+
+      // Top zone: Live Audio Equalizer Bars + Sine Wave
+      const eqTop = Math.round(cssH * 0.14);
+      const eqH = Math.round(cssH * 0.34);
+      ctx.fillStyle = '#0C121C';
+      ctx.strokeStyle = '#1E293B';
+      ctx.fillRect(18, eqTop, cssW - 36, eqH);
+      ctx.strokeRect(18, eqTop, cssW - 36, eqH);
+
+      const bars = 14;
+      const barAreaW = cssW - 60;
+      const stepW = barAreaW / bars;
+      for (let i = 0; i < bars; i++) {
+        const amp = 0.25 + 0.65 * Math.abs(Math.sin(t * 3.4 + i * 0.55));
+        const bh = Math.round((eqH - 22) * amp);
+        const bx = 30 + i * stepW + 3;
+        const by = eqTop + eqH - 10 - bh;
+        ctx.fillStyle = amp > 0.72 ? '#F59E0B' : '#22D3EE';
+        ctx.fillRect(bx, by, Math.max(8, stepW - 8), bh);
+      }
+
+      // Bottom zone: Animated Touch Stick + Fire Ring Preview
+      const stickX = Math.round(cssW * 0.28);
+      const stickY = Math.round(cssH * 0.73);
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.55)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(stickX, stickY, 34, 0, Math.PI * 2);
+      ctx.stroke();
+      const knobX = stickX + Math.cos(t * 2.2) * 14;
+      const knobY = stickY + Math.sin(t * 2.2) * 14;
+      ctx.fillStyle = '#22D3EE';
+      ctx.beginPath();
+      ctx.arc(knobX, knobY, 13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Right: Pulsing Fire + Action Buttons
+      const fireX = Math.round(cssW * 0.72);
+      const fireY = Math.round(cssH * 0.73);
+      const firePulse = 1 + Math.sin(t * 4.5) * 0.14;
+      ctx.strokeStyle = '#EF4444';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(fireX, fireY, 26 * firePulse, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(239, 68, 68, 0.25)';
+      ctx.beginPath();
+      ctx.arc(fireX, fireY, 18, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = 'bold 14px "JetBrains Mono", monospace';
+      ctx.fillStyle = '#CBD5E1';
+      ctx.textAlign = 'center';
+      ctx.fillText('MOVE', stickX, stickY + 52);
+      ctx.fillText('FIRE', fireX, fireY + 52);
+      ctx.textAlign = 'left';
+
+      ctx.fillStyle = 'rgba(0,0,0,0.16)';
+      for (let sy = 0; sy < cssH; sy += 3) ctx.fillRect(0, sy, cssW, 1);
+
+      raf = requestAnimationFrame(render);
+    };
+    raf = requestAnimationFrame(render);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  return (
+    <canvas
+      ref={cvsRef}
+      data-testid="settings-systems-stage-preview"
+      aria-label="Animated Audio and Controls Preview"
+      className="absolute inset-0 z-0 w-full h-full block pointer-events-none"
+    />
+  );
+};
+
 export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   selectedOperative,
   onSelectOperative,
@@ -716,12 +1084,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
     return () => ro.disconnect();
   }, [stage, briefingPageIdx]);
 
+  // Locked briefing preview stage dimensions so sprites never jump or rescale across tiers/operatives
   const figureSize = useMemo(
     () => ({
-      width: Math.max(225, Math.min(305, Math.round(stageBounds.width * 0.68))),
-      height: Math.max(210, Math.min(265, Math.round(stageBounds.height * 0.94))),
+      width: 300,
+      height: 242,
     }),
-    [stageBounds.width, stageBounds.height],
+    [],
   );
   const [showArchivesModal, setShowArchivesModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
@@ -1166,8 +1535,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           />
         </div>
 
-        {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
-        <main className="relative z-10 flex-1 min-h-0 flex flex-col gap-3 px-4 pt-[84px] pb-4 overflow-hidden">
+        {/* Main Hero Workspace (Balanced Symmetric Vertical Margins) */}
+        <main className="relative z-10 flex-1 min-h-0 flex flex-col gap-3 px-4 pt-[48px] pb-[48px] overflow-hidden">
         {/* 1. Bold Title Lockup */}
         <div className="shrink-0 w-full max-w-[492px] mx-auto flex flex-col items-center text-center">
           <h1
@@ -1230,79 +1599,111 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               </div>
 
               {/* Prominent Live Preview Stage */}
-              <div className="relative w-full flex-1 min-h-[240px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+              <div className="relative w-full flex-1 min-h-[260px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex flex-col">
                 {(activeTitleMode.id === 'CAMPAIGN' ||
                   activeTitleMode.id === 'CONTINUE') && (
                     <>
-                      <TacticalBeamStagePreview
-                        active={
-                          stage === 'TITLE' &&
-                          !showArchivesModal &&
-                          !showSettingsModal
-                        }
-                        tier={previewTier}
-                        operativeId={selectedOperative}
-                        equippedWeapon={activeSpec.starterHolsters[0]!}
-                        figureSize={{ width: 270, height: 255 }}
-                      />
-                      <div className="relative z-10 flex items-center justify-center pointer-events-none">
-                        <OperativeLoadoutFigure
+                      <div className="relative flex-1 min-h-[220px] w-full flex items-center justify-center overflow-hidden">
+                        <TacticalBeamStagePreview
+                          active={
+                            stage === 'TITLE' &&
+                            !showArchivesModal &&
+                            !showSettingsModal
+                          }
+                          tier={previewTier}
                           operativeId={selectedOperative}
-                          outfitId="standard_issue"
                           equippedWeapon={activeSpec.starterHolsters[0]!}
-                          holsters={activeSpec.starterHolsters}
-                          weaponMag={selectedOperative === 'elena' ? 6 : 12}
-                          maxMag={selectedOperative === 'elena' ? 6 : 12}
-                          hp={activeSpec.baseMaxHp}
-                          maxHp={activeSpec.baseMaxHp}
-                          infected={false}
-                          compactDossier
-                          transparentBackdrop
-                          hideWeaponBadge
-                          dossierSize={{ width: 270, height: 255 }}
-                          assets={assets}
+                          figureSize={{ width: 375, height: 320 }}
                         />
+                        <div className="relative z-10 flex items-center justify-center pointer-events-none">
+                          <OperativeLoadoutFigure
+                            operativeId={selectedOperative}
+                            outfitId={activeOutfitId}
+                            equippedWeapon={activeSpec.starterHolsters[0]!}
+                            holsters={activeSpec.starterHolsters}
+                            weaponMag={selectedOperative === 'elena' ? 6 : 12}
+                            maxMag={selectedOperative === 'elena' ? 6 : 12}
+                            hp={activeSpec.baseMaxHp}
+                            maxHp={activeSpec.baseMaxHp}
+                            infected={false}
+                            compactDossier
+                            transparentBackdrop
+                            hideWeaponBadge
+                            dossierSize={{ width: 375, height: 320 }}
+                            assets={assets}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Concise Selected Operative Strip */}
+                      <div
+                        data-testid="title-campaign-operative-info"
+                        className="relative z-30 shrink-0 border-t border-[#1E293B] bg-[#06090F]/90 px-3 py-2 flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <div
+                            className="text-[14px] font-bold leading-tight"
+                            style={{
+                              fontFamily: FONT_TELEMETRY,
+                              color: selectedOperative === 'elena' ? '#F59E0B' : '#22D3EE',
+                            }}>
+                            {selectedOperative === 'vance'
+                              ? 'MARCUS VANCE | BREACHER'
+                              : 'DR. ELENA | BIOCHEMIST'}
+                          </div>
+                          <div className="text-[14px] text-[#CBD5E1] leading-tight">
+                            {selectedOperative === 'vance'
+                              ? '105 HP | Heavy Firepower'
+                              : '85 HP | Stealth & Herb Bonus'}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          data-testid="title-swap-operative-btn"
+                          onClick={() => {
+                            gameAudio.playCrispClick();
+                            onSelectOperative(
+                              selectedOperative === 'vance' ? 'elena' : 'vance',
+                            );
+                          }}
+                          style={{ fontFamily: FONT_TELEMETRY }}
+                          className="min-h-[42px] px-3 rounded border border-[#22D3EE]/70 bg-[#0C121C] hover:border-[#22D3EE] text-[#22D3EE] text-[14px] font-bold shrink-0">
+                          SWAP &gt;
+                        </button>
                       </div>
                     </>
                   )}
 
                 {activeTitleMode.id === 'TRAINING' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.22),transparent_72%)]">
-                    <div className="w-32 h-32 rounded-full border-2 border-[#22D3EE]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_32px_rgba(34,211,238,0.32)]">
-                      <Crosshair size={64} className="text-[#22D3EE]" />
-                    </div>
-                    <div
-                      className="text-[15px] font-bold tracking-[0.12em] text-[#22D3EE]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      LIVE FIRING RANGE
-                    </div>
-                  </div>
+                  <TrainingRangeStagePreview
+                    active={
+                      stage === 'TITLE' &&
+                      !showArchivesModal &&
+                      !showSettingsModal
+                    }
+                  />
                 )}
 
                 {activeTitleMode.id === 'ARCHIVES' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_72%)]">
-                    <div className="w-32 h-32 rounded-full border-2 border-[#F59E0B]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_32px_rgba(245,158,11,0.28)]">
-                      <BookOpen size={60} className="text-[#F59E0B]" />
-                    </div>
-                    <div
-                      className="text-[15px] font-bold tracking-[0.12em] text-[#F59E0B]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      {`MASTERY ${masterySummary.percent}% COMPLETE`}
-                    </div>
-                  </div>
+                  <ArchivesVaultStagePreview
+                    active={
+                      stage === 'TITLE' &&
+                      !showArchivesModal &&
+                      !showSettingsModal
+                    }
+                    medalsUnlocked={achievementsUnlockedCount}
+                    endingsUnlocked={unlockedEndings.length}
+                    masteryPercent={masterySummary.percent}
+                  />
                 )}
 
                 {activeTitleMode.id === 'SETTINGS' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(148,163,184,0.22),transparent_72%)]">
-                    <div className="w-32 h-32 rounded-full border-2 border-[#94A3B8]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_28px_rgba(148,163,184,0.25)]">
-                      <Settings size={60} className="text-[#E2E8F0]" />
-                    </div>
-                    <div
-                      className="text-[15px] font-bold tracking-[0.12em] text-[#CBD5E1]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      SOUND, DISPLAY AND TOUCH
-                    </div>
-                  </div>
+                  <SettingsSystemsStagePreview
+                    active={
+                      stage === 'TITLE' &&
+                      !showArchivesModal &&
+                      !showSettingsModal
+                    }
+                  />
                 )}
               </div>
 
@@ -1424,8 +1825,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   style={{
                     borderColor: previewUnlocked ? '#22D3EE88' : '#F59E0B80',
                   }}>
-                  {/* Eyebrow + Side Status Badge + Carousel Controls + Title */}
-                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                  {/* Fixed-Height Eyebrow + Side Status Badge + Carousel Controls + Title */}
+                  <div className="shrink-0 min-h-[66px] space-y-1 border-b border-[#1E293B] pb-2 flex flex-col justify-center">
                     <div className="flex items-center justify-between gap-2">
                       <div
                         className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
@@ -1467,10 +1868,11 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Full-Width Live Beam + Enlarged Operative Preview Stage */}
+                  {/* Fixed-Height Stage + Locked Operative Scale & Baseline Across All Tiers */}
                   <div
                     ref={previewStageRef}
-                    className="relative w-full flex-1 min-h-[225px] rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+                    data-testid="briefing-sprite-stage"
+                    className="relative w-full h-[250px] shrink-0 rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
                     <TacticalBeamStagePreview
                       active={stage === 'BRIEFING' && briefingPageIdx === 0}
                       tier={previewTier}
@@ -1478,10 +1880,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       equippedWeapon={activeSpec.starterHolsters[0]!}
                       figureSize={figureSize}
                     />
-                    <div className="relative z-10 flex items-center justify-center pointer-events-none">
+                    <div
+                      data-testid="briefing-sprite-wrapper"
+                      className="relative z-10 flex items-center justify-center pointer-events-none">
                       <OperativeLoadoutFigure
                         operativeId={selectedOperative}
-                        outfitId="standard_issue"
+                        outfitId={previewOutfitId}
                         equippedWeapon={activeSpec.starterHolsters[0]!}
                         holsters={activeSpec.starterHolsters}
                         weaponMag={selectedOperative === 'elena' ? 6 : 12}
@@ -1498,8 +1902,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Full-Width Optics & Gear Summary */}
-                  <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 space-y-1">
+                  {/* Fixed-Min-Height Optics & Gear Summary */}
+                  <div className="shrink-0 min-h-[76px] rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex flex-col justify-center gap-1">
                     <div
                       className="text-[14px] font-bold tracking-wide"
                       style={{
@@ -1521,9 +1925,20 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     </div>
                   </div>
 
-                  {/* Requirement / Status Box */}
-                  {!previewUnlocked && (
-                    <div className="shrink-0 rounded-md border border-[#F59E0B]/70 bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
+                  {/* Always-Rendered Fixed-Height Status Box (Zero Vertical Jumping Across Tiers) */}
+                  {previewUnlocked ? (
+                    <div className="shrink-0 h-[68px] rounded-md border border-[#22D3EE]/50 bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="text-[14px] font-semibold text-[#22D3EE] leading-snug">
+                        Unlocked and ready for deployment.
+                      </span>
+                      <span
+                        className="px-2.5 py-1 rounded border border-[#22D3EE]/50 bg-[#06090F] text-[#22D3EE] text-[14px] font-bold shrink-0"
+                        style={{ fontFamily: FONT_TELEMETRY }}>
+                        ACTIVE
+                      </span>
+                    </div>
+                  ) : (
+                    <div className="shrink-0 h-[68px] rounded-md border border-[#F59E0B]/70 bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
                       <span className="text-[14px] font-semibold text-[#F59E0B] leading-snug">
                         {cleanStr(previewTier.unlockChallenge)}
                       </span>
@@ -1536,7 +1951,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           onSelectOutfit?.(selectedOperative, 'standard_issue');
                         }}
                         style={{ fontFamily: FONT_TELEMETRY }}
-                        className="min-h-[40px] px-3 rounded border border-[#22D3EE] bg-[#06090F] text-[#22D3EE] text-[14px] font-bold shrink-0">
+                        className="min-h-[42px] px-3 rounded border border-[#22D3EE] bg-[#06090F] text-[#22D3EE] text-[14px] font-bold shrink-0">
                         TIER 01
                       </button>
                     </div>
