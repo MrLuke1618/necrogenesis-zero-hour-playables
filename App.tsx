@@ -2,7 +2,6 @@
 /* eslint-disable */
 import {Play, X} from 'lucide-react';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {HoverGuideBar, HoverGuideProvider} from './game/HoverGuideContext';
 import {AchievementEmblem} from './game/AchievementEmblems';
 import {
   ASSET_URLS,
@@ -31187,10 +31186,9 @@ function NecrogenesisGame() {
   const resolvedDeathRecord = deathRecord ?? fallbackDeathRecord;
 
   return (
-    <HoverGuideProvider className="contents">
     <div
       onContextMenu={(e) => e.preventDefault()}
-      className="fixed inset-0 w-screen h-screen overflow-hidden touch-none bg-[#06090F] text-[#F8FAFC] flex items-center justify-center select-none pb-[34px]"
+      className="fixed inset-0 w-screen h-screen overflow-hidden touch-none bg-[#06090F] text-[#F8FAFC] flex items-center justify-center select-none"
       style={{
         fontFamily: DESIGN_TOKENS.fonts.body,
       }}>
@@ -33955,12 +33953,6 @@ html, body, *, *::before, *::after {
           </div>
         </div>
       )}
-
-      <HoverGuideBar
-        className="fixed bottom-0 inset-x-0 z-[1400] pointer-events-none"
-        defaultText="Move your cursor over any button, weapon, or menu option to see what will happen when you click it."
-      />
     </div>
-    </HoverGuideProvider>
   );
 }

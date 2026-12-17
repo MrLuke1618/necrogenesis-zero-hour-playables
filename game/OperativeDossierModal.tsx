@@ -1122,46 +1122,52 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       aria-labelledby="sector09-main-title"
       data-overlay-container=""
       data-playground-modal="true"
-      className="fixed inset-0 z-50 flex flex-col justify-between bg-[#06090F] text-slate-100 select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#03060B] text-slate-100 select-none overflow-hidden"
       style={{ fontFamily: FONT_BODY }}>
       {/* =====================================================================
-          STAGE A — ONE-INFO-AT-A-TIME PORTRAIT TITLE CAROUSEL (IMAGE 2 STYLE)
+          STAGE A — 9:16 PORTRAIT-LOCKED TITLE STAGE (DESKTOP + MOBILE)
       ===================================================================== */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
-        <img
-          src={ASSET_URLS.sector09_menu_backdrop_bg}
-          alt=""
+      <div
+        className="relative h-full w-full flex flex-col justify-between overflow-hidden bg-[#06090F] border-x border-[#1E293B]/60 shadow-[0_0_64px_rgba(0,0,0,0.92)]"
+        style={{
+          maxWidth: 'min(100vw, calc(100dvh * 9 / 16))',
+          aspectRatio: '9 / 16',
+        }}>
+        <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
+          <img
+            src={ASSET_URLS.sector09_menu_backdrop_bg}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-80 brightness-110 contrast-[1.04] pointer-events-none select-none"
+          />
+        </div>
+        <div
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 brightness-110 contrast-[1.04] pointer-events-none select-none"
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(6,9,15,0.52) 0%, rgba(6,9,15,0.34) 45%, rgba(6,9,15,0.72) 100%)',
+          }}
         />
-      </div>
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(6,9,15,0.52) 0%, rgba(6,9,15,0.34) 45%, rgba(6,9,15,0.72) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none opacity-15"
-        style={{
-          backgroundImage:
-            'repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 1px, transparent 1px, transparent 3px)',
-        }}
-      />
-
-      {/* Centered Borderless Ambient Sonar Projection */}
-      <div className="block absolute inset-0 pointer-events-none z-0 opacity-70">
-        <TitleSonarCanvas
-          active={stage === 'TITLE' && !showArchivesModal && !showSettingsModal}
-          ambient
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 pointer-events-none opacity-15"
+          style={{
+            backgroundImage:
+              'repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0px, rgba(0,0,0,0.28) 1px, transparent 1px, transparent 3px)',
+          }}
         />
-      </div>
 
-      {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header & Above 60px Guide Bar) */}
-      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2.5 px-4 pt-[84px] pb-[64px] overflow-hidden">
+        {/* Centered Borderless Ambient Sonar Projection */}
+        <div className="block absolute inset-0 pointer-events-none z-0 opacity-70">
+          <TitleSonarCanvas
+            active={stage === 'TITLE' && !showArchivesModal && !showSettingsModal}
+            ambient
+          />
+        </div>
+
+        {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
+        <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2.5 px-4 pt-[84px] pb-4 overflow-hidden">
         {/* 1. Bold Title Lockup */}
         <div className="shrink-0 w-full max-w-[492px] mx-auto flex flex-col items-center text-center">
           <h1
@@ -1193,10 +1199,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         {activeTitleMode && (
           <div className="flex-1 min-h-0 w-full max-w-[492px] mx-auto flex flex-col gap-2.5 overflow-hidden">
             <div
-              className="flex-1 min-h-0 rounded-xl border bg-[#06090F]/92 backdrop-blur-md p-4 flex flex-col justify-between gap-3 shadow-[0_0_32px_rgba(6,9,15,0.88)] overflow-hidden"
+              className="flex-1 min-h-0 rounded-xl border bg-[#06090F]/92 backdrop-blur-md p-3 flex flex-col justify-between gap-2 shadow-[0_0_32px_rgba(6,9,15,0.88)] overflow-hidden"
               style={{ borderColor: `${activeTitleMode.accent}88` }}>
               {/* Eyebrow + Big Title + Badge */}
-              <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2.5">
+              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
                   className="text-[12px] font-bold tracking-[0.12em]"
                   style={{
@@ -1224,7 +1230,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               </div>
 
               {/* Full-Width Live Preview Stage */}
-              <div className="relative w-full flex-1 min-h-[175px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+              <div className="relative w-full flex-1 min-h-[120px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
                 {(activeTitleMode.id === 'CAMPAIGN' ||
                   activeTitleMode.id === 'CONTINUE') && (
                     <>
@@ -1361,7 +1367,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           style={{ fontFamily: FONT_TELEMETRY }}>
           {cleanStr(t('menu.creditFooter'))}
         </div>
-      </main>
+        </main>
+      </div>
 
       {/* =====================================================================
           STAGE B — ONE-INFO-AT-A-TIME OPERATIVE BRIEFING (ZERO SCROLLBARS)
