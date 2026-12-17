@@ -11201,20 +11201,30 @@ export function renderSector09Scene(
       ctx.stroke();
     }
 
-    ctx.font = "600 11px 'Inter', 'Share Tech Mono', sans-serif";
+    ctx.font = "600 14px 'Inter', 'Share Tech Mono', sans-serif";
     const textW = measureCachedTextWidth(ctx, actionText);
-    const keycapW = hasE ? 22 : 0;
-    const padX = 9;
+    const keycapW = hasE ? 24 : 0;
+    const padX = 10;
     const gap = hasE ? 7 : 0;
-    const pillW = Math.min(canvasWidth - 24, padX * 2 + keycapW + gap + textW);
-    const pillH = 24;
-    const bx = clamp(tx - pillW / 2, 12, canvasWidth - pillW - 12);
-    const by = clamp(ty - 38 + bob, 14, canvasHeight - pillH - 14);
+    const pillW = Math.min(canvasWidth - 32, padX * 2 + keycapW + gap + textW);
+    const pillH = 30;
+    const topBarSafeY = 92; // Stay clear below y=0..76 YouTube native top bar
+    const maxPromptY = Math.max(topBarSafeY, canvasHeight - pillH - 340); // Stay strictly above mobile/desktop bottom Weapon Card (>=639) & utility belt (>=733)
+    const bx = clamp(tx - pillW / 2, 16, canvasWidth - pillW - 16);
+    let by = clamp(ty - 42 + bob, topBarSafeY, maxPromptY);
+    // Keep world prompts clear of Top-Right HUD (MENU / SAFE ROOM / FPS / Radar at x >= width - 300, y < 244)
+    if (bx + pillW > canvasWidth - 300 && by < 244) {
+      by = Math.min(maxPromptY, 244);
+    }
+    // Keep world prompts clear of Top-Left HUD (Clock / Status at x <= 250, y < 190)
+    if (bx < 250 && by < 190) {
+      by = Math.min(maxPromptY, 190);
+    }
 
     // Frosted slate pill container
-    ctx.fillStyle = 'rgba(10, 14, 18, 0.84)';
-    ctx.strokeStyle = 'rgba(46, 196, 182, 0.68)';
-    ctx.lineWidth = 1;
+    ctx.fillStyle = 'rgba(10, 14, 18, 0.88)';
+    ctx.strokeStyle = 'rgba(46, 196, 182, 0.78)';
+    ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.roundRect(bx, by, pillW, pillH, 6);
     ctx.fill();
@@ -11222,23 +11232,23 @@ export function renderSector09Scene(
 
     if (hasE) {
       // Crisp [E] keycap badge
-      ctx.fillStyle = 'rgba(46, 196, 182, 0.2)';
-      ctx.strokeStyle = 'rgba(46, 196, 182, 0.9)';
+      ctx.fillStyle = 'rgba(46, 196, 182, 0.22)';
+      ctx.strokeStyle = 'rgba(46, 196, 182, 0.92)';
       ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.roundRect(bx + 6, by + 4, 18, 16, 3);
+      ctx.roundRect(bx + 7, by + 5, 22, 20, 4);
       ctx.fill();
       ctx.stroke();
 
       ctx.fillStyle = '#2EC4B6';
-      ctx.font = "700 10.5px 'JetBrains Mono', monospace";
+      ctx.font = "700 14px 'JetBrains Mono', monospace";
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText('E', bx + 15, by + pillH / 2 + 0.5);
+      ctx.fillText('E', bx + 18, by + pillH / 2 + 0.5);
     }
 
     ctx.fillStyle = '#E2E8F0';
-    ctx.font = "600 11px 'Inter', 'Share Tech Mono', sans-serif";
+    ctx.font = "600 14px 'Inter', 'Share Tech Mono', sans-serif";
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(actionText, bx + padX + keycapW + gap - 1, by + pillH / 2 + 0.5, pillW - padX * 2 - keycapW - gap);

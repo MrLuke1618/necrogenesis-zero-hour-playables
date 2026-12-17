@@ -11,7 +11,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import React, {useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {TacticalModalShell} from '../components/TacticalModalShell';
 import {
   computeZeroHourClockFromRemaining,
@@ -22,6 +22,7 @@ import {useIsMobile} from '../hooks/useInputMode';
 import {gameAudio} from '../utils/helper';
 import {AudioMixerSettings} from './achievementDirector';
 import {ArchivesTabId} from './ArchivesAndRecordsModal';
+import {OperativeLoadoutFigure} from './CharacterSprites';
 import {normalizeDifficulty} from './difficulty';
 import {useLocalization} from './localizationDirector';
 import {FACILITY_ROOMS} from './rooms';
@@ -67,6 +68,72 @@ interface PauseModalProps {
 const FONT_DISPLAY = DESIGN_TOKENS.fonts.display;
 const FONT_TELEMETRY = DESIGN_TOKENS.fonts.telemetry;
 const C = DESIGN_TOKENS.colors;
+
+const PauseLiveTelemetryStrip: React.FC<{active: boolean}> = ({active}) => {
+  const cvsRef = useRef<HTMLCanvasElement | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    let raf = 0;
+    const t0 = performance.now();
+    const draw = (now: number) => {
+      const cvs = cvsRef.current;
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      if (!ctx) return;
+      const w = 180;
+      const h = 34;
+      if (cvs.width !== w || cvs.height !== h) {
+        cvs.width = w;
+        cvs.height = h;
+      }
+      const t = (now - t0) / 1000;
+      ctx.fillStyle = '#04070D';
+      ctx.fillRect(0, 0, w, h);
+
+      // Subtle tactical grid
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.1)';
+      ctx.lineWidth = 1;
+      for (let gx = 18; gx < w; gx += 18) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2); ctx.stroke();
+
+      // Sweeping dark teal pulse waveform
+      ctx.strokeStyle = '#22D3EE';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let x = 0; x < w; x += 2) {
+        const phase = (x / w) * Math.PI * 4 - t * 4.5;
+        const spike = Math.pow(Math.max(0, Math.sin(phase)), 6) * 10;
+        const y = h / 2 - spike + Math.sin(x * 0.12 + t * 2) * 2;
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      // Moving radar scanner bar
+      const scanX = ((t * 68) % w);
+      const grad = ctx.createLinearGradient(scanX - 18, 0, scanX, 0);
+      grad.addColorStop(0, 'rgba(34, 211, 238, 0)');
+      grad.addColorStop(1, 'rgba(34, 211, 238, 0.28)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(scanX - 18, 0, 18, h);
+
+      raf = requestAnimationFrame(draw);
+    };
+    raf = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(raf);
+  }, [active]);
+
+  return (
+    <canvas
+      ref={cvsRef}
+      data-testid="pause-live-telemetry-canvas"
+      aria-hidden="true"
+      className="w-full h-[34px] rounded border border-[#1E293B] bg-[#04070D] block"
+    />
+  );
+};
 
 export const PauseModal: React.FC<PauseModalProps> = ({
   isOpen,
@@ -162,25 +229,68 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       onClose={onResume}
       closeLabel={t('menu.pausedAction')}
       bodyClassName="p-3 flex flex-col overflow-hidden">
-      <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
-        {/* SINGLE FOCUSED PAUSE CARD (ZERO SCROLLBARS) */}
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col justify-between gap-2.5 max-w-[492px] w-full mx-auto">
+        {/* LIVE ANIMATED OPERATIVE STATUS HEADER */}
+        <div
+          data-testid="pause-live-operative-header"
+          className="shrink-0 rounded-lg border border-[#1E293B] bg-[#06090F] px-3 py-2 flex items-center gap-3">
+          <div className="relative w-[84px] h-[78px] shrink-0 rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
+            <OperativeLoadoutFigure
+              operativeId={operativeId}
+              outfitId="standard_issue"
+              equippedWeapon={operativeId === 'elena' ? 'revolver_38' : 'pistol_9mm'}
+              weaponMag={operativeId === 'elena' ? 6 : 12}
+              maxMag={operativeId === 'elena' ? 6 : 12}
+              hp={100}
+              maxHp={100}
+              infected={false}
+              compactDossier
+              transparentBackdrop
+              hideWeaponBadge
+              dossierSize={{width: 82, height: 78}}
+            />
+          </div>
+          <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse shrink-0" />
+                <span
+                  className="text-[15px] font-bold text-[#F8FAFC] truncate"
+                  style={{fontFamily: FONT_DISPLAY}}>
+                  {opText.shortName}
+                </span>
+              </div>
+              <span
+                className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[14px] font-bold text-[#22D3EE] shrink-0"
+                style={{fontFamily: FONT_TELEMETRY}}>
+                {zeroHour.clockText}
+              </span>
+            </div>
+            <PauseLiveTelemetryStrip active={isOpen} />
+            <div
+              className="flex items-center justify-between gap-2 text-[14px] text-[#CBD5E1] leading-none"
+              style={{fontFamily: FONT_TELEMETRY}}>
+              <span className="truncate">{`${activeRoom?.code ?? 'SEC'} ${getRoomName(currentRoomId)}`}</span>
+              <span className="text-[#22D3EE] font-bold shrink-0">{diffText.shortBadge}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* TIGHT VERTICALLY STACKED ACTIVE PAUSE CARD (ZERO STRETCHED DEAD GAPS) */}
+        <div className="flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
           {pausePageIdx === 0 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-3 overflow-hidden">
-              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+            <div
+              data-testid="pause-page-0-card"
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
+              <div className="space-y-0.5 border-b border-[#1E293B] pb-2">
                 <div
                   className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  GAME PAUSED {zeroHour.clockText}
-                </div>
-                <div
-                  className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
-                  style={{fontFamily: FONT_DISPLAY}}>
-                  PAUSE MENU
+                  MISSION COMMANDS
                 </div>
               </div>
 
-              <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2">
+              <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   autoFocus
@@ -189,8 +299,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     onResume();
                   }}
                   style={{fontFamily: FONT_DISPLAY}}
-                  className="w-full min-h-[54px] px-4 py-2 rounded-md bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-black text-[16px] tracking-wider flex items-center justify-center gap-2">
-                  <Play size={17} className="fill-current" />
+                  className="w-full min-h-[52px] px-4 py-2 rounded-md bg-[#22D3EE]/16 hover:bg-[#22D3EE]/26 border border-[#22D3EE] text-[#F8FAFC] font-black text-[16px] tracking-wider flex items-center justify-center gap-2 transition-colors">
+                  <Play size={17} className="text-[#22D3EE] fill-current" />
                   <span>{t('menu.resumeMission')}</span>
                 </button>
 
@@ -201,7 +311,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       gameAudio.playCrispClick();
                       onOpenRig();
                     }}
-                    className="min-h-[52px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC]">
+                    className="min-h-[50px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] transition-colors">
                     {t('menu.rigTabShort')}
                   </button>
                   <button
@@ -210,7 +320,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       gameAudio.playCrispClick();
                       onOpenMap();
                     }}
-                    className="min-h-[52px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC]">
+                    className="min-h-[50px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] transition-colors">
                     {t('menu.mapTabShort')}
                   </button>
                   <button
@@ -219,7 +329,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       gameAudio.playCrispClick();
                       onOpenJournal();
                     }}
-                    className="min-h-[52px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC]">
+                    className="min-h-[50px] px-2 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] transition-colors">
                     {t('menu.loreTabShort')}
                   </button>
                 </div>
@@ -230,7 +340,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     gameAudio.playCrispClick();
                     onOpenSettings();
                   }}
-                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-[#F8FAFC] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
+                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] text-[#F8FAFC] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2 transition-colors">
                   <Settings size={16} className="text-[#22D3EE]" />
                   <span>{t('menu.settingsControlsBtn')}</span>
                 </button>
@@ -238,9 +348,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 <button
                   type="button"
                   onClick={onTryLevelAgain}
-                  style={{borderLeft: '3px solid #F59E0B'}}
-                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#F59E0B] border border-[#1E293B] text-[#F59E0B] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
-                  <RotateCw size={16} />
+                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] text-[#F8FAFC] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2 transition-colors">
+                  <RotateCw size={16} className="text-[#22D3EE]" />
                   <span>
                     {isExtractionMode
                       ? t('menu.restartArenaBtn')
@@ -251,7 +360,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 <button
                   type="button"
                   onClick={onReturnToMenu}
-                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] font-bold text-[14px] tracking-wider">
+                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#EF4444]/70 border border-[#EF4444]/35 text-[#FCA5A5] font-bold text-[14px] tracking-wider transition-colors">
                   {t('menu.operativeSelectBtn')}
                 </button>
               </div>
@@ -259,28 +368,23 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           )}
 
           {pausePageIdx === 1 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
-              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
-                <div
-                  className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
+            <div
+              data-testid="pause-page-1-card"
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
+              <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
+                <span
+                  className="text-[16px] font-bold text-[#F8FAFC]"
+                  style={{fontFamily: FONT_DISPLAY}}>
+                  MISSION PROGRESS
+                </span>
+                <span
+                  className="px-2.5 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[14px] font-bold text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  ACTIVE RUN STATUS
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className="text-[20px] font-bold text-[#F8FAFC]"
-                    style={{fontFamily: FONT_DISPLAY}}>
-                    MISSION PROGRESS
-                  </span>
-                  <span
-                    className="px-2.5 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[14px] font-bold"
-                    style={{fontFamily: FONT_TELEMETRY, color: diffColor}}>
-                    {diffText.shortBadge}
-                  </span>
-                </div>
+                  {diffText.shortBadge}
+                </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-2 shrink-0">
+              <div className="grid grid-cols-2 gap-2">
                 <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3">
                   <div
                     className="text-[14px] text-[#94A3B8]"
@@ -307,19 +411,19 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 </div>
               </div>
 
-              <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3 space-y-2 text-[14px] shrink-0">
+              <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3 space-y-2 text-[14px]">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[#94A3B8]">SECTOR</span>
+                  <span className="text-[#94A3B8]">ROOM</span>
                   <span
                     className="font-bold text-[#F8FAFC] text-right"
                     style={{fontFamily: FONT_TELEMETRY}}>
-                    {activeRoom?.code ?? 'SEC'} · {getRoomName(currentRoomId)}
+                    {activeRoom?.code ?? 'SEC'} {getRoomName(currentRoomId)}
                   </span>
                 </div>
                 {!isExtractionMode && (
                   <>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[#94A3B8]">SECTORS SWEPT</span>
+                      <span className="text-[#94A3B8]">ROOMS VISITED</span>
                       <span
                         className="font-bold text-[#22D3EE]"
                         style={{fontFamily: FONT_TELEMETRY}}>
@@ -327,7 +431,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[#94A3B8]">EVIDENCE</span>
+                      <span className="text-[#94A3B8]">FILES FOUND</span>
                       <span
                         className="font-bold text-[#F8FAFC]"
                         style={{fontFamily: FONT_TELEMETRY}}>
@@ -337,7 +441,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[#94A3B8]">PARTNER</span>
                       <span
-                        className="font-bold text-[#F59E0B]"
+                        className="font-bold text-[#22D3EE]"
                         style={{fontFamily: FONT_TELEMETRY}}>
                         {getPartnerStateLabel(partnerState)}
                       </span>
@@ -364,7 +468,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       gameAudio.playConfirmSelect();
                       onLoadLastSave();
                     }}
-                    className="w-full min-h-[48px] px-4 py-2 rounded-md bg-[#06090F] hover:border-[#22D3EE] border border-[#22D3EE]/70 text-[#22D3EE] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
+                    className="w-full min-h-[48px] px-4 py-2 rounded-md bg-[#06090F] hover:border-[#22D3EE] border border-[#22D3EE]/60 text-[#22D3EE] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
                     <Shield size={16} />
                     <span>{t('menu.loadLastSaveBtn')}</span>
                   </button>
@@ -374,30 +478,27 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           )}
 
           {pausePageIdx === 2 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
-              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+            <div
+              data-testid="pause-page-2-card"
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
+              <div className="space-y-0.5 border-b border-[#1E293B] pb-2">
                 <div
                   className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  QUICK SETTINGS
-                </div>
-                <div
-                  className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
-                  style={{fontFamily: FONT_DISPLAY}}>
-                  SOUND AND RECORDS
+                  AUDIO AND RECORDS
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2 shrink-0">
+              <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => {
                     onUpdateAudioSettings({bgmMuted: !audioSettings.bgmMuted});
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[50px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1.5 transition-colors">
                   {isMusicMuted ? (
-                    <VolumeX size={15} className="text-[#EF4444]" />
+                    <VolumeX size={15} className="text-[#94A3B8]" />
                   ) : (
                     <Volume2 size={15} className="text-[#22D3EE]" />
                   )}
@@ -409,9 +510,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     onUpdateAudioSettings({sfxMuted: !audioSettings.sfxMuted});
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[50px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1.5 transition-colors">
                   {isSfxMuted ? (
-                    <VolumeX size={15} className="text-[#EF4444]" />
+                    <VolumeX size={15} className="text-[#94A3B8]" />
                   ) : (
                     <Volume2 size={15} className="text-[#22D3EE]" />
                   )}
@@ -425,12 +526,12 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     });
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[50px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1.5 transition-colors">
                   <span>VOX {isVoiceEnabled ? 'ON' : 'OFF'}</span>
                 </button>
               </div>
 
-              <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2">
+              <div className="flex flex-col gap-2">
                 <button
                   type="button"
                   data-testid="pause-language-pill"
@@ -438,7 +539,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     gameAudio.playCrispClick();
                     onOpenLanguage();
                   }}
-                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-[#F8FAFC] font-bold text-[14px] flex items-center justify-between gap-2">
+                  className="w-full min-h-[50px] py-2 px-4 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] text-[#F8FAFC] font-bold text-[14px] flex items-center justify-between gap-2 transition-colors">
                   <span className="flex items-center gap-2">
                     <Globe size={16} className="text-[#22D3EE]" />
                     <span>{t('menu.terminalLanguageBtn')}</span>
@@ -456,7 +557,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     gameAudio.playCrispClick();
                     onOpenAchievements();
                   }}
-                  className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2">
+                  className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2 transition-colors">
                   <Award size={16} className="text-[#22D3EE]" />
                   <span>ACHIEVEMENTS ({unlockedAchievementsCount}/30)</span>
                 </button>
@@ -467,8 +568,8 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     gameAudio.playCrispClick();
                     onOpenLeaderboard();
                   }}
-                  className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2">
-                  <Trophy size={16} className="text-[#F59E0B]" />
+                  className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2 transition-colors">
+                  <Trophy size={16} className="text-[#22D3EE]" />
                   <span>{t('menu.leaderboardBtn')}</span>
                 </button>
 
@@ -479,7 +580,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                       gameAudio.playCrispClick();
                       onOpenArchives('ENDINGS');
                     }}
-                    className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2">
+                    className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE]/70 border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-2 transition-colors">
                     <FolderArchive size={16} className="text-[#22D3EE]" />
                     <span>{t('menu.tabEndings')}</span>
                   </button>

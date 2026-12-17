@@ -323,7 +323,9 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
   return (
     <div className="absolute inset-0 pointer-events-none touch-none z-20">
       {/* ZONE 3: UTILITY ROW ABOVE LEFT THUMBSTICK (ZERO OVERLAP WITH TOP RADAR OR WEAPON CARD) */}
-      <div className="absolute bottom-[178px] left-4 flex items-center gap-2 pointer-events-none touch-none">
+      <div
+        data-testid="mobile-utility-belt"
+        className="absolute bottom-[178px] left-4 flex items-center gap-2 pointer-events-none touch-none">
         {utilitySlots.map((slot) => {
           const active = heldUtility === slot.kind || activeUtilityAim === slot.kind;
           const hasStock = slot.count > 0;
@@ -369,6 +371,7 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
 
       {/* ZONE 1: BOTTOM-LEFT VIRTUAL MOVEMENT THUMBSTICK (>=32px from left edge) */}
       <div
+        data-testid="mobile-thumbstick"
         role="application"
         aria-label="Movement Thumbstick"
         onPointerDown={handleJoyDown}
@@ -462,7 +465,9 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
       </button>
 
       {/* ZONE 2: BOTTOM-RIGHT TWIN-STICK FIRE PAD (68x68px) + 3-BUTTON ERGONOMIC THUMB ARC (48x48px, gap >= 19px) */}
-      <div className="absolute bottom-4 right-8 w-[146px] h-[146px] pointer-events-none">
+      <div
+        data-testid="mobile-fire-pad"
+        className="absolute bottom-4 right-8 w-[146px] h-[146px] pointer-events-none">
         {/* Button 1 (90 deg, top of arc): Smart Context Interact (Hand) / Reload (Loop) */}
         <button
           type="button"

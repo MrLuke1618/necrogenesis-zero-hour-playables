@@ -2132,7 +2132,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       <div
         className={`absolute ${
           currentRoomId === 'training_range'
-            ? 'top-[218px] left-3'
+            ? 'top-[274px] left-3'
             : 'top-[80px] left-3'
         } z-20 flex flex-col items-start gap-1.5 ${
           isExtractionActive || isDev87Room
@@ -2362,27 +2362,29 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
         {/* Mobile Top-Left Direct Tap Zone: ECG Monitor (Quick-Heal) + Partner Badge */}
         {isMobile && (
           <>
-            <EcgMonitor
-              variant="corner"
-              isMobile={true}
-              isPaused={hudAnimationsPaused}
-              hp={hp}
-              maxHp={maxHp}
-              infected={infected}
-              poisoned={poisoned}
-              toxic={toxic}
-              frozen={frozen}
-              stamina={stamina}
-              maxStamina={maxStamina}
-              defeatHazardSource={defeatHazardSource}
-              onQuickHeal={onQuickHeal}
-            />
+            <div data-testid="hud-ecg-monitor" className="shrink-0">
+              <EcgMonitor
+                variant="corner"
+                isMobile={true}
+                isPaused={hudAnimationsPaused}
+                hp={hp}
+                maxHp={maxHp}
+                infected={infected}
+                poisoned={poisoned}
+                toxic={toxic}
+                frozen={frozen}
+                stamina={stamina}
+                maxStamina={maxStamina}
+                defeatHazardSource={defeatHazardSource}
+                onQuickHeal={onQuickHeal}
+              />
+            </div>
             {!isDev87Room && (
               <div className="flex flex-wrap items-center gap-1.5">
                 {isStealthActive && (
                   <div
                     data-testid="stealth-active-badge"
-                    className="px-2.5 py-1 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.12em] text-[#22D3EE] shadow-md"
+                    className="px-2.5 py-1 flex items-center gap-1.5 text-[14px] font-bold tracking-[0.08em] text-[#22D3EE] shadow-md"
                     style={{
                       ...cornerShellStyle,
                       backgroundColor: 'rgba(12, 18, 28, 0.9)',
@@ -2440,7 +2442,8 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             )}
             {showPartnerBadge && (
               <div
-                className="min-w-[156px] max-w-[210px] px-2.5 py-1 flex items-center justify-between gap-1.5 shadow-md"
+                data-testid="hud-partner-badge"
+                className="min-w-[172px] max-w-[236px] px-2.5 py-1 flex items-center justify-between gap-2 shadow-md"
                 style={cornerShellStyle}>
                 <div className="flex items-center gap-1.5 min-w-0">
                   <span
@@ -2451,13 +2454,13 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     }}
                   />
                   <span
-                    className="text-[10.5px] font-bold tracking-[0.1em] text-slate-200 whitespace-normal break-words leading-tight"
+                    className="text-[14px] font-bold tracking-[0.06em] text-slate-200 whitespace-normal break-words leading-tight"
                     style={{fontFamily: "'Chakra Petch', sans-serif"}}>
                     {partnerName}
                   </span>
                 </div>
                 <span
-                  className="text-[9.5px] font-bold tracking-wider shrink-0"
+                  className="text-[14px] font-bold tracking-wider shrink-0"
                   style={{
                     color: partnerColor,
                     fontFamily: "'JetBrains Mono', monospace",
@@ -2867,14 +2870,13 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           )}
         </div>
-        )}
       )}
 
       {/* 2. TOP-RIGHT CORNER: COMPACT ROOM RADAR & MENU PILL (BELOW TRAINING BANNER IN TR 00) */}
       <div
         className={`absolute ${
           currentRoomId === 'training_range'
-            ? 'top-[218px] right-3'
+            ? 'top-[274px] right-3'
             : 'top-[80px] right-3'
         } z-20 flex items-start gap-2 transition-all duration-300 ${cornerVisibilityClass}`}>
         {extractionHud !== null && (
@@ -2997,6 +2999,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
         <div className="flex flex-col items-end gap-1.5">
           <button
             type="button"
+            data-testid="hud-menu-btn"
             onClick={() => {
               gameAudio.playCrispClick();
               onOpenPauseMenu();
@@ -3089,12 +3092,12 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       {!isMobile && (
         <div
           className={`absolute bottom-4 left-4 z-20 flex flex-col items-start gap-1.5 transition-all duration-300 ${cornerVisibilityClass}`}>
-          <div className="flex flex-col-reverse sm:flex-row sm:items-end gap-2">
-            <div className="flex flex-col items-start gap-1.5">
+          <div className="flex flex-col-reverse items-start gap-2">
+            <div className="flex flex-col items-start gap-2">
               {isStealthActive && !isDev87Room && (
                 <div
                   data-testid="stealth-active-badge"
-                  className="px-2.5 py-1 flex items-center gap-1.5 text-[14px] font-bold tracking-[0.06em] text-[#22D3EE] shadow-md"
+                  className="w-[172px] px-2.5 py-1 flex items-center gap-1.5 text-[14px] font-bold tracking-[0.06em] text-[#22D3EE] shadow-md"
                   style={{
                     ...cornerShellStyle,
                     backgroundColor: 'rgba(12, 18, 28, 0.9)',
@@ -3107,21 +3110,23 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                 </div>
               )}
 
-              <EcgMonitor
-                variant="corner"
-                isMobile={false}
-                isPaused={hudAnimationsPaused}
-                hp={hp}
-                maxHp={maxHp}
-                infected={infected}
-                poisoned={poisoned}
-                toxic={toxic}
-                frozen={frozen}
-                stamina={stamina}
-                maxStamina={maxStamina}
-                defeatHazardSource={defeatHazardSource}
-                onQuickHeal={onQuickHeal}
-              />
+              <div data-testid="hud-ecg-monitor" className="shrink-0">
+                <EcgMonitor
+                  variant="corner"
+                  isMobile={false}
+                  isPaused={hudAnimationsPaused}
+                  hp={hp}
+                  maxHp={maxHp}
+                  infected={infected}
+                  poisoned={poisoned}
+                  toxic={toxic}
+                  frozen={frozen}
+                  stamina={stamina}
+                  maxStamina={maxStamina}
+                  defeatHazardSource={defeatHazardSource}
+                  onQuickHeal={onQuickHeal}
+                />
+              </div>
             </div>
 
             {isDev87Room ? (
@@ -3188,7 +3193,8 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
 
           {showPartnerBadge && (
             <div
-              className="min-w-[148px] max-w-[200px] px-2.5 py-1 flex items-center justify-between gap-1.5 shadow-md"
+              data-testid="hud-partner-badge"
+              className="w-[172px] px-2.5 py-1 flex items-center justify-between gap-1.5 shadow-md"
               style={cornerShellStyle}>
               <div className="flex items-center gap-1.5 min-w-0">
                 <span
@@ -3199,13 +3205,13 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   }}
                 />
                 <span
-                  className="text-[10.5px] font-bold tracking-[0.1em] text-slate-200 whitespace-normal break-words leading-tight"
+                  className="text-[14px] font-bold tracking-[0.04em] text-slate-200 whitespace-normal break-words leading-tight"
                   style={{fontFamily: "'Chakra Petch', sans-serif"}}>
                   {partnerName}
                 </span>
               </div>
               <span
-                className="text-[9.5px] font-bold tracking-wider shrink-0"
+                className="text-[14px] font-bold tracking-wider shrink-0"
                 style={{
                   color: partnerColor,
                   fontFamily: "'JetBrains Mono', monospace",
@@ -3223,7 +3229,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           isMobile
             ? 'bottom-[178px] right-3 sm:bottom-4 sm:right-[192px]'
             : 'bottom-4 right-4'
-        } z-20 flex flex-col items-end gap-1.5 transition-all duration-300 ${cornerVisibilityClass}`}>
+        } z-20 flex flex-col items-end gap-2 transition-all duration-300 ${cornerVisibilityClass}`}>
         {isDev87Room ? (
           <div
             data-testid="dev87-disco-hud-pill"
@@ -3363,7 +3369,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           </div>
         ) : (
+        <>
         <div
+          data-testid="hud-weapon-card"
           className={`w-[244px] sm:w-[264px] px-2.5 py-2 shadow-lg flex flex-col gap-1.5 transition-colors ${
             dryFireFlashActive
               ? 'border-[#EF4444]'
@@ -3681,112 +3689,120 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               </span>
             </div>
           ) : null}
-
-          {/* 4-Slot Tactical Belt Strip ([G] Lure, [X] Frag Grenade, [T] Snare, [H] Quick-Heal) */}
-          {!isMobile && (
-            <div className="grid grid-cols-4 gap-1 pt-1.5 border-t border-[#1E293B]">
-              {beltSlots.map((belt: TacticalBeltSlotConfig) => {
-                const isAiming =
-                  belt.aimKind !== null && activeUtilityAim === belt.aimKind;
-                const isPulsing =
-                  activeBeltPulseSlot === belt.slotKey ||
-                  (belt.slotKey === 'X' && activeBeltPulseSlot === 'V');
-                const activeHighlight = isAiming || isPulsing;
-                const hasStock = belt.count > 0;
-                const strokeCol = activeHighlight
-                  ? belt.accent
-                  : hasStock
-                    ? '#E2E8F0'
-                    : '#64748B';
-
-                return (
-                  <button
-                    key={belt.slotKey}
-                    type="button"
-                    title={belt.title}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!belt.aimKind) {
-                        onQuickHeal();
-                      }
-                    }}
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      if (belt.aimKind) {
-                        try {
-                          e.currentTarget.setPointerCapture(e.pointerId);
-                        } catch {
-                          // Ignore synthetic pointer capture error
-                        }
-                        onStartUtilityAim(belt.aimKind);
-                      }
-                    }}
-                    onPointerUp={(e) => {
-                      e.stopPropagation();
-                      if (belt.aimKind) {
-                        onReleaseUtilityAim(belt.aimKind);
-                      }
-                    }}
-                    onPointerCancel={(e) => {
-                      e.stopPropagation();
-                      if (belt.aimKind) {
-                        onReleaseUtilityAim(belt.aimKind);
-                      }
-                    }}
-                    className={`h-[46px] px-1 py-1 rounded border flex flex-col items-center justify-between transition-all touch-none select-none ${
-                      isPulsing ? 'animate-pulse' : ''
-                    }`}
-                    style={{
-                      fontFamily: "'JetBrains Mono', monospace",
-                      backgroundColor: activeHighlight
-                        ? `${belt.accent}24`
-                        : '#06090F',
-                      borderColor: activeHighlight
-                        ? belt.accent
-                        : hasStock
-                          ? '#334155'
-                          : '#1E293B',
-                      boxShadow: activeHighlight
-                        ? `0 0 12px ${belt.accent}55`
-                        : undefined,
-                    }}>
-                    <div className="w-full flex items-center justify-between px-0.5 leading-none">
-                      <span
-                        className="text-[14px] font-bold"
-                        style={{
-                          color: activeHighlight
-                            ? belt.accent
-                            : hasStock
-                              ? '#94A3B8'
-                              : '#475569',
-                        }}>
-                        {belt.keyBadge}
-                      </span>
-                      <span
-                        className="text-[14px] font-bold"
-                        style={{
-                          color: activeHighlight
-                            ? belt.accent
-                            : hasStock
-                              ? '#F8FAFC'
-                              : '#64748B',
-                        }}>
-                        {belt.count}
-                      </span>
-                    </div>
-                    <TacticalBeltSlotIcon
-                      slot={belt.slotKey}
-                      color={strokeCol}
-                      accent={belt.accent}
-                      active={activeHighlight || hasStock}
-                      isCryo={belt.slotKey === 'X' && useCryoBeltSlot}
-                    />
-                  </button>
-                );
-              })}
-            </div>
-          )}
         </div>
+
+        {/* 4-Slot Tactical Belt Strip Anchored Cleanly Below Weapon Card */}
+        {!isMobile && (
+          <div
+            data-testid="hud-utility-belt"
+            className="w-[244px] sm:w-[264px] p-1.5 grid grid-cols-4 gap-1.5 shadow-lg"
+            style={{
+              backgroundColor: 'rgba(7, 11, 18, 0.92)',
+              border: '1px solid #1E293B',
+              borderRadius: '6px',
+            }}>
+            {beltSlots.map((belt: TacticalBeltSlotConfig) => {
+              const isAiming =
+                belt.aimKind !== null && activeUtilityAim === belt.aimKind;
+              const isPulsing =
+                activeBeltPulseSlot === belt.slotKey ||
+                (belt.slotKey === 'X' && activeBeltPulseSlot === 'V');
+              const activeHighlight = isAiming || isPulsing;
+              const hasStock = belt.count > 0;
+              const strokeCol = activeHighlight
+                ? belt.accent
+                : hasStock
+                  ? '#E2E8F0'
+                  : '#64748B';
+
+              return (
+                <button
+                  key={belt.slotKey}
+                  type="button"
+                  title={belt.title}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (!belt.aimKind) {
+                      onQuickHeal();
+                    }
+                  }}
+                  onPointerDown={(e) => {
+                    e.stopPropagation();
+                    if (belt.aimKind) {
+                      try {
+                        e.currentTarget.setPointerCapture(e.pointerId);
+                      } catch {
+                        // Ignore synthetic pointer capture error
+                      }
+                      onStartUtilityAim(belt.aimKind);
+                    }
+                  }}
+                  onPointerUp={(e) => {
+                    e.stopPropagation();
+                    if (belt.aimKind) {
+                      onReleaseUtilityAim(belt.aimKind);
+                    }
+                  }}
+                  onPointerCancel={(e) => {
+                    e.stopPropagation();
+                    if (belt.aimKind) {
+                      onReleaseUtilityAim(belt.aimKind);
+                    }
+                  }}
+                  className={`h-[48px] px-1 py-1 rounded border flex flex-col items-center justify-between transition-all touch-none select-none ${
+                    isPulsing ? 'animate-pulse' : ''
+                  }`}
+                  style={{
+                    fontFamily: "'JetBrains Mono', monospace",
+                    backgroundColor: activeHighlight
+                      ? `${belt.accent}24`
+                      : '#06090F',
+                    borderColor: activeHighlight
+                      ? belt.accent
+                      : hasStock
+                        ? '#334155'
+                        : '#1E293B',
+                    boxShadow: activeHighlight
+                      ? `0 0 12px ${belt.accent}55`
+                      : undefined,
+                  }}>
+                  <div className="w-full flex items-center justify-between px-0.5 leading-none">
+                    <span
+                      className="text-[14px] font-bold"
+                      style={{
+                        color: activeHighlight
+                          ? belt.accent
+                          : hasStock
+                            ? '#94A3B8'
+                            : '#475569',
+                      }}>
+                      {belt.keyBadge}
+                    </span>
+                    <span
+                      className="text-[14px] font-bold"
+                      style={{
+                        color: activeHighlight
+                          ? belt.accent
+                          : hasStock
+                            ? '#F8FAFC'
+                            : '#64748B',
+                      }}>
+                      {belt.count}
+                    </span>
+                  </div>
+                  <TacticalBeltSlotIcon
+                    slot={belt.slotKey}
+                    color={strokeCol}
+                    accent={belt.accent}
+                    active={activeHighlight || hasStock}
+                    isCryo={belt.slotKey === 'X' && useCryoBeltSlot}
+                  />
+                </button>
+              );
+            })}
+          </div>
+        )}
+        </>
         )}
       </div>
 

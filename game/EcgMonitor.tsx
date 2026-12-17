@@ -201,7 +201,7 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
 
     raf = requestAnimationFrame(renderWave);
     return () => cancelAnimationFrame(raf);
-  }, [isPaused]);
+  }, [isPaused, variant, isMobile]);
 
   const staminaPct =
     maxStamina > 0
