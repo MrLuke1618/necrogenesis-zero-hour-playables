@@ -1998,10 +1998,16 @@ function mapBrowserKeyToAction(e: KeyboardEvent): KeyActionId | null {
 
 export const InteractiveKeycapSchematic: React.FC<{
   active?: boolean;
-}> = ({ active = true }) => {
+  clusterPage?: number;
+}> = ({ active = true, clusterPage = 0 }) => {
   const { isTouchActive: isMobile } = useInputMode();
   const [pressedIds, setPressedIds] = useState<Set<KeyActionId>>(new Set());
-  const [inspectedId, setInspectedId] = useState<KeyActionId>('T');
+  const [inspectedId, setInspectedId] = useState<KeyActionId>('W');
+
+  useEffect(() => {
+    const defaults: KeyActionId[] = ['W', 'LMB', 'E', 'I'];
+    setInspectedId(defaults[clusterPage % 4] ?? 'W');
+  }, [clusterPage]);
 
   useEffect(() => {
     if (!active) return;
@@ -2114,195 +2120,63 @@ export const InteractiveKeycapSchematic: React.FC<{
     );
   };
 
+  const clusterIndex = Math.max(0, Math.min(3, clusterPage));
+  const CLUSTER_TITLES = [
+    'MOVEMENT AND STEALTH KEYS',
+    'COMBAT AND AIM KEYS',
+    'TACTICAL BELT KEYS',
+    'FIELD RIG AND HUD KEYS',
+  ] as const;
+
   return (
-    <div className="h-full flex flex-col gap-3 overflow-y-auto no-scrollbar">
-      {/* LEFT / TOP: COMPACT INTERACTIVE KEYCAP & MOUSE RIG */}
-      <div className="lg:col-span-7 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col justify-between gap-2.5 overflow-hidden">
-        <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <Gamepad size={15} className="text-[#22D3EE] shrink-0" />
-            <span
-              className="text-[13px] font-bold tracking-wider text-[#F8FAFC]"
-              style={{ fontFamily: FONT_DISPLAY }}>
-              03. DESKTOP KEYCAP &amp; COMBAT RIG
-            </span>
-          </div>
-          <span
-            className="text-[11px] font-semibold text-[#94A3B8]"
+    <div className="h-full flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+      <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+        {/* Eyebrow + Big Title */}
+        <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+          <div
+            className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
             style={{ fontFamily: FONT_TELEMETRY }}>
-            CLICK OR PRESS ANY KEY
-          </span>
-        </div>
-
-        {/* Selected Key Info Strip */}
-        <div
-          className="px-3 py-1.5 rounded bg-[#0C121C] border flex items-center gap-2.5 shrink-0"
-          style={{ borderColor: `${activeMeta.accent}66` }}>
-          <ClusterIconSvg
-            cluster={activeMeta.cluster}
-            color={activeMeta.accent}
-          />
-          <span
-            className="px-1.5 py-0.5 rounded border text-[11px] font-bold shrink-0"
-            style={{
-              fontFamily: FONT_TELEMETRY,
-              backgroundColor: `${activeMeta.accent}22`,
-              borderColor: activeMeta.accent,
-              color: activeMeta.accent,
-            }}>
-            {activeMeta.capLabel}
-          </span>
-          <div className="min-w-0 flex-1 flex flex-wrap items-baseline gap-x-2">
-            <span
-              className="text-[12.5px] font-bold text-[#F8FAFC] tracking-wide"
-              style={{ fontFamily: FONT_DISPLAY }}>
-              {activeMeta.title}
-            </span>
-            <span className="text-[12.5px] text-[#94A3B8] whitespace-normal break-words leading-snug">
-              {activeMeta.detail}
-            </span>
+            DESKTOP CONTROLS • TAP OR PRESS KEY TO PREVIEW
+          </div>
+          <div
+            className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+            style={{ fontFamily: FONT_DISPLAY }}>
+            {CLUSTER_TITLES[clusterIndex]}
           </div>
         </div>
 
-        {/* 2x2 Keycap Clusters */}
-        <div className="flex-1 min-h-0 grid grid-cols-1 gap-2.5">
-          {/* MOVEMENT */}
-          <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-1">
-              <span className="flex items-center gap-1.5">
-                <ClusterIconSvg cluster="MOVEMENT" color={C.cyan} />
-                <span
-                  className="text-[12px] font-bold tracking-wider text-[#F8FAFC]"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  MOVEMENT
-                </span>
-              </span>
-              <span
-                className="text-[10px] text-[#94A3B8]"
-                style={{ fontFamily: FONT_TELEMETRY }}>
-                STEALTH / SPRINT
-              </span>
-            </div>
-            <div className="flex flex-col items-center gap-1.5 my-auto">
-              <div className="flex justify-center">{renderKeycap('W')}</div>
-              <div className="flex items-center gap-1.5">
-                {renderKeycap('A')}
-                {renderKeycap('S')}
-                {renderKeycap('D')}
+        {/* Single Active Key Cluster */}
+        <div className="shrink-0 bg-[#0C121C] border border-[#1E293B] rounded-md p-3 flex flex-col items-center justify-center gap-2">
+          {clusterIndex === 0 && (
+            <>
+              <div className="flex justify-center">{renderKeycap('W', { wide: true })}</div>
+              <div className="flex items-center gap-2">
+                {renderKeycap('A', { wide: true })}
+                {renderKeycap('S', { wide: true })}
+                {renderKeycap('D', { wide: true })}
               </div>
-              <div className="flex items-center gap-1.5 pt-0.5">
-                {renderKeycap('SHIFT', { wide: true })}
+              <div className="flex items-center gap-2 pt-0.5">
+                {renderKeycap('SHIFT', { extraWide: true })}
                 {renderKeycap('C', { wide: true })}
               </div>
-            </div>
-          </div>
-
-          {/* COMBAT */}
-          <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-1">
-              <span className="flex items-center gap-1.5">
-                <ClusterIconSvg cluster="COMBAT" color={C.amber} />
-                <span
-                  className="text-[12px] font-bold tracking-wider text-[#F8FAFC]"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  COMBAT &amp; AIM
-                </span>
-              </span>
-              <span
-                className="text-[10px] text-[#94A3B8]"
-                style={{ fontFamily: FONT_TELEMETRY }}>
-                RELOAD / PIVOT
-              </span>
-            </div>
-            <div className="flex items-center justify-center gap-2.5 my-auto">
-              <div className="flex flex-col items-center gap-1">
-                <svg
-                  width="38"
-                  height="46"
-                  viewBox="0 0 44 54"
-                  className="block"
-                  aria-hidden="true">
-                  <rect
-                    x="4"
-                    y="4"
-                    width="36"
-                    height="46"
-                    rx="16"
-                    fill="#06090F"
-                    stroke="#334155"
-                    strokeWidth="1.6"
-                  />
-                  <path
-                    d="M5 20V19C5 11.3 11.3 5 19 5H21V24H5V20Z"
-                    fill={
-                      pressedIds.has('LMB') || inspectedId === 'LMB'
-                        ? 'rgba(239, 68, 68, 0.35)'
-                        : '#0F172A'
-                    }
-                    stroke={
-                      pressedIds.has('LMB') || inspectedId === 'LMB'
-                        ? C.crimson
-                        : '#334155'
-                    }
-                    strokeWidth="1.2"
-                  />
-                  <path
-                    d="M23 5H25C32.7 5 39 11.3 39 19V24H23V5Z"
-                    fill={
-                      pressedIds.has('RMB') || inspectedId === 'RMB'
-                        ? 'rgba(34, 211, 238, 0.35)'
-                        : '#0F172A'
-                    }
-                    stroke={
-                      pressedIds.has('RMB') || inspectedId === 'RMB'
-                        ? C.cyan
-                        : '#334155'
-                    }
-                    strokeWidth="1.2"
-                  />
-                  <rect
-                    x="20"
-                    y="10"
-                    width="4"
-                    height="9"
-                    rx="2"
-                    fill={C.textMuted}
-                  />
-                </svg>
-                <div className="flex items-center gap-1">
-                  {renderKeycap('LMB')}
-                  {renderKeycap('RMB')}
-                </div>
-              </div>
-              <div className="flex flex-col items-center gap-1.5">
-                <div className="flex items-center gap-1.5">
-                  {renderKeycap('R')}
-                  {renderKeycap('Q')}
-                  {renderKeycap('V')}
-                </div>
+            </>
+          )}
+          {clusterIndex === 1 && (
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2">
+                {renderKeycap('LMB', { wide: true })}
+                {renderKeycap('RMB', { wide: true })}
                 {renderKeycap('SPACE', { extraWide: true })}
               </div>
+              <div className="flex items-center gap-2">
+                {renderKeycap('R', { wide: true })}
+                {renderKeycap('Q', { wide: true })}
+                {renderKeycap('V', { wide: true })}
+              </div>
             </div>
-          </div>
-
-          {/* TACTICAL TOOLS */}
-          <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-1">
-              <span className="flex items-center gap-1.5">
-                <ClusterIconSvg cluster="TACTICAL" color={C.cyan} />
-                <span
-                  className="text-[12px] font-bold tracking-wider text-[#F8FAFC]"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  TACTICAL BELT
-                </span>
-              </span>
-              <span
-                className="text-[10px] text-[#94A3B8]"
-                style={{ fontFamily: FONT_TELEMETRY }}>
-                HOLD-TO-AIM
-              </span>
-            </div>
-            <div className="grid grid-cols-3 gap-1.5 justify-items-center my-auto">
+          )}
+          {clusterIndex === 2 && (
+            <div className="grid grid-cols-3 gap-2 justify-items-center">
               {renderKeycap('E', { wide: true })}
               {renderKeycap('F', { wide: true })}
               {renderKeycap('G', { wide: true })}
@@ -2310,55 +2184,52 @@ export const InteractiveKeycapSchematic: React.FC<{
               {renderKeycap('T', { wide: true })}
               {renderKeycap('H', { wide: true })}
             </div>
-          </div>
-
-          {/* FIELD RIG */}
-          <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-2.5 flex flex-col justify-between gap-1.5">
-            <div className="flex items-center justify-between border-b border-[#1E293B] pb-1">
-              <span className="flex items-center gap-1.5">
-                <ClusterIconSvg cluster="RIG" color={C.textSecondary} />
-                <span
-                  className="text-[12px] font-bold tracking-wider text-[#F8FAFC]"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  FIELD RIG &amp; HUD
-                </span>
-              </span>
-              <span
-                className="text-[10px] text-[#94A3B8]"
+          )}
+          {clusterIndex === 3 && (
+            <div className="flex flex-col items-center gap-2">
+              <div className="flex items-center gap-2">
+                {renderKeycap('I', { wide: true })}
+                {renderKeycap('M', { wide: true })}
+                {renderKeycap('J', { wide: true })}
+              </div>
+              <div
+                className="text-[13px] text-[#CBD5E1] text-center"
                 style={{ fontFamily: FONT_TELEMETRY }}>
-                1–4 WEAPONS
-              </span>
+                [1 TO 4] WEAPONS · [U] HUD · [ESC] PAUSE
+              </div>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2 my-auto">
-              {renderKeycap('I', { wide: true })}
-              {renderKeycap('M', { wide: true })}
-              {renderKeycap('J', { wide: true })}
-            </div>
-            <div
-              className="text-[11px] text-[#94A3B8] text-center"
-              style={{ fontFamily: FONT_TELEMETRY }}>
-              [U] HUD HIDE · [ESC] PAUSE
-            </div>
-          </div>
+          )}
         </div>
-      </div>
 
-      {/* RIGHT / BOTTOM: LIVE TACTICAL ACTION CANVAS PREVIEW */}
-      <div className="lg:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
-        <div className="flex items-center justify-between gap-2 shrink-0">
-          <span
-            className="text-[13px] font-bold tracking-wider text-[#22D3EE]"
-            style={{ fontFamily: FONT_DISPLAY }}>
-            LIVE MECHANIC PREVIEW
-          </span>
-          <span
-            className="text-[10.5px] font-bold px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B]"
-            style={{ fontFamily: FONT_TELEMETRY, color: activeMeta.accent }}>
-            [{activeMeta.capLabel}]
-          </span>
-        </div>
-        <div className="flex-1 min-h-0">
+        {/* Full-Width Live Mechanic Preview Canvas */}
+        <div className="w-full flex-1 min-h-[180px] rounded-md overflow-hidden">
           <TacticalKeyPreviewCanvas active={active} inspectedId={inspectedId} />
+        </div>
+
+        {/* Full-Width Selected Key Explanation Box */}
+        <div
+          className="shrink-0 rounded-md bg-[#0C121C] border px-3 py-2 space-y-0.5"
+          style={{ borderColor: `${activeMeta.accent}77` }}>
+          <div className="flex items-center gap-2">
+            <span
+              className="px-2 py-0.5 rounded border text-[12px] font-bold shrink-0"
+              style={{
+                fontFamily: FONT_TELEMETRY,
+                backgroundColor: `${activeMeta.accent}22`,
+                borderColor: activeMeta.accent,
+                color: activeMeta.accent,
+              }}>
+              {activeMeta.capLabel}
+            </span>
+            <span
+              className="text-[15px] font-bold text-[#F8FAFC]"
+              style={{ fontFamily: FONT_DISPLAY }}>
+              {activeMeta.title.replace(/[—–-]/g, ' ')}
+            </span>
+          </div>
+          <p className="text-[14px] text-[#CBD5E1] leading-snug">
+            {activeMeta.detail.replace(/[—–-]/g, ' ')}
+          </p>
         </div>
       </div>
     </div>
@@ -2641,7 +2512,7 @@ export const SettingsAndControlsModal: React.FC<
     }, []);
 
     const subPageCount =
-      activeSlide === 0 ? 2 : activeSlide === 1 ? 3 : activeSlide === 3 ? 2 : 1;
+      activeSlide === 0 ? 2 : activeSlide === 1 ? 4 : activeSlide === 2 ? 4 : 2;
     const safeSubPage = Math.max(0, Math.min(subPageCount - 1, subPage));
     const subPageTitle =
       activeSlide === 0
@@ -2650,15 +2521,23 @@ export const SettingsAndControlsModal: React.FC<
           : 'TELEMETRY VISUALIZER'
         : activeSlide === 1
           ? safeSubPage === 0
-            ? 'DISPLAY AND GRAPHICS'
+            ? 'INPUT AND HUD'
             : safeSubPage === 1
-              ? 'SECTOR 09 VIEWPORT'
-              : 'GPU DIAGNOSTIC'
-          : activeSlide === 3
+              ? 'GRAPHICS QUALITY'
+              : safeSubPage === 2
+                ? 'SECTOR 09 VIEWPORT'
+                : 'GPU DIAGNOSTIC'
+          : activeSlide === 2
             ? safeSubPage === 0
-              ? 'TOUCH RIG OPTIONS'
-              : 'TOUCH SIMULATOR'
-            : 'DESKTOP CONTROLS';
+              ? 'MOVEMENT KEYS'
+              : safeSubPage === 1
+                ? 'COMBAT KEYS'
+                : safeSubPage === 2
+                  ? 'TACTICAL BELT'
+                  : 'FIELD RIG KEYS'
+            : safeSubPage === 0
+              ? 'TOUCH RIG ZONES'
+              : 'TOUCH SIMULATOR';
 
     // Keyboard ArrowLeft / ArrowRight carousel navigation while Settings is open
     useEffect(() => {
@@ -2793,21 +2672,11 @@ export const SettingsAndControlsModal: React.FC<
       <TacticalModalShell
         ariaLabel={t('menu.settingsModalTitle')}
         title={t('menu.settingsModalTitle')}
-        subtitle="ZERO-SCROLL 4-SLIDE TELEMETRY · LIVE PREVIEWS"
         icon={<Settings size={20} />}
         zIndex={85}
         onClose={onClose}
         closeLabel={t('achievements.closeBtn')}
-        bodyClassName="p-3 md:p-4 flex flex-col overflow-hidden"
-        footerLeft={
-          <span className="whitespace-normal break-words leading-snug">
-            {t('menu.creditFooter')} · LOCALE [{locale}] · SLIDE 0{activeSlide + 1}
-            /04 ·{' '}
-            {audioSettings.masterMuted
-              ? 'AUDIO MUTED'
-              : `MASTER ${audioSettings.masterVolume}%`}
-          </span>
-        }>
+        bodyClassName="p-3 flex flex-col overflow-hidden">
         <div className="h-full flex flex-col gap-2.5 overflow-hidden">
           {/* CAROUSEL NAVIGATION BAR (< PREV | 1 / 4 LABEL | NEXT >) */}
           <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
@@ -2980,44 +2849,44 @@ export const SettingsAndControlsModal: React.FC<
             )}
 
             {/* ===============================================================
-                SLIDE 2: 02 DISPLAY & GRAPHICS
+                SLIDE 2: 02 DISPLAY & GRAPHICS (4 ZERO-SCROLL SINGLE PANELS)
             =============================================================== */}
             {activeSlide === 1 && (
               <section
                 className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
                 {safeSubPage === 0 && (
-                <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 flex flex-col justify-between gap-1.5 overflow-y-auto dark-scroll touch-auto">
-                  <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-1 shrink-0">
-                    <span
-                      className="text-[13.5px] font-bold tracking-wider text-[#22D3EE]"
-                      style={{ fontFamily: FONT_DISPLAY }}>
-                      02. DISPLAY &amp; GRAPHICS
-                    </span>
-                    <span
-                      className="text-[10.5px] font-semibold text-[#94A3B8]"
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      LIVE PREVIEW SYNCED
-                    </span>
+                      INTERFACE OPTIONS • INPUT AND HUD
+                    </div>
+                    <div
+                      className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      TOUCH HUD AND DISPLAY OPTIONS
+                    </div>
                   </div>
 
                   {/* 3-Way Input Mode Segmented Selector */}
-                  <div className="w-full px-2.5 py-1.5 rounded bg-[#0C121C] border border-[#1E293B] space-y-1 shrink-0">
+                  <div className="w-full px-3 py-2.5 rounded-md bg-[#0C121C] border border-[#1E293B] space-y-2 shrink-0">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[12.5px] font-semibold text-[#F8FAFC]">
-                        {t('menu.inputModeLabel')}
+                      <span className="text-[14px] font-bold text-[#F8FAFC]">
+                        TOUCH HUD MODE
                       </span>
                       <span
-                        className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#22D3EE]"
+                        className="text-[12px] font-bold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#22D3EE]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
                         {inputModePreference === 'AUTO'
-                          ? `${t('menu.inputModeAuto')} • ${activeInputScheme}`
+                          ? `AUTO • ${activeInputScheme}`
                           : activeInputScheme}
                       </span>
                     </div>
                     <div
                       role="radiogroup"
                       aria-label={t('menu.inputModeLabel')}
-                      className="grid grid-cols-3 gap-1 bg-[#06090F] border border-[#1E293B] rounded p-0.5">
+                      className="grid grid-cols-3 gap-1.5 bg-[#06090F] border border-[#1E293B] rounded p-1">
                       {INPUT_MODE_OPTIONS.map(
                         (mode: InputModePreference) => {
                           const active = inputModePreference === mode;
@@ -3044,8 +2913,7 @@ export const SettingsAndControlsModal: React.FC<
                                 color: active ? C.canvas : C.textMuted,
                                 borderColor: active ? C.cyan : 'transparent',
                               }}
-                              className={`${isMobile ? 'min-h-[48px]' : 'min-h-[30px]'
-                                } px-2 py-0.5 rounded border text-[11px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
+                              className="min-h-[44px] px-2 py-1 rounded border text-[13px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                               {label}
                             </button>
                           );
@@ -3054,27 +2922,111 @@ export const SettingsAndControlsModal: React.FC<
                     </div>
                   </div>
 
-                  {/* GRAPHICS & PERFORMANCE */}
-                  <div
-                    data-testid="graphics-performance-group"
-                    className="w-full px-2.5 py-1.5 rounded bg-[#0C121C] border border-[#1E293B] space-y-1.5 shrink-0">
-                    <div className="flex items-center justify-between gap-2">
+                  {/* Terminal Language */}
+                  {onOpenLanguageModal && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        onOpenLanguageModal();
+                      }}
+                      className="w-full min-h-[52px] px-3 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-bold text-[#F8FAFC]">
+                          {t('menu.terminalLanguageBtn')}
+                        </div>
+                        <p className="text-[12px] text-[#94A3B8]">
+                          10 Locales · HUD, Archives and Voice
+                        </p>
+                      </div>
                       <span
-                        className="text-[11.5px] font-bold tracking-wider text-[#22D3EE]"
-                        style={{ fontFamily: FONT_DISPLAY }}>
-                        GRAPHICS &amp; PERFORMANCE
-                      </span>
-                      <span
-                        className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#22D3EE]"
+                        className="px-2.5 py-1 rounded bg-[#06090F] border border-[#22D3EE]/60 text-[#22D3EE] text-[13px] font-bold flex items-center gap-1 shrink-0"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        {activeGraphicsProfile.label}
+                        <Globe size={13} />
+                        <span>{locale}</span>
                       </span>
-                    </div>
+                    </button>
+                  )}
 
+                  <div className="flex flex-col gap-2 shrink-0">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={showSpeedrunTimer}
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        onToggleSpeedrunTimer();
+                      }}
+                      className="w-full min-h-[48px] px-3 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors">
+                      <span className="text-[14px] font-semibold text-[#F8FAFC]">
+                        {t('menu.speedrunTimerLabel')}
+                      </span>
+                      <span
+                        className="text-[13px] font-bold shrink-0"
+                        style={{
+                          fontFamily: FONT_TELEMETRY,
+                          color: showSpeedrunTimer ? C.cyan : C.textMuted,
+                        }}>
+                        {showSpeedrunTimer ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={isHudMinimalist}
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        onToggleHudMinimalist();
+                      }}
+                      className="w-full min-h-[48px] px-3 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors">
+                      <span className="text-[14px] font-semibold text-[#F8FAFC]">
+                        HUD Minimalist [U]
+                      </span>
+                      <span
+                        className="text-[13px] font-bold shrink-0"
+                        style={{
+                          fontFamily: FONT_TELEMETRY,
+                          color: isHudMinimalist ? C.cyan : C.textMuted,
+                        }}>
+                        {isHudMinimalist ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+                  </div>
+
+                  <ToggleSwitchRow
+                    label={t('menu.ngPlusSubBand')}
+                    caption="Activate 99.9 MHz anomaly radio spikes across runs."
+                    checked={ngPlusActive}
+                    onToggle={onToggleNgPlus}
+                    isMobile={isMobile}
+                  />
+                </div>
+                )}
+
+                {safeSubPage === 1 && (
+                /* Sub-page 2: GRAPHICS QUALITY & PERFORMANCE */
+                <div
+                  data-testid="graphics-performance-group"
+                  className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-3 overflow-hidden">
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      RENDER PIPELINE • ACTIVE: {activeGraphicsProfile.label}
+                    </div>
+                    <div
+                      className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      GRAPHICS QUALITY AND EFFECTS
+                    </div>
+                  </div>
+
+                  <div className="shrink-0 space-y-2">
                     <div
                       role="radiogroup"
                       aria-label="Graphics Quality Preset"
-                      className="grid grid-cols-3 gap-1 bg-[#06090F] border border-[#1E293B] rounded p-0.5">
+                      className="grid grid-cols-3 gap-1.5 bg-[#0C121C] border border-[#1E293B] rounded-md p-1.5">
                       {GRAPHICS_QUALITY_PRESET_ORDER.map(
                         (preset: GraphicsQualityPreset) => {
                           const isPresetActive: boolean =
@@ -3099,8 +3051,7 @@ export const SettingsAndControlsModal: React.FC<
                                   ? C.cyan
                                   : 'transparent',
                               }}
-                              className={`${isMobile ? 'min-h-[48px]' : 'min-h-[28px]'
-                                } px-2 py-0.5 rounded border text-[11px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
+                              className="min-h-[48px] px-2 py-1 rounded border text-[13px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                               {prof.label}
                             </button>
                           );
@@ -3110,186 +3061,89 @@ export const SettingsAndControlsModal: React.FC<
 
                     <div
                       data-testid="graphics-preset-summary"
-                      className="text-[10px] font-semibold text-[#94A3B8] whitespace-normal break-words leading-tight"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      className="rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 text-[14px] text-[#CBD5E1] leading-snug">
                       {activeGraphicsProfile.summary}
                     </div>
-
-                    <div className="grid grid-cols-1 gap-1.5">
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={activeGfx.showFpsCounter}
-                        data-testid="toggle-fps-counter"
-                        onClick={handleToggleFpsCounter}
-                        style={{ fontFamily: FONT_TELEMETRY }}
-                        className={`${isMobile ? 'min-h-[48px]' : 'min-h-[30px]'
-                          } px-2 py-1 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-1 text-[9.5px] font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                        <span className="text-[#F8FAFC] truncate">
-                          FPS COUNTER [F9]
-                        </span>
-                        <span
-                          style={{
-                            color: activeGfx.showFpsCounter
-                              ? C.cyan
-                              : C.textMuted,
-                          }}>
-                          {activeGfx.showFpsCounter ? 'ON' : 'OFF'}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={activeGfx.atmosphericParticles}
-                        data-testid="toggle-atmos-particles"
-                        onClick={handleToggleAtmosParticles}
-                        style={{ fontFamily: FONT_TELEMETRY }}
-                        className={`${isMobile ? 'min-h-[48px]' : 'min-h-[30px]'
-                          } px-2 py-1 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-1 text-[9.5px] font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                        <span className="text-[#F8FAFC] truncate">
-                          ATMOS PARTICLES
-                        </span>
-                        <span
-                          style={{
-                            color: activeGfx.atmosphericParticles
-                              ? C.cyan
-                              : C.textMuted,
-                          }}>
-                          {activeGfx.atmosphericParticles ? 'ON' : 'OFF'}
-                        </span>
-                      </button>
-
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={activeGfx.dynamicWaterAndGlints}
-                        data-testid="toggle-water-glints"
-                        onClick={handleToggleWaterGlints}
-                        style={{ fontFamily: FONT_TELEMETRY }}
-                        className={`${isMobile ? 'min-h-[48px]' : 'min-h-[30px]'
-                          } px-2 py-1 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-1 text-[9.5px] font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                        <span className="text-[#F8FAFC] truncate">
-                          WATER &amp; GLINTS
-                        </span>
-                        <span
-                          style={{
-                            color: activeGfx.dynamicWaterAndGlints
-                              ? C.cyan
-                              : C.textMuted,
-                          }}>
-                          {activeGfx.dynamicWaterAndGlints ? 'ON' : 'OFF'}
-                        </span>
-                      </button>
-                    </div>
                   </div>
 
-                  {/* Terminal Language */}
-                  {onOpenLanguageModal && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        gameAudio.playCrispClick();
-                        onOpenLanguageModal();
-                      }}
-                      className={`w-full ${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                        } px-2.5 py-1 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                      <div className="min-w-0">
-                        <div className="text-[12.5px] font-semibold text-[#F8FAFC]">
-                          {t('menu.terminalLanguageBtn')}
-                        </div>
-                        <p className="text-[11px] text-[#94A3B8] whitespace-normal break-words leading-snug">
-                          10 Locales · HUD, Archives &amp; Voice Telemetry
-                        </p>
-                      </div>
-                      <span
-                        className="px-2 py-0.5 rounded bg-[#06090F] border border-[#22D3EE]/60 text-[#22D3EE] text-[11px] font-bold flex items-center gap-1 shrink-0"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        <Globe size={12} />
-                        <span>{locale} ▾</span>
-                      </span>
-                    </button>
-                  )}
-
-                  <div className="grid grid-cols-1 gap-1.5 shrink-0">
+                  <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
                     <button
                       type="button"
                       role="switch"
-                      aria-checked={showSpeedrunTimer}
-                      onClick={() => {
-                        gameAudio.playCrispClick();
-                        onToggleSpeedrunTimer();
-                      }}
-                      className={`w-full ${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                        } px-2.5 py-1 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                      <span className="text-[12px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
-                        {t('menu.speedrunTimerLabel')}
-                      </span>
+                      aria-checked={activeGfx.showFpsCounter}
+                      data-testid="toggle-fps-counter"
+                      onClick={handleToggleFpsCounter}
+                      style={{ fontFamily: FONT_TELEMETRY }}
+                      className="w-full min-h-[52px] px-3.5 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-2 text-[14px] font-bold transition-colors">
+                      <span className="text-[#F8FAFC]">FPS COUNTER [F9]</span>
                       <span
-                        className="text-[10.5px] font-bold shrink-0"
                         style={{
-                          fontFamily: FONT_TELEMETRY,
-                          color: showSpeedrunTimer ? C.cyan : C.textMuted,
+                          color: activeGfx.showFpsCounter ? C.cyan : C.textMuted,
                         }}>
-                        {showSpeedrunTimer ? 'ON' : 'OFF'}
+                        {activeGfx.showFpsCounter ? 'ON' : 'OFF'}
                       </span>
                     </button>
 
                     <button
                       type="button"
                       role="switch"
-                      aria-checked={isHudMinimalist}
-                      onClick={() => {
-                        gameAudio.playCrispClick();
-                        onToggleHudMinimalist();
-                      }}
-                      className={`w-full ${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                        } px-2.5 py-1 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                      <span className="text-[12px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
-                        HUD Minimalist [U]
-                      </span>
+                      aria-checked={activeGfx.atmosphericParticles}
+                      data-testid="toggle-atmos-particles"
+                      onClick={handleToggleAtmosParticles}
+                      style={{ fontFamily: FONT_TELEMETRY }}
+                      className="w-full min-h-[52px] px-3.5 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-2 text-[14px] font-bold transition-colors">
+                      <span className="text-[#F8FAFC]">ATMOS PARTICLES</span>
                       <span
-                        className="text-[10.5px] font-bold shrink-0"
                         style={{
-                          fontFamily: FONT_TELEMETRY,
-                          color: isHudMinimalist ? C.cyan : C.textMuted,
+                          color: activeGfx.atmosphericParticles
+                            ? C.cyan
+                            : C.textMuted,
                         }}>
-                        {isHudMinimalist ? 'ON' : 'OFF'}
+                        {activeGfx.atmosphericParticles ? 'ON' : 'OFF'}
+                      </span>
+                    </button>
+
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={activeGfx.dynamicWaterAndGlints}
+                      data-testid="toggle-water-glints"
+                      onClick={handleToggleWaterGlints}
+                      style={{ fontFamily: FONT_TELEMETRY }}
+                      className="w-full min-h-[52px] px-3.5 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-2 text-[14px] font-bold transition-colors">
+                      <span className="text-[#F8FAFC]">WATER AND GLINTS</span>
+                      <span
+                        style={{
+                          color: activeGfx.dynamicWaterAndGlints
+                            ? C.cyan
+                            : C.textMuted,
+                        }}>
+                        {activeGfx.dynamicWaterAndGlints ? 'ON' : 'OFF'}
                       </span>
                     </button>
                   </div>
-
-                  <ToggleSwitchRow
-                    label={t('menu.ngPlusSubBand')}
-                    caption="Activate 99.9 MHz anomaly sub-band spikes across runs."
-                    checked={ngPlusActive}
-                    onToggle={onToggleNgPlus}
-                    isMobile={isMobile}
-                  />
                 </div>
                 )}
 
-                {safeSubPage === 1 && (
-                /* Sub-page 2: Live Sector-09 Tactical Viewport Preview */
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
-                  <div className="flex items-center justify-between gap-2 shrink-0">
-                    <div className="flex items-center gap-2">
-                      <Monitor size={15} className="text-[#22D3EE]" />
-                      <span
-                        className="text-[14px] font-bold tracking-wider text-[#F8FAFC]"
-                        style={{ fontFamily: FONT_DISPLAY }}>
-                        SECTOR 09 VIEWPORT PREVIEW
-                      </span>
-                    </div>
-                    <span
-                      className="text-[12px] font-semibold text-[#22D3EE]"
+                {safeSubPage === 2 && (
+                /* Sub-page 3: Live Sector-09 Tactical Viewport Preview */
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      {activeInputScheme} {isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}
-                    </span>
+                      LIVE TELEMETRY • {activeInputScheme}{' '}
+                      {isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}
+                    </div>
+                    <div
+                      className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      SECTOR 09 VIEWPORT PREVIEW
+                    </div>
                   </div>
                   <div className="flex-1 min-h-0">
                     <InterfaceHudPreviewCanvas
-                      active={isOpen && activeSlide === 1 && safeSubPage === 1}
+                      active={isOpen && activeSlide === 1 && safeSubPage === 2}
                       inputModePreference={inputModePreference}
                       activeInputScheme={activeInputScheme}
                       locale={locale}
@@ -3301,7 +3155,7 @@ export const SettingsAndControlsModal: React.FC<
                 </div>
                 )}
 
-                {safeSubPage === 2 && (
+                {safeSubPage === 3 && (
                   /* Sub-page 3: GPU & WEBGPU BOOST DIAGNOSTIC */
                   <div
                     data-testid="gpu-webgpu-hints-panel"
@@ -3556,68 +3410,71 @@ export const SettingsAndControlsModal: React.FC<
             )}
 
             {/* ===============================================================
-                SLIDE 3: 03 // DESKTOP KEYCAP & COMBAT RIG
+                SLIDE 3: 03 DESKTOP KEYCAP & COMBAT RIG (4 SINGLE PANELS)
             =============================================================== */}
             {activeSlide === 2 && (
               <section
-                className="w-full flex-1 min-h-0 overflow-hidden">
-                <InteractiveKeycapSchematic active={isOpen && activeSlide === 2} />
+                className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
+                <InteractiveKeycapSchematic
+                  active={isOpen && activeSlide === 2}
+                  clusterPage={safeSubPage}
+                />
               </section>
             )}
 
             {/* ===============================================================
-                SLIDE 4: 04 // MOBILE 3-ZONE TOUCH RIG
+                SLIDE 4: 04 MOBILE 3 ZONE TOUCH RIG
             =============================================================== */}
             {activeSlide === 3 && (
               <section
                 className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
                 {safeSubPage === 0 ? (
-                <div className="lg:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2 shrink-0">
                     <div className="flex items-center gap-2">
                       <Smartphone size={16} className="text-[#22D3EE]" />
                       <span
-                        className="text-[14px] font-bold tracking-wider text-[#22D3EE]"
+                        className="text-[15px] font-bold tracking-wider text-[#22D3EE]"
                         style={{ fontFamily: FONT_DISPLAY }}>
-                        04. MOBILE 3-ZONE TOUCH RIG
+                        MOBILE 3 ZONE TOUCH RIG
                       </span>
                     </div>
                     <span
-                      className="text-[10.5px] font-bold text-[#94A3B8]"
+                      className="text-[12px] font-bold text-[#94A3B8]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      AUTO CYCLE
+                      TAP TO FOCUS
                     </span>
                   </div>
 
-                  <div className="flex-1 min-h-0 flex flex-col justify-center gap-2">
+                  <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2">
                     {(
                       [
                         {
                           phase: 'STICK',
                           badge: 'ZONE 01',
-                          title: 'THUMBSTICK + STEALTH TAP-TOGGLE',
-                          desc: 'Tap Stealth icon for -50% noise; drag past 72% Amber ring to Sprint (auto-exits Stealth).',
+                          title: 'THUMBSTICK AND STEALTH TOGGLE',
+                          desc: 'Tap Stealth icon for quiet steps or drag past the Amber ring to sprint.',
                           accent: C.amber,
                         },
                         {
                           phase: 'FIRE_ARC' as const,
                           badge: 'ZONE 02',
-                          title: '68×68PX TWIN-STICK FIRE + 3-BUTTON ARC',
-                          desc: 'Drag 360° aim & fire pad; thumb arc triggers Interact, Light & Swap.',
+                          title: 'TWIN STICK FIRE AND ACTION ARC',
+                          desc: 'Drag aim pad to fire while thumb buttons trigger Interact, Light, and Reload.',
                           accent: C.crimson,
                         },
                         {
                           phase: 'UTILITY_DRAG' as const,
                           badge: 'ZONE 03',
-                          title: 'TOP-RIGHT HOLD-TO-DRAG UTILITIES',
-                          desc: 'Hold Bottle, Grenade, or Snare & drag directly onto floor target.',
+                          title: 'HOLD TO DRAG UTILITIES',
+                          desc: 'Hold Bottle, Grenade, or Snare and drag onto a floor target.',
                           accent: C.cyan,
                         },
                         {
                           phase: 'GUARD',
-                          badge: 'GUARD',
-                          title: '16:9 LANDSCAPE ORIENTATION GUARD',
-                          desc: 'Auto-pauses combat and clock in portrait with Desktop override.',
+                          badge: 'PORTRAIT',
+                          title: '9:16 PORTRAIT TOUCH READY',
+                          desc: 'Built for one handed mobile play with safe spacing below the top bar.',
                           accent: C.cyan,
                         },
                       ] as readonly TouchZoneCardItem[]

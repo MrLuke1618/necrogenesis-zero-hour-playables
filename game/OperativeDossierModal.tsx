@@ -675,10 +675,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
     useLocalization();
 
   const [stage, setStage] = useState<'TITLE' | 'BRIEFING'>('TITLE');
+  const [titleModeIdx, setTitleModeIdx] = useState<number>(0);
+  const [briefingPageIdx, setBriefingPageIdx] = useState<number>(0);
   const [stageBounds, setStageBounds] = useState<{
     width: number;
     height: number;
-  }>({ width: 420, height: 300 });
+  }>({ width: 420, height: 220 });
 
   useEffect(() => {
     if (stage !== 'BRIEFING') return;
@@ -712,16 +714,15 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
     });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [stage]);
+  }, [stage, briefingPageIdx]);
 
   const figureSize = useMemo(
     () => ({
-      width: Math.max(240, Math.min(420, Math.round(stageBounds.width * 0.92))),
-      height: Math.max(220, Math.min(350, Math.round(stageBounds.height * 0.95))),
+      width: Math.max(170, Math.min(240, Math.round(stageBounds.width * 0.52))),
+      height: Math.max(160, Math.min(200, Math.round(stageBounds.height * 0.92))),
     }),
     [stageBounds.width, stageBounds.height],
   );
-  const [briefingTab, setBriefingTab] = useState<'STATS' | 'NOTES'>('STATS');
   const [showArchivesModal, setShowArchivesModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
   const [settingsInitialSlide, setSettingsInitialSlide] = useState<
@@ -1004,6 +1005,114 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   };
 
   const hasSavedRun = Boolean(savedSnapshot && onContinueSavedRun);
+  const cleanStr = (s: string) =>
+    s.replace(/[—–-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+  type TitleModeEntry = {
+    id: 'CONTINUE' | 'CAMPAIGN' | 'TRAINING' | 'ARCHIVES' | 'SETTINGS';
+    eyebrow: string;
+    title: string;
+    badge: string;
+    accent: string;
+    description: string;
+    ctaLabel: string;
+    testId?: string;
+    onSelect: () => void;
+  };
+
+  const titleModes: TitleModeEntry[] = [];
+  if (hasSavedRun && onContinueSavedRun) {
+    titleModes.push({
+      id: 'CONTINUE',
+      eyebrow: 'SAVED OPERATION • RESUME CHECKPOINT',
+      title: cleanStr(t('menu.continueBtn')),
+      badge: 'CRT VAULT READY',
+      accent: '#10B981',
+      description:
+        'Resume your active Sector 09 survival run with all recovered gear, rooms, and keycards intact.',
+      ctaLabel: 'RESUME SAVED RUN',
+      onSelect: () => {
+        gameAudio.playConfirmSelect();
+        onContinueSavedRun();
+      },
+    });
+  }
+  titleModes.push({
+    id: 'CAMPAIGN',
+    eyebrow: 'PRIMARY MISSION • SECTOR 01 TO 10',
+    title: cleanStr(t('menu.storyCampaignBtn')),
+    badge: '2 OPERATIVES • 12 ENDINGS',
+    accent: '#22D3EE',
+    description:
+      'Enter quarantined Sector 09, ration scarce ammo and herbs, and uncover the truth before Zero Hour.',
+    ctaLabel: 'OPEN OPERATIVE BRIEFING',
+    testId: 'start-button',
+    onSelect: () => {
+      gameAudio.playConfirmSelect();
+      setBriefingPageIdx(0);
+      setStage('BRIEFING');
+    },
+  });
+  if (onStartTraining) {
+    titleModes.push({
+      id: 'TRAINING',
+      eyebrow: 'COMBAT PROVING RANGE • TR 00',
+      title: 'TRAINING AREA',
+      badge: 'SAFE DRILL SANDBOX',
+      accent: '#22D3EE',
+      description:
+        'Practice aiming, reloading, tactical dodging, and weapon recoil inside a live firing range.',
+      ctaLabel: 'ENTER TRAINING AREA',
+      testId: 'training-area-button',
+      onSelect: () => {
+        gameAudio.playConfirmSelect();
+        onStartTraining();
+      },
+    });
+  }
+  titleModes.push({
+    id: 'ARCHIVES',
+    eyebrow: 'CLASSIFIED RECORDS • SECTOR 09',
+    title: cleanStr(t('menu.archivesRecordsBtn')),
+    badge: `${achievementsUnlockedCount}/30 MEDALS • ${unlockedEndings.length}/12 ENDINGS`,
+    accent: '#F59E0B',
+    description:
+      'Inspect unlocked commendations, campaign standings, ending theater reels, and mastery vault rigs.',
+    ctaLabel: 'OPEN ARCHIVES AND RECORDS',
+    testId: 'title-archives-btn',
+    onSelect: () => {
+      gameAudio.playCrispClick();
+      if (onOpenArchives) {
+        onOpenArchives('ACHIEVEMENTS');
+      } else {
+        setShowArchivesModal(true);
+      }
+    },
+  });
+  titleModes.push({
+    id: 'SETTINGS',
+    eyebrow: 'SYSTEM CONFIGURATION • AUDIO AND RIG',
+    title: cleanStr(t('menu.settingsControlsBtn')),
+    badge: 'MIXER • DISPLAY • TOUCH HUD',
+    accent: '#94A3B8',
+    description:
+      'Tune audio channels, CRT graphics filters, desktop keys, and mobile portrait touch controls.',
+    ctaLabel: 'OPEN SETTINGS AND CONTROLS',
+    testId: 'title-settings-btn',
+    onSelect: () => {
+      gameAudio.playCrispClick();
+      setSettingsInitialSlide(undefined);
+      setShowSettingsModal(true);
+    },
+  });
+
+  const safeTitleModeIdx = Math.min(titleModeIdx, titleModes.length - 1);
+  const activeTitleMode = titleModes[safeTitleModeIdx] ?? titleModes[0];
+  const BRIEFING_PAGE_LABELS = [
+    'LIVE RIG PREVIEW',
+    'COMBAT PROFILE',
+    'MISSION DIFFICULTY',
+  ] as const;
 
   return (
     <div
@@ -1016,31 +1125,14 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
       className="fixed inset-0 z-50 flex flex-col justify-between bg-[#06090F] text-slate-100 select-none overflow-hidden"
       style={{ fontFamily: FONT_BODY }}>
       {/* =====================================================================
-          STAGE A — ATMOSPHERIC TITLE SHELL (UNIFIED BARS + BORDERLESS SONAR)
+          STAGE A — ONE-INFO-AT-A-TIME PORTRAIT TITLE CAROUSEL (IMAGE 2 STYLE)
       ===================================================================== */}
-      <style>{`
-        @keyframes ngTitleBackdropDrift {
-          0% { transform: scale(1.03) translate3d(0%, 0%, 0); }
-          50% { transform: scale(1.08) translate3d(-1.2%, -0.6%, 0); }
-          100% { transform: scale(1.03) translate3d(0%, 0%, 0); }
-        }
-        .ng-title-backdrop-drift {
-          animation: ngTitleBackdropDrift 28s ease-in-out infinite;
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .ng-title-backdrop-drift {
-            animation: none;
-          }
-        }
-      `}</style>
-
-      {/* Layer 1 — Full-Bleed 9:16 Centered Backdrop Art + Directional Cinematic Scrim + CRT Scanlines */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none select-none">
         <img
           src={ASSET_URLS.sector09_menu_backdrop_bg}
           alt=""
           aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-80 brightness-110 contrast-[1.04] pointer-events-none select-none"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-75 brightness-110 contrast-[1.04] pointer-events-none select-none"
         />
       </div>
       <div
@@ -1048,15 +1140,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'linear-gradient(90deg, rgba(6,9,15,0.68) 0%, rgba(6,9,15,0.40) 34%, rgba(6,9,15,0.08) 68%, rgba(6,9,15,0.18) 100%)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'linear-gradient(180deg, rgba(6,9,15,0.22) 0%, rgba(6,9,15,0) 20%, rgba(6,9,15,0) 80%, rgba(6,9,15,0.28) 100%)',
+            'linear-gradient(180deg, rgba(6,9,15,0.52) 0%, rgba(6,9,15,0.34) 45%, rgba(6,9,15,0.72) 100%)',
         }}
       />
       <div
@@ -1068,31 +1152,31 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         }}
       />
 
-      {/* Layer 2 — Borderless Ambient Sonar Projection (centered for 9:16 portrait) */}
-      <div className="block absolute inset-0 pointer-events-none z-0 opacity-75">
+      {/* Centered Borderless Ambient Sonar Projection */}
+      <div className="block absolute inset-0 pointer-events-none z-0 opacity-70">
         <TitleSonarCanvas
           active={stage === 'TITLE' && !showArchivesModal && !showSettingsModal}
           ambient
         />
       </div>
 
-      {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
-      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between px-4 pt-[94px] pb-5 overflow-hidden">
-        <div className="w-full max-w-[480px] mx-auto flex flex-col items-center text-center">
-          {/* 1. Bold Title Lockup (y: 92..165) */}
+      {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header & Above 60px Guide Bar) */}
+      <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2.5 px-4 pt-[84px] pb-[64px] overflow-hidden">
+        {/* 1. Bold Title Lockup */}
+        <div className="shrink-0 w-full max-w-[492px] mx-auto flex flex-col items-center text-center">
           <h1
             id="sector09-main-title"
             className="font-black tracking-[0.06em] text-white leading-[0.94]"
             style={{
               fontFamily: FONT_DISPLAY,
-              fontSize: '32px',
+              fontSize: '30px',
               textShadow:
-                '0 2px 22px rgba(0,0,0,0.75), 0 0 24px rgba(34,211,238,0.22)',
+                '0 2px 22px rgba(0,0,0,0.75), 0 0 24px rgba(34,211,238,0.24)',
             }}>
             NECROGENESIS
           </h1>
           <div
-            className="text-[16px] font-bold tracking-[0.38em] text-cyan-400 uppercase mt-2"
+            className="text-[15px] font-bold tracking-[0.38em] text-cyan-400 uppercase mt-1.5"
             style={{
               fontFamily: FONT_DISPLAY,
               textShadow: '0 2px 12px rgba(0,0,0,0.75)',
@@ -1101,750 +1185,423 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           </div>
           <div
             aria-hidden="true"
-            className="w-24 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent mt-3"
+            className="w-24 h-[2px] bg-gradient-to-r from-transparent via-cyan-400 to-transparent mt-2"
           />
         </div>
 
-        {/* 2. Centered 480px Portrait Mode Stack (y: 190..740) */}
-        <div className="w-full max-w-[480px] mx-auto rounded-xl border border-cyan-500/35 bg-[#06090F]/82 backdrop-blur-md p-4 flex flex-col gap-3 shadow-[0_0_32px_rgba(6,9,15,0.85)]">
-          <nav
-            aria-label="Primary Title Navigation"
-            className="flex flex-col gap-3">
-            {hasSavedRun && onContinueSavedRun ? (
-              <>
-                <button
-                  type="button"
-                  autoFocus={stage === 'TITLE'}
-                  data-guide="Resume your saved run right where you left off with all collected items and rooms."
-                  data-guide-key="[ENTER]"
-                  onClick={() => {
-                    gameAudio.playConfirmSelect();
-                    onContinueSavedRun();
-                  }}
-                  className="w-full min-h-[52px] rounded border-l-4 border-l-emerald-400 border border-emerald-400/60 bg-[#07111C]/85 hover:bg-[#0D1E2E] px-4 py-3 text-white text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-emerald-400">
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Play
-                      size={18}
-                      className="text-emerald-400 fill-emerald-400/30 shrink-0"
-                    />
-                    <span style={{ fontFamily: FONT_DISPLAY }}>
-                      {t('menu.continueBtn')}
-                    </span>
+        {/* 2. ONE FOCUSED MODE PREVIEW CARD AT A TIME (IMAGE 2 BLUEPRINT) */}
+        {activeTitleMode && (
+          <div className="flex-1 min-h-0 w-full max-w-[492px] mx-auto flex flex-col gap-2.5 overflow-hidden">
+            <div
+              className="flex-1 min-h-0 rounded-xl border bg-[#06090F]/92 backdrop-blur-md p-4 flex flex-col justify-between gap-3 shadow-[0_0_32px_rgba(6,9,15,0.88)] overflow-hidden"
+              style={{ borderColor: `${activeTitleMode.accent}88` }}>
+              {/* Eyebrow + Big Title + Badge */}
+              <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2.5">
+                <div
+                  className="text-[12px] font-bold tracking-[0.12em]"
+                  style={{
+                    fontFamily: FONT_TELEMETRY,
+                    color: activeTitleMode.accent,
+                  }}>
+                  {activeTitleMode.eyebrow}
+                </div>
+                <div
+                  className="text-[22px] font-bold text-[#F8FAFC] leading-tight"
+                  style={{ fontFamily: FONT_DISPLAY }}>
+                  {activeTitleMode.title}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span
+                    className="px-2.5 py-1 rounded border text-[12px] font-bold bg-[#0C121C]"
+                    style={{
+                      fontFamily: FONT_TELEMETRY,
+                      color: activeTitleMode.accent,
+                      borderColor: `${activeTitleMode.accent}66`,
+                    }}>
+                    {activeTitleMode.badge}
                   </span>
-                  <ChevronRight
-                    size={18}
-                    className="text-emerald-300 shrink-0"
-                  />
-                </button>
+                </div>
+              </div>
 
-                <button
-                  type="button"
-                  data-testid="start-button"
-                  data-guide="Open the Operative Briefing to pick your character, loadout tier, and difficulty before starting."
-                  onClick={() => {
-                    gameAudio.playConfirmSelect();
-                    setStage('BRIEFING');
-                  }}
-                  className="w-full min-h-[52px] rounded border border-cyan-500/55 bg-[#070E17]/80 hover:bg-[#0D1825] px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                  <span className="flex items-center gap-3 min-w-0">
-                    <Play
-                      size={18}
-                      className="text-cyan-400 fill-cyan-400/25 shrink-0"
-                    />
-                    <span style={{ fontFamily: FONT_DISPLAY }}>
-                      {t('menu.storyCampaignBtn')}
-                    </span>
-                  </span>
-                  <ChevronRight size={18} className="text-cyan-400 shrink-0" />
-                </button>
-              </>
-            ) : (
+              {/* Full-Width Live Preview Stage */}
+              <div className="relative w-full flex-1 min-h-[175px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+                {(activeTitleMode.id === 'CAMPAIGN' ||
+                  activeTitleMode.id === 'CONTINUE') && (
+                    <>
+                      <TacticalBeamStagePreview
+                        active={
+                          stage === 'TITLE' &&
+                          !showArchivesModal &&
+                          !showSettingsModal
+                        }
+                        tier={previewTier}
+                        operativeId={selectedOperative}
+                        equippedWeapon={activeSpec.starterHolsters[0]!}
+                        figureSize={{ width: 196, height: 176 }}
+                      />
+                      <div className="relative z-10 flex items-center justify-center pointer-events-none">
+                        <OperativeLoadoutFigure
+                          operativeId={selectedOperative}
+                          outfitId="standard_issue"
+                          equippedWeapon={activeSpec.starterHolsters[0]!}
+                          holsters={activeSpec.starterHolsters}
+                          weaponMag={selectedOperative === 'elena' ? 6 : 12}
+                          maxMag={selectedOperative === 'elena' ? 6 : 12}
+                          hp={activeSpec.baseMaxHp}
+                          maxHp={activeSpec.baseMaxHp}
+                          infected={false}
+                          compactDossier
+                          transparentBackdrop
+                          hideWeaponBadge
+                          dossierSize={{ width: 180, height: 172 }}
+                          assets={assets}
+                        />
+                      </div>
+                    </>
+                  )}
+
+                {activeTitleMode.id === 'TRAINING' && (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.16),transparent_68%)]">
+                    <div className="w-24 h-24 rounded-full border-2 border-[#22D3EE]/70 bg-[#0C121C] flex items-center justify-center shadow-[0_0_24px_rgba(34,211,238,0.28)]">
+                      <Crosshair size={48} className="text-[#22D3EE]" />
+                    </div>
+                    <div
+                      className="text-[14px] font-bold tracking-[0.14em] text-[#22D3EE]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      LIVE FIRING RANGE • ZERO RISK
+                    </div>
+                  </div>
+                )}
+
+                {activeTitleMode.id === 'ARCHIVES' && (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.16),transparent_68%)]">
+                    <div className="w-24 h-24 rounded-full border-2 border-[#F59E0B]/70 bg-[#0C121C] flex items-center justify-center shadow-[0_0_24px_rgba(245,158,11,0.25)]">
+                      <BookOpen size={44} className="text-[#F59E0B]" />
+                    </div>
+                    <div
+                      className="text-[14px] font-bold tracking-[0.14em] text-[#F59E0B]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      MASTERY {masterySummary.percent}% • VAULT ARCHIVE
+                    </div>
+                  </div>
+                )}
+
+                {activeTitleMode.id === 'SETTINGS' && (
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(148,163,184,0.16),transparent_68%)]">
+                    <div className="w-24 h-24 rounded-full border-2 border-[#94A3B8]/70 bg-[#0C121C] flex items-center justify-center">
+                      <Settings size={44} className="text-[#E2E8F0]" />
+                    </div>
+                    <div
+                      className="text-[14px] font-bold tracking-[0.14em] text-[#CBD5E1]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      AUDIO MIXER • CRT OPTICS • TOUCH RIG
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Description Box */}
+              <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 text-[14px] text-[#E2E8F0] leading-snug">
+                {activeTitleMode.description}
+              </div>
+
+              {/* Single Prominent Primary CTA */}
               <button
                 type="button"
                 autoFocus={stage === 'TITLE'}
-                data-testid="start-button"
-                data-guide="Open the Operative Briefing to pick your character, loadout tier, and difficulty before starting."
-                data-guide-key="[ENTER]"
-                onClick={() => {
-                  gameAudio.playConfirmSelect();
-                  setStage('BRIEFING');
-                }}
-                className="w-full min-h-[54px] rounded border-l-4 border-l-cyan-400 border border-cyan-500/60 bg-[#07111C]/85 hover:bg-[#0D1E2E] px-4 py-3 text-white text-[16px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                <span className="flex items-center gap-3 min-w-0">
-                  <Play
-                    size={18}
-                    className="text-cyan-400 fill-cyan-400/30 shrink-0"
-                  />
-                  <span style={{ fontFamily: FONT_DISPLAY }}>
-                    {t('menu.storyCampaignBtn')}
-                  </span>
-                </span>
-                <ChevronRight size={18} className="text-cyan-400 shrink-0" />
+                data-testid={activeTitleMode.testId}
+                onClick={activeTitleMode.onSelect}
+                style={{ fontFamily: FONT_DISPLAY }}
+                className="shrink-0 w-full min-h-[54px] rounded-md bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-black text-[16px] tracking-[0.08em] uppercase flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(34,211,238,0.3)] focus:outline-none focus:ring-2 focus:ring-white transition-all">
+                <Play size={18} className="fill-[#06090F] shrink-0" />
+                <span>{activeTitleMode.ctaLabel}</span>
               </button>
-            )}
+            </div>
 
-            {onStartTraining && (
+            {/* Bottom Mode Carousel Switcher (< PREV | 1 / N | NEXT >) */}
+            <nav
+              aria-label="Primary Title Navigation"
+              className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F]/95 border border-[#1E293B] rounded-lg px-2.5 py-1.5">
               <button
                 type="button"
-                data-testid="training-area-button"
-                data-guide="Enter the TR 00 Training Area to test weapons, dodging, and enemy AI without risking your run."
+                data-testid="title-mode-prev"
                 onClick={() => {
-                  gameAudio.playConfirmSelect();
-                  onStartTraining();
+                  gameAudio.playCrispClick();
+                  setTitleModeIdx(
+                    (prev) => (prev - 1 + titleModes.length) % titleModes.length,
+                  );
                 }}
-                className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-cyan-500/45 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                <span className="flex items-center gap-3 min-w-0">
-                  <Crosshair size={18} className="text-cyan-400 shrink-0" />
-                  <span style={{ fontFamily: FONT_DISPLAY }}>
-                    TRAINING AREA
-                  </span>
-                </span>
-                <span
-                  className="text-[14px] font-mono font-semibold text-cyan-300 shrink-0"
-                  style={{ fontFamily: FONT_TELEMETRY }}>
-                  TR 00
-                </span>
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                <span>&lt; PREV</span>
               </button>
-            )}
-
-            <button
-              type="button"
-              data-guide="Open Archives and Records to browse unlocked endings, achievements, and lore files."
-              onClick={() => {
-                gameAudio.playCrispClick();
-                if (onOpenArchives) {
-                  onOpenArchives('ACHIEVEMENTS');
-                } else {
-                  setShowArchivesModal(true);
-                }
-              }}
-              className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
-              <span className="flex items-center gap-3 min-w-0">
-                <BookOpen size={18} className="text-slate-300 shrink-0" />
-                <span style={{ fontFamily: FONT_DISPLAY }}>
-                  {t('menu.archivesRecordsBtn')}
-                </span>
-              </span>
-              <span
-                className="text-[14px] font-mono font-semibold text-slate-300 shrink-0"
+              <div
+                className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
                 style={{ fontFamily: FONT_TELEMETRY }}>
-                {achievementsUnlockedCount}/30
-              </span>
-            </button>
+                {`${safeTitleModeIdx + 1} / ${titleModes.length} ${activeTitleMode.title}`}
+              </div>
+              <button
+                type="button"
+                data-testid="title-mode-next"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setTitleModeIdx((prev) => (prev + 1) % titleModes.length);
+                }}
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                <span>NEXT &gt;</span>
+              </button>
+            </nav>
+          </div>
+        )}
 
-            <button
-              type="button"
-              data-guide="Open Settings and Controls to adjust audio volume, visual filters, language, and touch controls."
-              onClick={() => {
-                gameAudio.playCrispClick();
-                setSettingsInitialSlide(undefined);
-                setShowSettingsModal(true);
-              }}
-              className="w-full min-h-[52px] rounded bg-[#070E17]/80 hover:bg-[#0D1825] border border-slate-700/80 px-4 py-3 text-slate-100 text-[15px] font-bold tracking-[0.1em] uppercase flex items-center justify-between gap-3 transition-all focus:outline-none focus:ring-2 focus:ring-cyan-400">
-              <span className="flex items-center gap-3 min-w-0">
-                <Settings size={18} className="text-slate-300 shrink-0" />
-                <span style={{ fontFamily: FONT_DISPLAY }}>
-                  {t('menu.settingsControlsBtn')}
-                </span>
-              </span>
-              <ChevronRight size={18} className="text-slate-400 shrink-0" />
-            </button>
-          </nav>
-        </div>
-
-        {/* 3. Compact Portrait Helper Bar Below Menu Card (x: 24..516, 14px+ wrapped) */}
+        {/* 3. Compact Portrait Creator Signature Below Menu */}
         <div
-          className="w-full max-w-[480px] mx-auto rounded-lg border border-[#1E293B] bg-[#06090F]/88 px-4 py-2.5 text-center text-[14px] leading-snug text-slate-200 whitespace-normal break-words"
+          className="shrink-0 w-full max-w-[492px] mx-auto rounded-lg border border-[#1E293B] bg-[#06090F]/88 px-3 py-2 text-center text-[14px] leading-snug text-slate-300"
           style={{ fontFamily: FONT_TELEMETRY }}>
-          {t('menu.creditFooter')}
+          {cleanStr(t('menu.creditFooter'))}
         </div>
       </main>
 
       {/* =====================================================================
-          STAGE B — ZERO-SCROLL OPERATIVE BRIEFING INSIDE <TacticalModalShell>
+          STAGE B — ONE-INFO-AT-A-TIME OPERATIVE BRIEFING (ZERO SCROLLBARS)
       ===================================================================== */}
       {stage === 'BRIEFING' && (
         <TacticalModalShell
           ariaLabel={t('menu.operativeBriefingHeader')}
-          title={t('menu.operativeBriefingHeader')}
-          subtitle={`NECROGENESIS: ZERO HOUR • ${activeOpText.name}`}
+          title={cleanStr(t('menu.operativeBriefingHeader'))}
           icon={<UserCheck size={19} />}
           zIndex={65}
           onClose={() => setStage('TITLE')}
           closeLabel="CLOSE"
-          bodyClassName="p-2.5 md:p-3 flex flex-col overflow-hidden"
+          bodyClassName="p-3 flex flex-col overflow-hidden"
           headerTabs={
             <div
               role="tablist"
               aria-label="Operative Switcher"
-              className="flex items-center gap-1 bg-[#0C121C] border border-[#1E293B] rounded p-0.5">
-              {(['vance', 'elena'] as OperativeId[]).map((opId, idx) => {
-                const isSel = selectedOperative === opId;
-                const opText = getOperativeText(opId);
-                return (
-                  <button
-                    key={opId}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSel}
-                    data-guide={`Switch operative dossier to ${opText.name} to inspect their stats, weapons, and outfits.`}
-                    onClick={() => {
-                      if (selectedOperative !== opId) {
-                        gameAudio.playCrispClick();
-                        onSelectOperative(opId);
-                      }
-                    }}
-                    className={`${isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
-                      } px-3 py-0.5 rounded border text-[12px] font-semibold tracking-wider transition-all flex items-center gap-1.5 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${isSel
-                        ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#F8FAFC]'
-                        : 'border-transparent bg-transparent text-[#94A3B8] hover:text-[#F8FAFC]'
-                      }`}>
-                    <span
-                      style={{
-                        fontFamily: FONT_TELEMETRY,
-                        color: isSel ? C.cyan : C.textMuted,
-                      }}>
-                      [0{idx + 1}]
-                    </span>
-                    <span>{opText.name}</span>
-                  </button>
-                );
-              })}
+              className="w-full flex items-center justify-between gap-2 bg-[#0C121C] border border-[#1E293B] rounded p-1">
+              <button
+                type="button"
+                data-testid="operative-prev-btn"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  onSelectOperative(
+                    selectedOperative === 'vance' ? 'elena' : 'vance',
+                  );
+                }}
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                &lt; PREV
+              </button>
+              <div
+                className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+                style={{ fontFamily: FONT_TELEMETRY }}>
+                {selectedOperative === 'vance'
+                  ? '1 / 2 MARCUS VANCE'
+                  : '2 / 2 DR. ELENA'}
+              </div>
+              <button
+                type="button"
+                data-testid="operative-next-btn"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  onSelectOperative(
+                    selectedOperative === 'vance' ? 'elena' : 'vance',
+                  );
+                }}
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                NEXT &gt;
+              </button>
             </div>
-          }
-          footerLeft={
-            <div className="flex items-center gap-3 flex-wrap">
-              <span>{t('menu.creditFooter')}</span>
-              {masterySummary.sector00Unlocked && isSelectedPreviewUnlocked && (
-                <button
-                  type="button"
-                  data-guide="Deploy directly into secret Sector 00 with your selected operative and outfit."
-                  onClick={() => {
-                    gameAudio.playConfirmSelect();
-                    onDeploy(
-                      selectedOperative,
-                      selectedDifficulty,
-                      selectedPreviewOutfitId,
-                      true,
-                    );
-                  }}
-                  className="min-h-[32px] px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[11.5px] font-semibold flex items-center gap-1.5 shrink-0">
-                  <Sparkles size={12} className="text-[#22D3EE]" />
-                  <span>SECTOR 00</span>
-                </button>
-              )}
-            </div>
-          }
-          footerRight={
-            <>
-              {savedSnapshot && onContinueSavedRun && (
-                <button
-                  type="button"
-                  data-guide="Resume your saved run immediately from your last checkpoint."
-                  onClick={() => {
-                    gameAudio.playConfirmSelect();
-                    onContinueSavedRun();
-                  }}
-                  className="min-h-[38px] px-3.5 py-1 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] font-semibold text-[12px] tracking-wider flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
-                  <RotateCw size={13} className="text-[#22D3EE]" />
-                  <span>{t('menu.continueSaveShortBtn')}</span>
-                </button>
-              )}
-
-              {!isSelectedPreviewUnlocked && (
-                <button
-                  type="button"
-                  data-testid="reset-unlocked-outfit-btn"
-                  data-guide="Switch back to the unlocked Tier 01 outfit so you can deploy right away."
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setSelectedPreviewOutfitId('standard_issue');
-                    onSelectOutfit?.(selectedOperative, 'standard_issue');
-                  }}
-                  style={{ fontFamily: FONT_TELEMETRY }}
-                  className={`${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                    } px-3 py-1 rounded border border-[#22D3EE] bg-[#0C121C] hover:bg-[#22D3EE]/15 text-[#22D3EE] font-bold text-[11.5px] tracking-wider flex items-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                  <RotateCw size={13} />
-                  <span>[RESET TO UNLOCKED TIER 01]</span>
-                </button>
-              )}
-
-              {isSelectedPreviewUnlocked ? (
-                <button
-                  type="button"
-                  autoFocus
-                  data-testid="start-button"
-                  data-guide={`Deploy ${activeOpText.name} into Sector 01 on ${selectedDifficulty} difficulty and start the countdown.`}
-                  data-guide-key="[ENTER]"
-                  onClick={() => {
-                    gameAudio.playConfirmSelect();
-                    onSelectOutfit?.(selectedOperative, selectedPreviewOutfitId);
-                    onDeploy(
-                      selectedOperative,
-                      selectedDifficulty,
-                      selectedPreviewOutfitId,
-                      false,
-                    );
-                  }}
-                  className="min-h-[52px] px-4 py-2 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[15px] tracking-[0.08em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC] transition-all">
-                  <Play size={14} className="fill-current shrink-0" />
-                  <span>
-                    ▷{' '}
-                    {t('menu.deployOperativeCta', {
-                      name: activeOpText.name,
-                    })}
-                  </span>
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  disabled
-                  data-testid="start-button"
-                  className={`${isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
-                    } px-4 py-1 rounded bg-[#0C121C] border border-[#F59E0B]/50 text-[#F59E0B] font-bold text-[12px] tracking-[0.06em] flex items-center justify-center gap-2 opacity-90 cursor-not-allowed`}>
-                  <Lock size={14} className="shrink-0" />
-                  <span>SEALED ATTIRE — COMPLETE CHALLENGE TO DEPLOY</span>
-                </button>
-              )}
-            </>
           }>
-          <div className="h-full overflow-y-auto no-scrollbar flex flex-col gap-2.5">
-            {/* TOP BENTO CELL: TACTICAL BEAM STAGE + SINGLE-TIER CAROUSEL */}
-            <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-2 flex flex-col justify-between gap-1.5">
-              {/* LIVE VOLUMETRIC FLASHLIGHT & LASER BEAM PREVIEW STAGE */}
-              <div
-                ref={previewStageRef}
-                className="relative h-[165px] w-full rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
-                <TacticalBeamStagePreview
-                  active={stage === 'BRIEFING'}
-                  tier={previewTier}
-                  operativeId={selectedOperative}
-                  equippedWeapon={activeSpec.starterHolsters[0]!}
-                  figureSize={figureSize}
-                />
-
-                {/* Top-Left Tier & Lighter/Optics Swatch Pill */}
+          <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+            {/* SINGLE FOCUSED BRIEFING PANEL (1/3 RIG | 2/3 STATS | 3/3 DIFFICULTY) */}
+            <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+              {briefingPageIdx === 0 && (
                 <div
-                  className="absolute top-2 left-2 z-30 pointer-events-none px-2 py-0.5 rounded bg-[#06090F]/85 border text-[10px] font-bold tracking-wider flex items-center gap-1.5"
+                  className="flex-1 min-h-0 bg-[#06090F] border rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden"
                   style={{
-                    fontFamily: FONT_TELEMETRY,
-                    borderColor: `${selectedOperative === 'elena'
-                      ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
-                      : previewTier.flashlightGlowHex
-                      }88`,
-                    color:
-                      selectedOperative === 'elena'
-                        ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
-                        : previewTier.flashlightGlowHex,
+                    borderColor: previewUnlocked ? '#22D3EE88' : '#F59E0B80',
                   }}>
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{
-                      backgroundColor:
-                        selectedOperative === 'elena'
-                          ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
-                          : previewTier.flashlightGlowHex,
-                    }}
-                  />
-                  <span
-                    className="w-1.5 h-1.5 rounded-full"
-                    style={{
-                      backgroundColor:
-                        selectedOperative === 'elena'
-                          ? (previewTier.flameCoreHex ?? previewTier.laserCoreHex)
-                          : previewTier.laserHex,
-                    }}
-                  />
-                  <span>
-                    TIER 0{previewTier.tierNumber} • {previewTier.tierCode}
-                  </span>
-                </div>
-
-                {/* Top-Right 0-Save Commendation + NG+ + Status Badges */}
-                <div className="absolute top-2 right-2 z-30 pointer-events-none flex items-center gap-1.5 flex-wrap justify-end">
-                  {previewTier.hasCommendationBadge && (
-                    <span
-                      data-testid="dossier-commendation-badge"
-                      className="px-1.5 py-0.5 rounded bg-[#06090F]/90 border border-[#F59E0B] text-[9.5px] font-bold text-[#FEF08A] flex items-center gap-1"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      <Shield size={10} className="text-[#F59E0B]" />
-                      <span>0-SAVE COMMENDATION</span>
-                    </span>
-                  )}
-                  {previewOutfitDef.triggersNgPlusEscalation &&
-                    !safeMasteryState.aegis00Unlocked && (
-                      <span
-                        className="px-1.5 py-0.5 rounded bg-[#06090F]/90 border border-[#F59E0B]/60 text-[10px] font-bold text-[#F59E0B] flex items-center gap-0.5"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        <Zap size={10} />
-                        <span>NG+</span>
-                      </span>
-                    )}
-                  <span
-                    className={`px-2 py-0.5 rounded bg-[#06090F]/90 border text-[10px] font-bold tracking-wider ${previewUnlocked
-                      ? 'border-[#22D3EE]/70 text-[#22D3EE]'
-                      : 'border-[#F59E0B]/70 text-[#F59E0B]'
-                      }`}
-                    style={{ fontFamily: FONT_TELEMETRY }}>
-                    {previewUnlocked ? 'UNLOCKED' : 'SEALED'}
-                  </span>
-                </div>
-
-                {/* Centered Untouched Original Pixel-Art Operative Sprite (Zero Foot Clipping) */}
-                <div className="relative z-10 flex items-center justify-center pointer-events-none">
-                  <OperativeLoadoutFigure
-                    operativeId={selectedOperative}
-                    outfitId="standard_issue"
-                    equippedWeapon={activeSpec.starterHolsters[0]!}
-                    holsters={activeSpec.starterHolsters}
-                    weaponMag={selectedOperative === 'elena' ? 6 : 12}
-                    maxMag={selectedOperative === 'elena' ? 6 : 12}
-                    hp={activeSpec.baseMaxHp}
-                    maxHp={activeSpec.baseMaxHp}
-                    infected={false}
-                    compactDossier
-                    transparentBackdrop
-                    hideWeaponBadge
-                    dossierSize={figureSize}
-                    assets={assets}
-                  />
-                </div>
-              </div>
-
-              {/* DEDICATED FOOTER BAR BELOW PREVIEW STAGE (ZERO OVERLAP WITH OPERATIVE BOOTS) */}
-              <div className="shrink-0 rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-1.5 flex items-center justify-between gap-2">
-                <span
-                  className="text-[12px] font-bold tracking-wide text-[#F8FAFC] whitespace-normal break-words leading-snug"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  {previewTier.tierCode} • {previewTier.tierTitle}
-                </span>
-                <span
-                  className="text-[10.5px] font-bold text-[#22D3EE] shrink-0"
-                  style={{ fontFamily: FONT_TELEMETRY }}>
-                  TIER 0{previewTier.tierNumber} / 05
-                </span>
-              </div>
-
-              {/* SINGLE-TIER CAROUSEL CONTROLS (< [DOTS + 1 / 5] >) */}
-              <div
-                className="shrink-0 flex flex-col gap-1.5"
-                data-testid="tier-carousel-container">
-                <div className="flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    data-testid="tier-carousel-prev"
-                    aria-label="Previous Tier"
-                    data-guide="Preview the previous tactical outfit tier and its stat bonuses."
-                    onClick={() => stepCarouselTier(-1)}
-                    className={`${isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
-                      } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
-                    <ChevronLeft size={18} />
-                  </button>
-
-                  <div className="flex-1 min-w-0 flex items-center justify-center gap-1.5">
-                    {!isMobile && (
+                  {/* Eyebrow + Title + Wrapped Badges */}
+                  <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
+                    <div className="flex items-center justify-between gap-2">
                       <div
-                        className="flex items-center gap-1.5"
-                        role="tablist"
-                        aria-label="Select Loadout Tier">
-                        {OUTFIT_ORDER.map((oId, idx) => {
-                          const tInfo = getTacticalLoadoutTier(
-                            oId,
-                            selectedOperative,
-                          );
-                          const isAct = previewOutfitId === oId;
-                          const isUnl = isOutfitUnlocked(oId, safeMasteryState);
-                          return (
-                            <button
-                              key={oId}
-                              type="button"
-                              role="tab"
-                              aria-selected={isAct}
-                              aria-label={`${tInfo.tierCode} ${tInfo.tierTitle}`}
-                              data-testid={`tier-dot-${idx}`}
-                              onClick={() => selectCarouselTier(oId)}
-                              className={`h-2.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${isAct
-                                ? isUnl
-                                  ? 'w-7 bg-[#22D3EE]'
-                                  : 'w-7 bg-[#F59E0B]'
-                                : isUnl
-                                  ? 'w-2.5 bg-[#475569] hover:bg-[#94A3B8]'
-                                  : 'w-2.5 bg-[#334155] hover:bg-[#F59E0B]/70'
-                                }`}
-                            />
-                          );
-                        })}
+                        className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                        style={{ fontFamily: FONT_TELEMETRY }}>
+                        {cleanStr(
+                          `LOADOUT TIER 0${previewTier.tierNumber} OF 05 • ${previewTier.tierCode}`,
+                        )}
                       </div>
-                    )}
-                    <span
-                      data-testid="tier-carousel-counter"
-                      className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[11px] font-bold text-[#F8FAFC] shrink-0"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      {activeTierIdx + 1} / {OUTFIT_ORDER.length}
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    data-testid="tier-carousel-next"
-                    aria-label="Next Tier"
-                    data-guide="Preview the next tactical outfit tier and its unlock challenge."
-                    onClick={() => stepCarouselTier(1)}
-                    className={`${isMobile ? 'min-w-[48px] min-h-[48px]' : 'min-w-[36px] min-h-[34px]'
-                      } rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] hover:bg-[#111A28] text-[#F8FAFC] hover:text-[#22D3EE] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] shrink-0`}>
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-
-                {isMobile && (
-                  <div
-                    className="flex items-center justify-center gap-1.5"
-                    role="tablist"
-                    aria-label="Select Loadout Tier">
-                    {OUTFIT_ORDER.map((oId, idx) => {
-                      const tInfo = getTacticalLoadoutTier(
-                        oId,
-                        selectedOperative,
-                      );
-                      const isAct = previewOutfitId === oId;
-                      const isUnl = isOutfitUnlocked(oId, safeMasteryState);
-                      return (
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
-                          key={oId}
                           type="button"
-                          role="tab"
-                          aria-selected={isAct}
-                          aria-label={`${tInfo.tierCode} ${tInfo.tierTitle}`}
-                          data-testid={`tier-dot-${idx}`}
-                          onClick={() => selectCarouselTier(oId)}
-                          className="min-w-[48px] min-h-[48px] flex items-center justify-center rounded border border-[#1E293B]/60 bg-[#0C121C] focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
-                          <span
-                            className={`h-2.5 rounded-full transition-all ${isAct
-                              ? isUnl
-                                ? 'w-6 bg-[#22D3EE]'
-                                : 'w-6 bg-[#F59E0B]'
-                              : isUnl
-                                ? 'w-2.5 bg-[#475569]'
-                                : 'w-2.5 bg-[#334155]'
-                              }`}
-                          />
+                          data-testid="tier-carousel-prev"
+                          onClick={() => stepCarouselTier(-1)}
+                          style={{ fontFamily: FONT_TELEMETRY }}
+                          className="min-h-[34px] min-w-[34px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold">
+                          &lt;
                         </button>
-                      );
-                    })}
-                  </div>
-                )}
+                        <button
+                          type="button"
+                          data-testid="tier-carousel-next"
+                          onClick={() => stepCarouselTier(1)}
+                          style={{ fontFamily: FONT_TELEMETRY }}
+                          className="min-h-[34px] min-w-[34px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold">
+                          &gt;
+                        </button>
+                      </div>
+                    </div>
 
-                {/* SINGLE ACTIVE CAROUSEL TIER CARD (100% UNCLIPPED OPTICS/LIGHTER + GEAR + PERK + STATUS) */}
-                <div
-                  data-testid="outfit-filter-banner"
-                  className="shrink-0 rounded border bg-[#0C121C] p-2 flex flex-col gap-1"
-                  style={{
-                    borderColor: previewUnlocked ? '#22D3EE66' : '#F59E0B66',
-                  }}>
+                    <div
+                      className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      {cleanStr(previewTier.tierTitle)}
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span
+                        className={`px-2.5 py-0.5 rounded border text-[12px] font-bold ${previewUnlocked
+                          ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                          : 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
+                          }`}
+                        style={{ fontFamily: FONT_TELEMETRY }}>
+                        {previewUnlocked ? 'UNLOCKED' : 'SEALED'}
+                      </span>
+                      <span
+                        className="px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[12px] font-bold text-[#CBD5E1]"
+                        style={{ fontFamily: FONT_TELEMETRY }}>
+                        {activeSpec.callsign}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Full-Width Live Beam + Operative Preview Stage */}
                   <div
-                    data-testid={`attire-btn-${previewOutfitId}`}
-                    className="flex flex-wrap items-center justify-between gap-1.5">
-                    <span
-                      className="text-[10.5px] font-bold tracking-wide whitespace-normal break-words leading-snug"
+                    ref={previewStageRef}
+                    className="relative w-full flex-1 min-h-[170px] rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+                    <TacticalBeamStagePreview
+                      active={stage === 'BRIEFING' && briefingPageIdx === 0}
+                      tier={previewTier}
+                      operativeId={selectedOperative}
+                      equippedWeapon={activeSpec.starterHolsters[0]!}
+                      figureSize={figureSize}
+                    />
+                    <div className="relative z-10 flex items-center justify-center pointer-events-none">
+                      <OperativeLoadoutFigure
+                        operativeId={selectedOperative}
+                        outfitId="standard_issue"
+                        equippedWeapon={activeSpec.starterHolsters[0]!}
+                        holsters={activeSpec.starterHolsters}
+                        weaponMag={selectedOperative === 'elena' ? 6 : 12}
+                        maxMag={selectedOperative === 'elena' ? 6 : 12}
+                        hp={activeSpec.baseMaxHp}
+                        maxHp={activeSpec.baseMaxHp}
+                        infected={false}
+                        compactDossier
+                        transparentBackdrop
+                        hideWeaponBadge
+                        dossierSize={figureSize}
+                        assets={assets}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Full-Width Optics & Gear Summary */}
+                  <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 space-y-1">
+                    <div
+                      className="text-[12px] font-bold tracking-wider"
                       style={{
                         fontFamily: FONT_TELEMETRY,
                         color:
                           selectedOperative === 'elena'
-                            ? (previewTier.flameColor ?? previewTier.flashlightGlowHex)
+                            ? (previewTier.flameColor ??
+                              previewTier.flashlightGlowHex)
                             : previewTier.flashlightGlowHex,
                       }}>
-                      {selectedOperative === 'elena' ? 'LIGHTER FLAME' : 'OPTICS'}:{' '}
-                      {previewTier.opticsLabel.toUpperCase()}
-                    </span>
-                    <span
-                      className={`px-1.5 py-0.5 rounded border text-[9.5px] font-bold shrink-0 inline-flex items-center gap-1 ${previewUnlocked
-                        ? 'bg-[#22D3EE]/15 border-[#22D3EE]/60 text-[#22D3EE]'
-                        : 'bg-[#F59E0B]/15 border-[#F59E0B]/60 text-[#F59E0B]'
-                        }`}
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      {!previewUnlocked && <HudMiniIcon kind="lock" size={9} />}
-                      <span>{previewUnlocked ? 'UNLOCKED' : 'SEALED'}</span>
-                    </span>
-                  </div>
-
-                  <div className="flex flex-col gap-0.5 min-w-0">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-[#F8FAFC] font-semibold whitespace-normal break-words leading-snug">
-                      <span className="flex items-center gap-1.5 min-w-0">
-                        <ProceduralItemIcon
-                          itemId={previewTier.startingGearItemId}
-                          size={15}
-                        />
-                        <span>GEAR: {previewTier.startingGearName}</span>
-                      </span>
-                      {tierWeaponProfile && (
-                        <span
-                          data-testid="dossier-tier-damage-class-badge"
-                          className="px-1.5 py-[1px] rounded border text-[9px] font-bold tracking-wider shrink-0"
-                          style={{
-                            fontFamily: FONT_TELEMETRY,
-                            color: getDossierDamageClassColor(
-                              tierWeaponProfile.damageClass,
-                            ),
-                            borderColor: `${getDossierDamageClassColor(
-                              tierWeaponProfile.damageClass,
-                            )}88`,
-                            backgroundColor: `${getDossierDamageClassColor(
-                              tierWeaponProfile.damageClass,
-                            )}1A`,
-                          }}>
-                          {tierWeaponProfile.damageClass}
-                        </span>
+                      {cleanStr(
+                        `${selectedOperative === 'elena' ? 'LIGHTER' : 'OPTICS'}: ${previewTier.opticsLabel}`,
                       )}
                     </div>
-                    {tierWeaponProfile && (
-                      <div
-                        className="text-[9.5px] font-semibold text-[#CBD5E1] whitespace-normal break-words leading-tight pl-5"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        {tierWeaponProfile.baseDamage} DMG •{' '}
-                        {tierWeaponProfile.traitTag}
-                      </div>
-                    )}
+                    <div className="text-[14px] text-[#E2E8F0] leading-snug">
+                      {cleanStr(
+                        `${previewTier.startingGearName} • ${previewTier.utilityPerkLabel}`,
+                      )}
+                    </div>
                   </div>
 
-                  <div className="text-[11px] text-[#CBD5E1] font-medium whitespace-normal break-words leading-snug">
-                    PERK: {previewTier.utilityPerkLabel}
-                  </div>
-
-                  <div className="pt-1 border-t border-[#1E293B] flex flex-wrap items-center justify-between gap-1.5">
-                    {previewUnlocked ? (
-                      <span
-                        className="text-[10.5px] font-semibold text-[#22D3EE] whitespace-normal break-words leading-snug"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        STATUS: UNLOCKED • READY FOR DEPLOYMENT
+                  {/* Requirement / Status Box */}
+                  {!previewUnlocked && (
+                    <div className="shrink-0 rounded-md border border-[#F59E0B]/70 bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
+                      <span className="text-[13px] font-semibold text-[#F59E0B] leading-snug">
+                        {cleanStr(previewTier.unlockChallenge)}
                       </span>
-                    ) : (
-                      <>
-                        <span
-                          className="text-[10.5px] font-semibold text-[#F59E0B] whitespace-normal break-words leading-snug"
-                          style={{ fontFamily: FONT_TELEMETRY }}>
-                          CHALLENGE: {previewTier.unlockChallenge}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            gameAudio.playCrispClick();
-                            setSelectedPreviewOutfitId('standard_issue');
-                            onSelectOutfit?.(selectedOperative, 'standard_issue');
-                          }}
-                          style={{ fontFamily: FONT_TELEMETRY }}
-                          className={`${isMobile ? 'min-h-[48px] px-3' : 'px-2 py-0.5'
-                            } rounded border border-[#22D3EE]/60 bg-[#06090F] hover:bg-[#22D3EE]/15 text-[#22D3EE] text-[10px] font-bold shrink-0`}>
-                          [RESET TIER 01]
-                        </button>
-                      </>
-                    )}
-                  </div>
+                      <button
+                        type="button"
+                        data-testid="reset-unlocked-outfit-btn"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          setSelectedPreviewOutfitId('standard_issue');
+                          onSelectOutfit?.(selectedOperative, 'standard_issue');
+                        }}
+                        style={{ fontFamily: FONT_TELEMETRY }}
+                        className="min-h-[38px] px-2.5 rounded border border-[#22D3EE] bg-[#06090F] text-[#22D3EE] text-[12px] font-bold shrink-0">
+                        TIER 01
+                      </button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            </div>
+              )}
 
-            {/* RIGHT BENTO COLUMN: TABBED DOSSIER CHUNKS + DIFFICULTY SELECTOR */}
-            <div className="md:col-span-7 h-full min-h-0 flex flex-col justify-between gap-1.5 overflow-hidden">
-              {/* TOP HEADER BENTO */}
-              <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-3 py-1.5 shrink-0">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3
-                    className="text-lg md:text-xl font-bold tracking-wider text-[#F8FAFC] leading-tight"
-                    style={{ fontFamily: FONT_DISPLAY, fontWeight: 700 }}>
-                    {activeOpText.name}
-                  </h3>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span
-                      className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[#94A3B8] text-[11px] font-semibold"
+              {briefingPageIdx === 1 && (
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      {activeStartClock} → 00:00:00
-                    </span>
-                    <span
-                      className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[#22D3EE] text-[11px] font-semibold"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      {activeSpec.callsign}
-                    </span>
+                      OPERATIVE DOSSIER • {activeSpec.callsign}
+                    </div>
+                    <div
+                      className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      {cleanStr(activeOpText.name)}
+                    </div>
                   </div>
-                </div>
-                <p className="mt-0.5 text-[12.5px] text-[#CBD5E1] leading-snug whitespace-normal break-words">
-                  {entryLineText}
-                </p>
 
-                {/* PAGINATED DOSSIER CHUNK TABS */}
-                <div className="mt-1.5 pt-1.5 border-t border-[#1E293B] flex items-center gap-2">
-                  <button
-                    type="button"
-                    data-guide="View this operative's max HP, stamina, speed, and starting weapon rig."
-                    onClick={() => {
-                      gameAudio.playCrispClick();
-                      setBriefingTab('STATS');
-                    }}
-                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${briefingTab === 'STATS'
-                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
-                      }`}>
-                    COMBAT PROFILE &amp; RIG
-                  </button>
-                  <button
-                    type="button"
-                    data-guide="Read field notes, mission backstory, and survival tips for this operative."
-                    onClick={() => {
-                      gameAudio.playCrispClick();
-                      setBriefingTab('NOTES');
-                    }}
-                    className={`min-h-[30px] px-2.5 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-colors ${briefingTab === 'NOTES'
-                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
-                      }`}>
-                    {t('menu.tacticalNotesToggle')}
-                  </button>
-                </div>
-              </div>
-
-              {/* MIDDLE CHUNK BODY */}
-              {briefingTab === 'STATS' ? (
-                <div className="flex-1 min-h-0 flex flex-col justify-between gap-1.5 overflow-hidden">
-                  <div className="grid grid-cols-3 gap-2 shrink-0">
-                    <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
-                      <div className="text-[11px] text-[#94A3B8] font-medium">
-                        {t('menu.keyMaxHp')}
-                      </div>
+                  {/* 3 Key Stats */}
+                  <div className="shrink-0 grid grid-cols-3 gap-2">
+                    <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
+                      <div className="text-[12px] text-[#94A3B8]">MAX HP</div>
                       <div
-                        className="text-[14px] font-bold text-[#F8FAFC]"
+                        className="text-[16px] font-bold text-[#F8FAFC]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        {activeSpec.baseMaxHp} HP
+                        {activeSpec.baseMaxHp}
                       </div>
                     </div>
-
-                    <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
-                      <div className="text-[11px] text-[#94A3B8] font-medium">
-                        {t('menu.keyBackpackSlots')}
-                      </div>
+                    <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
+                      <div className="text-[12px] text-[#94A3B8]">PACK</div>
                       <div
-                        className="text-[14px] font-bold text-[#F8FAFC]"
+                        className="text-[16px] font-bold text-[#F8FAFC]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        {activeSpec.baseBackpackSlots} {t('menu.slotsLabel')}
+                        {activeSpec.baseBackpackSlots} SLOTS
                       </div>
                     </div>
-
-                    <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
-                      <div className="text-[11px] text-[#94A3B8] font-medium">
-                        {t('menu.keySpecialtyPerk')}
-                      </div>
-                      <div className="text-[13px] font-semibold text-[#22D3EE] leading-snug">
-                        {selectedOperative === 'elena'
-                          ? '+25% Herb Potency'
-                          : '+15% Firearm DMG'}
+                    <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
+                      <div className="text-[12px] text-[#94A3B8]">PERK</div>
+                      <div className="text-[13px] font-bold text-[#22D3EE] leading-tight">
+                        {selectedOperative === 'elena' ? '+25% HERB' : '+15% GUN'}
                       </div>
                     </div>
                   </div>
 
-                  <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-3 py-1.5 space-y-1 flex-1 min-h-0 flex flex-col justify-center">
+                  {/* 3 Stat Bars */}
+                  <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2.5">
                     {stageBStatBars.map((bar) => (
                       <div key={bar.key}>
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-semibold mb-0.5">
-                          <span className="text-[#F8FAFC] tracking-wide">
-                            {bar.label}
+                        <div className="flex items-center justify-between text-[13px] font-bold mb-1">
+                          <span className="text-[#F8FAFC]">
+                            {cleanStr(bar.label)}
                           </span>
                           <span
                             style={{
@@ -1854,9 +1611,9 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             {bar.value}%
                           </span>
                         </div>
-                        <div className="w-full h-1.5 rounded-full bg-[#0C121C] overflow-hidden">
+                        <div className="w-full h-2 rounded-full bg-[#06090F] overflow-hidden">
                           <div
-                            className="h-full rounded-full transition-all duration-300"
+                            className="h-full rounded-full"
                             style={{
                               width: `${bar.value}%`,
                               backgroundColor: bar.color,
@@ -1867,203 +1624,173 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     ))}
                   </div>
 
-                  <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-3 py-1.5 shrink-0">
-                    <div className="text-[10.5px] font-semibold tracking-wider text-[#94A3B8] mb-1">
-                      {t('menu.startingLoadoutTitle')}
+                  {/* Starting Loadout Chips */}
+                  <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex flex-col justify-center gap-2">
+                    <div
+                      className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      STARTING EQUIPMENT
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {starterLoadoutChips.map((itemId) => (
                         <div
                           key={itemId}
-                          className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] flex items-center gap-1.5">
-                          <ItemIcon itemId={itemId} size={15} />
-                          <span className="text-[11.5px] font-medium text-[#F8FAFC] whitespace-normal break-words leading-snug">
-                            {getItemText(itemId).shortName}
+                          className="px-2.5 py-1 rounded bg-[#06090F] border border-[#1E293B] flex items-center gap-1.5">
+                          <ItemIcon itemId={itemId} size={16} />
+                          <span className="text-[13px] font-semibold text-[#F8FAFC]">
+                            {cleanStr(getItemText(itemId).shortName)}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <div
-                      data-testid="dossier-starter-weapon-stats"
-                      className="mt-1.5 pt-1.5 border-t border-[#1E293B] grid grid-cols-1 sm:grid-cols-3 gap-1.5">
-                      {starterWeaponStats.map((ws) => {
-                        const dcCol = getDossierDamageClassColor(
-                          ws.damageClass,
-                        );
-                        return (
-                          <div
-                            key={ws.itemId}
-                            className="min-w-0 px-2 py-1 rounded bg-[#0C121C] border border-[#1E293B] flex flex-col gap-0.5">
-                            <div className="flex flex-wrap items-center justify-between gap-1 min-w-0">
-                              <span
-                                className="flex items-center gap-1 text-[9.5px] font-bold text-[#94A3B8] shrink-0"
-                                style={{ fontFamily: FONT_TELEMETRY }}>
-                                <ItemIcon itemId={ws.itemId} size={13} />
-                                <span>{ws.roleLabel}</span>
-                              </span>
-                              <span
-                                className="px-1 py-[0.5px] rounded border text-[8.5px] font-bold tracking-wider shrink-0"
-                                style={{
-                                  fontFamily: FONT_TELEMETRY,
-                                  color: dcCol,
-                                  borderColor: `${dcCol}88`,
-                                  backgroundColor: `${dcCol}1A`,
-                                }}>
-                                {ws.damageClass}
-                              </span>
-                            </div>
-                            <div className="text-[10.5px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-tight">
-                              {ws.name}
-                            </div>
-                            <div
-                              className="text-[9px] font-semibold text-[#CBD5E1] whitespace-normal break-words leading-tight"
-                              style={{ fontFamily: FONT_TELEMETRY }}>
-                              {ws.trait}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                    {selectedOperative === 'elena' && (
-                      <div
-                        className="mt-1 pt-1 border-t border-[#1E293B] text-[10px] text-[#CBD5E1] whitespace-normal break-words leading-tight"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        <span className="text-[#F59E0B] font-bold">
-                          360° LIGHTER:
-                        </span>{' '}
-                        25% smaller visual detection + [C] crouch •{' '}
-                        <span className="text-[#22D3EE] font-bold">
-                          STUN BATON CQB
-                        </span>{' '}
-                        • ~50% ammo (&gt;= 110% zone solvable)
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ) : (
-                <div className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11.5px] leading-snug overflow-hidden">
-                  <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 space-y-1.5 overflow-hidden">
-                    <div className="font-semibold text-[#22D3EE] flex items-center gap-1.5">
-                      <Sparkles size={13} />
-                      <span>{t('menu.strengthsPerkTitle')}</span>
-                    </div>
-                    <ul className="space-y-1 text-[#CBD5E1] whitespace-normal break-words">
-                      <li className="text-[#F8FAFC]">
-                        ★{' '}
-                        {selectedOperative === 'elena'
-                          ? 'LIGHTER FLAME'
-                          : 'OPTICS'}
-                        : {previewTier.opticsLabel}
-                      </li>
-                      <li className="text-[#F8FAFC]">
-                        ★ GEAR: {previewTier.startingGearName}
-                      </li>
-                      <li className="text-[#F8FAFC]">
-                        ★ PERK: {previewTier.utilityPerkLabel}
-                      </li>
-                      {selectedOperative === 'elena' ? (
-                        <>
-                          <li>
-                            + High-Voltage Stun Baton CQB focus: 1.8s shock
-                            overload &amp; stunned/frozen melee finishers
-                          </li>
-                          <li>
-                            + 360° handheld lighter stealth: 25% smaller enemy
-                            visual detection radius + [C] crouch synergy
-                          </li>
-                          <li>
-                            + 8-Slot Backpack, +25% Herb/Bio-Gel potency,
-                            Bio-Scanner &amp; B2 Cryo-Lab Badge
-                          </li>
-                        </>
-                      ) : (
-                        activeOpText.strengths.map((s, idx) => (
-                          <li key={idx}>+ {s}</li>
-                        ))
-                      )}
-                    </ul>
-                  </div>
-
-                  <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 space-y-1.5 overflow-hidden">
-                    <div className="font-semibold text-[#F59E0B] flex items-center gap-1.5">
-                      <Shield size={13} />
-                      <span>{t('menu.tradeOffsTitle')}</span>
-                    </div>
-                    <ul className="space-y-1 text-[#94A3B8] whitespace-normal break-words">
-                      {selectedOperative === 'elena' ? (
-                        <>
-                          <li>
-                            Scarce ammo survival profile: ~50% tactical firearm
-                            reserve with guaranteed 110% zone solvability
-                          </li>
-                          <li>
-                            85 Max HP and civilian marksmanship
-                            (15% lower firearm damage, slower reload)
-                          </li>
-                          <li>
-                            2 Quick Slots [Keys 1 and 2] until Holster Strap;
-                            needs Generator for B1 Armory
-                          </li>
-                        </>
-                      ) : (
-                        activeOpText.weaknesses.map((w, idx) => (
-                          <li key={idx}>{w}</li>
-                        ))
-                      )}
-                    </ul>
                   </div>
                 </div>
               )}
 
-              {/* BOTTOM DIFFICULTY BENTO */}
-              <div className="bg-[#06090F] border border-[#1E293B] rounded-lg px-3 py-1.5 shrink-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {DIFFICULTY_ORDER.map((diffId) => {
-                    const isSel = selectedDifficulty === diffId;
-                    const semCol = difficultySemanticColor(diffId);
-                    const pillLabel =
-                      diffId === 'standard'
-                        ? t('menu.diffPillStandard')
-                        : diffId === 'hardcore'
-                          ? t('menu.diffPillHardcore')
-                          : t('menu.diffPillNightmare');
-                    return (
-                      <button
-                        key={diffId}
-                        type="button"
-                        onClick={() => {
-                          if (selectedDifficulty !== diffId) {
-                            gameAudio.playCrispClick();
-                            onSelectDifficulty(diffId);
-                          }
-                        }}
-                        style={{
-                          borderColor: isSel ? semCol : C.border,
-                          backgroundColor: isSel ? `${semCol}1F` : C.card,
-                          color: isSel ? C.textPrimary : C.textMuted,
-                          fontFamily: FONT_TELEMETRY,
-                        }}
-                        className={`${isMobile ? 'min-h-[42px]' : 'min-h-[32px]'
-                          } px-3 py-0.5 rounded border text-[11.5px] font-semibold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                        {pillLabel}
-                      </button>
-                    );
-                  })}
+              {briefingPageIdx === 2 && (
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      ZERO HOUR CLOCK • {activeStartClock} TO 00:00:00
+                    </div>
+                    <div
+                      className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      SELECT MISSION DIFFICULTY
+                    </div>
+                  </div>
+
+                  {/* 3 Large Touch Difficulty Buttons */}
+                  <div className="shrink-0 flex flex-col gap-2">
+                    {DIFFICULTY_ORDER.map((diffId) => {
+                      const isSel = selectedDifficulty === diffId;
+                      const semCol = difficultySemanticColor(diffId);
+                      const pillLabel =
+                        diffId === 'standard'
+                          ? 'STANDARD SURVIVAL'
+                          : diffId === 'hardcore'
+                            ? 'HARDCORE PROTOCOL'
+                            : 'NIGHTMARE OUTBREAK';
+                      return (
+                        <button
+                          key={diffId}
+                          type="button"
+                          onClick={() => {
+                            if (selectedDifficulty !== diffId) {
+                              gameAudio.playCrispClick();
+                              onSelectDifficulty(diffId);
+                            }
+                          }}
+                          style={{
+                            borderColor: isSel ? semCol : C.border,
+                            backgroundColor: isSel ? `${semCol}1F` : C.card,
+                            color: isSel ? C.textPrimary : C.textMuted,
+                            fontFamily: FONT_DISPLAY,
+                          }}
+                          className="w-full min-h-[52px] px-4 py-2 rounded-md border text-[15px] font-bold tracking-wider flex items-center justify-between transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                          <span>{pillLabel}</span>
+                          <span
+                            className="text-[13px] font-bold"
+                            style={{
+                              fontFamily: FONT_TELEMETRY,
+                              color: isSel ? semCol : '#64748B',
+                            }}>
+                            {isSel ? 'SELECTED' : 'CHOOSE'}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Active Difficulty Rule Card */}
+                  <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3.5 flex flex-col justify-center gap-1.5">
+                    <div
+                      className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      ACTIVE RULESET
+                    </div>
+                    <p
+                      className="text-[14px] font-semibold leading-snug"
+                      style={{
+                        color:
+                          selectedDifficulty === 'nightmare'
+                            ? C.crimson
+                            : selectedDifficulty === 'hardcore'
+                              ? C.amber
+                              : '#E2E8F0',
+                      }}>
+                      {cleanStr(difficultyRuleSummary)}
+                    </p>
+                  </div>
                 </div>
-                <div
-                  className="text-[12px] font-medium whitespace-normal break-words leading-snug"
-                  style={{
-                    color:
-                      selectedDifficulty === 'nightmare'
-                        ? C.crimson
-                        : selectedDifficulty === 'hardcore'
-                          ? C.amber
-                          : C.textSecondary,
-                  }}>
-                  {difficultyRuleSummary}
-                </div>
-              </div>
+              )}
             </div>
+
+            {/* SUB-CAROUSEL FOR BRIEFING PANELS (< PREV | 1 / 3 | NEXT >) */}
+            <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+              <button
+                type="button"
+                data-testid="briefing-page-prev"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setBriefingPageIdx((prev) => (prev - 1 + 3) % 3);
+                }}
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                PREV
+              </button>
+              <div
+                className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+                style={{ fontFamily: FONT_TELEMETRY }}>
+                {`${briefingPageIdx + 1} / 3 ${BRIEFING_PAGE_LABELS[briefingPageIdx]}`}
+              </div>
+              <button
+                type="button"
+                data-testid="briefing-page-next"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setBriefingPageIdx((prev) => (prev + 1) % 3);
+                }}
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                NEXT
+              </button>
+            </div>
+
+            {/* FULL-WIDTH DEPLOY CTA */}
+            {isSelectedPreviewUnlocked ? (
+              <button
+                type="button"
+                autoFocus
+                data-testid="start-button"
+                onClick={() => {
+                  gameAudio.playConfirmSelect();
+                  onSelectOutfit?.(selectedOperative, selectedPreviewOutfitId);
+                  onDeploy(
+                    selectedOperative,
+                    selectedDifficulty,
+                    selectedPreviewOutfitId,
+                    false,
+                  );
+                }}
+                style={{ fontFamily: FONT_DISPLAY }}
+                className="shrink-0 w-full min-h-[54px] px-4 py-2 rounded-md bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-black text-[16px] tracking-[0.08em] uppercase flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC]">
+                <Play size={16} className="fill-current shrink-0" />
+                <span>{`DEPLOY ${activeOpText.shortName.toUpperCase()}`}</span>
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled
+                data-testid="start-button"
+                style={{ fontFamily: FONT_TELEMETRY }}
+                className="shrink-0 w-full min-h-[54px] px-4 py-2 rounded-md bg-[#0C121C] border border-[#F59E0B]/60 text-[#F59E0B] font-bold text-[14px] tracking-[0.06em] flex items-center justify-center gap-2 opacity-90 cursor-not-allowed">
+                <Lock size={15} className="shrink-0" />
+                <span>SEALED RIG • SELECT TIER 01 TO DEPLOY</span>
+              </button>
+            )}
           </div>
         </TacticalModalShell>
       )}

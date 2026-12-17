@@ -150,20 +150,10 @@ export const ArchivesAndRecordsModal: React.FC<
     if (achCat === 'ALL') return ACHIEVEMENT_DEFINITIONS;
     return ACHIEVEMENT_DEFINITIONS.filter((d) => d.category === achCat);
   }, [achCat]);
-  const ACH_PER_PAGE = 6;
-  const totalAchPages = Math.max(
-    1,
-    Math.ceil(visibleAchievements.length / ACH_PER_PAGE),
-  );
-  const safeAchPage = Math.min(achPage, totalAchPages - 1);
-  const pagedAchievements = useMemo(
-    () =>
-      visibleAchievements.slice(
-        safeAchPage * ACH_PER_PAGE,
-        (safeAchPage + 1) * ACH_PER_PAGE,
-      ),
-    [visibleAchievements, safeAchPage],
-  );
+  const totalAchItems = Math.max(1, visibleAchievements.length);
+  const safeAchIdx = Math.min(achPage, totalAchItems - 1);
+  const activeAchievement =
+    visibleAchievements[safeAchIdx] ?? ACHIEVEMENT_DEFINITIONS[0];
 
   const unlockedEndingSet = useMemo(
     () => new Set<EndingId>(unlockedEndings),
@@ -388,27 +378,7 @@ export const ArchivesAndRecordsModal: React.FC<
       }}
       closeLabel={t('achievements.closeBtn')}
       headerTabs={headerTabList}
-      footerLeft={
-        <span className="whitespace-normal break-words leading-snug">
-          ACHIEVEMENTS:{' '}
-          <strong className="text-[#22D3EE]">{unlockedAchCount}/30</strong> ·
-          ENDINGS:{' '}
-          <strong className="text-[#F8FAFC]">
-            {endingsUnlockedDisplay}/12
-          </strong>{' '}
-          · MASTERY:{' '}
-          <strong className="text-[#22D3EE]">{masterySummary.percent}%</strong>
-          {activeTab === 'MASTERY' && (
-            <>
-              {' '}
-              · RIG:{' '}
-              <strong className="text-[#F8FAFC]">
-                {activeVaultTier.tierCode} ({activeVaultTier.opticsLabel})
-              </strong>
-            </>
-          )}
-        </span>
-      }
+      bodyClassName="p-3 flex flex-col"
       footerRight={
         activeTab === 'MASTERY' &&
         masterySummary.sector00Unlocked &&
@@ -421,31 +391,30 @@ export const ArchivesAndRecordsModal: React.FC<
               onLaunchSector00();
             }}
             style={{fontFamily: FONT_DISPLAY}}
-            className="min-h-[40px] px-4 py-1.5 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#22D3EE]/60 text-[#22D3EE] font-bold text-[13px] tracking-wider flex items-center gap-1.5">
+            className="min-h-[48px] px-4 py-1.5 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#22D3EE]/60 text-[#22D3EE] font-bold text-[14px] tracking-wider flex items-center gap-1.5">
             <Sparkles size={15} />
             <span>{t('menu.launchSector00Btn')}</span>
           </button>
         ) : undefined
       }>
-      {/* TAB 1: ACHIEVEMENTS (30 — PAGINATED 6-CARD BENTO CAROUSEL) */}
-      {activeTab === 'ACHIEVEMENTS' && (
-        <div className="flex-1 min-h-0 flex flex-col overflow-hidden gap-2.5">
-          <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded px-3.5 py-2.5 flex items-center gap-3">
-            <div className="flex-1 h-2 bg-[#0C121C] rounded overflow-hidden">
-              <div
-                className="h-full transition-all duration-300 bg-[#22D3EE]"
-                style={{width: `${achTotalPct}%`}}
-              />
-            </div>
-            <span
-              className="text-[13px] font-semibold text-[#22D3EE] shrink-0"
-              style={{fontFamily: FONT_TELEMETRY}}>
-              {unlockedAchCount}/30 ({achTotalPct}%)
-            </span>
-          </div>
-
-          <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap items-center gap-1.5">
+      {/* TAB 1: ACHIEVEMENTS (ONE-INFO-AT-A-TIME CAROUSEL, ZERO SCROLLBARS) */}
+      {activeTab === 'ACHIEVEMENTS' && activeAchievement && (() => {
+        const def = activeAchievement;
+        const isUnlocked = Boolean(meta.unlockedAchievements[def.id]);
+        const curProgress =
+          achievementDirector.getProgressForAchievement(def);
+        const pct = Math.min(
+          100,
+          Math.round((curProgress / Math.max(1, def.maxProgress)) * 100),
+        );
+        const catLoc = getAchievementCategoryText(def.category);
+        const achLoc = getAchievementText(def.id);
+        const cleanStr = (s: string) =>
+          s.replace(/[—–-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+        return (
+          <div className="flex-1 min-h-0 h-full flex flex-col overflow-hidden gap-2.5 max-w-[492px] w-full mx-auto">
+            {/* CATEGORY FILTER ROW */}
+            <div className="shrink-0 flex flex-wrap items-center justify-center gap-1.5">
               <button
                 type="button"
                 onClick={() => {
@@ -453,22 +422,16 @@ export const ArchivesAndRecordsModal: React.FC<
                   setAchCat('ALL');
                   setAchPage(0);
                 }}
-                className={`min-h-[36px] px-3 py-1 rounded border text-[12.5px] font-semibold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                className={`min-h-[38px] px-2.5 py-1 rounded border text-[13px] font-bold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
                   achCat === 'ALL'
-                    ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                    : 'bg-[#06090F] text-[#94A3B8] border-[#1E293B] hover:text-[#F8FAFC]'
+                    ? 'bg-[#22D3EE]/20 text-[#F8FAFC] border-[#22D3EE]'
+                    : 'bg-[#06090F] text-[#94A3B8] border-[#1E293B]'
                 }`}>
-                {t('achievements.allTab')} ({unlockedAchCount}/30)
+                ALL ({unlockedAchCount}/30)
               </button>
               {ACHIEVEMENT_CATEGORIES.map((cat) => {
-                const catDefs = ACHIEVEMENT_DEFINITIONS.filter(
-                  (d) => d.category === cat.id,
-                );
-                const catUnlocked = catDefs.filter((d) =>
-                  Boolean(meta.unlockedAchievements[d.id]),
-                ).length;
                 const isSel = achCat === cat.id;
-                const catLoc = getAchievementCategoryText(cat.id);
+                const catLocBtn = getAchievementCategoryText(cat.id);
                 return (
                   <button
                     key={cat.id}
@@ -478,146 +441,155 @@ export const ArchivesAndRecordsModal: React.FC<
                       setAchCat(cat.id);
                       setAchPage(0);
                     }}
-                    className={`min-h-[36px] px-3 py-1 rounded border text-[12.5px] font-semibold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                    className={`min-h-[38px] px-2.5 py-1 rounded border text-[13px] font-bold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
                       isSel
-                        ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                        : 'bg-[#06090F] text-[#94A3B8] border-[#1E293B] hover:text-[#F8FAFC]'
+                        ? 'bg-[#22D3EE]/20 text-[#F8FAFC] border-[#22D3EE]'
+                        : 'bg-[#06090F] text-[#94A3B8] border-[#1E293B]'
                     }`}>
-                    {catLoc.shortLabel} [{catUnlocked}/{catDefs.length}]
+                    {catLocBtn.shortLabel}
                   </button>
                 );
               })}
             </div>
 
-            {totalAchPages > 1 && (
-              <div
-                className="flex items-center gap-1.5 shrink-0"
-                style={{fontFamily: FONT_TELEMETRY}}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setAchPage(
-                      (safeAchPage - 1 + totalAchPages) % totalAchPages,
-                    );
-                  }}
-                  className="min-w-[36px] min-h-[36px] px-2 rounded bg-[#06090F] border border-[#1E293B] hover:border-[#22D3EE] text-[#F8FAFC] flex items-center justify-center">
-                  <ChevronLeft size={15} />
-                </button>
-                <span className="px-2 text-[12px] font-bold text-[#22D3EE]">
-                  PAGE {safeAchPage + 1} / {totalAchPages}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setAchPage((safeAchPage + 1) % totalAchPages);
-                  }}
-                  className="min-w-[36px] min-h-[36px] px-2 rounded bg-[#06090F] border border-[#1E293B] hover:border-[#22D3EE] text-[#F8FAFC] flex items-center justify-center">
-                  <ChevronRight size={15} />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <div className="flex-1 min-h-0 h-full overflow-y-auto pr-1 dark-scroll touch-auto grid grid-cols-1 gap-2.5 content-start">
-            {pagedAchievements.map((def) => {
-              const isUnlocked = Boolean(meta.unlockedAchievements[def.id]);
-              const curProgress =
-                achievementDirector.getProgressForAchievement(def);
-              const pct = Math.min(
-                100,
-                Math.round(
-                  (curProgress / Math.max(1, def.maxProgress)) * 100,
-                ),
-              );
-              const catLoc = getAchievementCategoryText(def.category);
-              const achLoc = getAchievementText(def.id);
-              return (
+            {/* SINGLE FOCUSED ACHIEVEMENT CARD (IMAGE 2 LAYOUT) */}
+            <div
+              className="flex-1 min-h-0 rounded-lg border p-4 flex flex-col justify-between gap-3 bg-[#06090F] overflow-hidden"
+              style={{
+                borderColor: isUnlocked ? `${def.accentColor}B3` : '#1E293B',
+              }}>
+              <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2.5">
                 <div
-                  key={def.id}
-                  className={`rounded-lg border p-3.5 flex flex-col justify-between gap-2 bg-[#06090F] ${
-                    isUnlocked ? 'border-[#22D3EE]/70' : 'border-[#1E293B]'
-                  }`}
-                  style={
-                    isUnlocked
-                      ? {borderColor: `${def.accentColor}B3`}
-                      : undefined
-                  }>
-                  <div className="flex items-start gap-3">
-                    <AchievementEmblem
-                      achievementId={def.id}
-                      unlocked={isUnlocked}
-                      accentColor={def.accentColor}
-                      size={44}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span
-                          className="text-[11px] font-semibold tracking-wide whitespace-normal break-words leading-snug"
-                          style={{
-                            fontFamily: FONT_TELEMETRY,
-                            color: isUnlocked ? def.accentColor : '#94A3B8',
-                          }}>
-                          {catLoc.shortLabel}
-                        </span>
-                        {isUnlocked ? (
-                          <span
-                            className="text-[11.5px] font-semibold flex items-center gap-1 shrink-0"
-                            style={{color: def.accentColor}}>
-                            <Check size={13} />
-                            {t('achievements.unlockedBadge')}
-                          </span>
-                        ) : (
-                          <HudMiniIcon kind="lock" size={13} />
-                        )}
-                      </div>
-                      <div
-                        className={`text-[15px] font-bold leading-snug ${
-                          isUnlocked ? 'text-[#F8FAFC]' : 'text-[#CBD5E1]'
-                        }`}
-                        style={{fontFamily: FONT_DISPLAY, fontWeight: 700}}>
-                        {achLoc.title}
-                      </div>
-                      <p className="text-[12.5px] text-[#CBD5E1] leading-snug mt-1">
-                        {achLoc.description}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 border-t border-[#1E293B]">
-                    <div className="flex items-center justify-between text-[12px] font-semibold mb-1">
-                      <span className="text-[#94A3B8]">
-                        {isUnlocked
-                          ? t('achievements.completedLabel')
-                          : t('achievements.progressLabel')}
-                      </span>
-                      <span
-                        style={{
-                          fontFamily: FONT_TELEMETRY,
-                          color: isUnlocked ? def.accentColor : C.textMuted,
-                        }}>
-                        {curProgress}/{def.maxProgress}
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 rounded bg-[#0C121C] overflow-hidden">
-                      <div
-                        className="h-full transition-all duration-300"
-                        style={{
-                          width: `${pct}%`,
-                          backgroundColor: isUnlocked
-                            ? def.accentColor
-                            : '#334155',
-                        }}
-                      />
-                    </div>
-                  </div>
+                  className="text-[12px] font-bold tracking-[0.12em]"
+                  style={{
+                    fontFamily: FONT_TELEMETRY,
+                    color: isUnlocked ? def.accentColor : '#22D3EE',
+                  }}>
+                  {cleanStr(
+                    `${catLoc.shortLabel} • MEDAL ${String(safeAchIdx + 1).padStart(2, '0')} OF ${String(totalAchItems).padStart(2, '0')}`,
+                  )}
                 </div>
-              );
-            })}
+                <div
+                  className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                  style={{fontFamily: FONT_DISPLAY}}>
+                  {cleanStr(achLoc.title)}
+                </div>
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  <span
+                    className={`px-2.5 py-1 rounded border text-[12px] font-bold inline-flex items-center gap-1.5 ${
+                      isUnlocked
+                        ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                        : 'bg-[#0C121C] border-[#F59E0B]/60 text-[#F59E0B]'
+                    }`}
+                    style={{fontFamily: FONT_TELEMETRY}}>
+                    {isUnlocked ? (
+                      <>
+                        <Check size={13} />
+                        <span>{t('achievements.unlockedBadge')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <HudMiniIcon kind="lock" size={13} />
+                        <span>LOCKED</span>
+                      </>
+                    )}
+                  </span>
+                  <span
+                    className="px-2.5 py-1 rounded border border-[#1E293B] bg-[#0C121C] text-[12px] font-bold text-[#94A3B8]"
+                    style={{fontFamily: FONT_TELEMETRY}}>
+                    TOTAL {unlockedAchCount}/30 ({achTotalPct}%)
+                  </span>
+                </div>
+              </div>
+
+              {/* FULL-WIDTH SPACIOUS EMBLEM STAGE */}
+              <div
+                className="w-full flex-1 min-h-[160px] rounded-md border border-[#1E293B] bg-[#04070D] flex items-center justify-center relative overflow-hidden"
+                style={{
+                  backgroundImage:
+                    'radial-gradient(circle at 50% 50%, rgba(34,211,238,0.08), transparent 68%)',
+                }}>
+                <AchievementEmblem
+                  achievementId={def.id}
+                  unlocked={isUnlocked}
+                  accentColor={def.accentColor}
+                  size={104}
+                />
+              </div>
+
+              {/* FULL-WIDTH DESCRIPTION BOX */}
+              <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 space-y-1">
+                <div
+                  className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  COMMENDATION BRIEF
+                </div>
+                <p className="text-[14px] text-[#E2E8F0] leading-snug">
+                  {cleanStr(achLoc.description)}
+                </p>
+              </div>
+
+              {/* FULL-WIDTH PROGRESS BOX */}
+              <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 space-y-1.5">
+                <div className="flex items-center justify-between text-[13px] font-bold">
+                  <span className="text-[#94A3B8]" style={{fontFamily: FONT_TELEMETRY}}>
+                    {isUnlocked
+                      ? t('achievements.completedLabel')
+                      : t('achievements.progressLabel')}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: FONT_TELEMETRY,
+                      color: isUnlocked ? def.accentColor : '#22D3EE',
+                    }}>
+                    {curProgress} / {def.maxProgress} ({pct}%)
+                  </span>
+                </div>
+                <div className="w-full h-2.5 rounded bg-[#06090F] overflow-hidden border border-[#1E293B]">
+                  <div
+                    className="h-full transition-all duration-300"
+                    style={{
+                      width: `${pct}%`,
+                      backgroundColor: isUnlocked ? def.accentColor : '#22D3EE',
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* BOTTOM ACHIEVEMENTS CAROUSEL (< PREV | 01 / N | NEXT >) */}
+            <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+              <button
+                type="button"
+                data-testid="achievements-carousel-prev"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setAchPage((safeAchIdx - 1 + totalAchItems) % totalAchItems);
+                }}
+                style={{fontFamily: FONT_TELEMETRY}}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                <span>PREV</span>
+              </button>
+              <div
+                className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+                style={{fontFamily: FONT_TELEMETRY}}>
+                {`MEDAL ${String(safeAchIdx + 1).padStart(2, '0')} OF ${String(totalAchItems).padStart(2, '0')}`}
+              </div>
+              <button
+                type="button"
+                data-testid="achievements-carousel-next"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setAchPage((safeAchIdx + 1) % totalAchItems);
+                }}
+                style={{fontFamily: FONT_TELEMETRY}}
+                className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+                <span>NEXT</span>
+              </button>
+            </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* TAB 2: LEADERBOARD (SPLIT 62% STANDINGS / 38% LIVE EVALUATION SIMULATOR) */}
       {activeTab === 'LEADERBOARD' && (
@@ -718,61 +690,46 @@ export const ArchivesAndRecordsModal: React.FC<
                       )}
                     </div>
 
-                    {/* Title, Category & Unclipped Outcome Transcript + Route Condition */}
-                    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-y-auto dark-scroll pr-0.5">
+                    {/* Title, Category & Outcome Transcript (NO SCROLLBARS) */}
+                    <div className="flex-1 min-h-0 flex flex-col justify-between gap-2 overflow-hidden">
                       <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3
-                            className="text-[16px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug"
-                            style={{fontFamily: FONT_DISPLAY, fontWeight: 700}}>
-                            {selectedEndingMeta.badgeText}
-                          </h3>
-                          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                            <span
-                              className="px-2 py-0.5 rounded text-[10.5px] font-semibold border bg-[#0C121C]"
-                              style={{
-                                fontFamily: FONT_TELEMETRY,
-                                color: selToneCol,
-                                borderColor: `${selToneCol}66`,
-                              }}>
-                              {selectedEndingMeta.categoryLabel}
-                            </span>
-                            <span
-                              className={`px-2 py-0.5 rounded border text-[10.5px] font-bold ${
-                                unlockedEndingSet.has(selectedEndingId)
-                                  ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
-                                  : 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
-                              }`}
-                              style={{fontFamily: FONT_TELEMETRY}}>
-                              {unlockedEndingSet.has(selectedEndingId)
-                                ? t('epilogue.recordedBadge') || 'RECORDED'
-                                : 'QA PREVIEW'}
-                            </span>
-                          </div>
+                        <h3
+                          className="text-[18px] font-bold text-[#F8FAFC] leading-tight"
+                          style={{fontFamily: FONT_DISPLAY, fontWeight: 700}}>
+                          {selectedEndingMeta.badgeText.replace(/[—–-]/g, ' ')}
+                        </h3>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span
+                            className="px-2.5 py-0.5 rounded text-[12px] font-semibold border bg-[#0C121C]"
+                            style={{
+                              fontFamily: FONT_TELEMETRY,
+                              color: selToneCol,
+                              borderColor: `${selToneCol}66`,
+                            }}>
+                            {selectedEndingMeta.categoryLabel}
+                          </span>
+                          <span
+                            className={`px-2.5 py-0.5 rounded border text-[12px] font-bold ${
+                              unlockedEndingSet.has(selectedEndingId)
+                                ? 'border-[#22D3EE] bg-[#22D3EE]/15 text-[#22D3EE]'
+                                : 'border-[#F59E0B] bg-[#F59E0B]/15 text-[#F59E0B]'
+                            }`}
+                            style={{fontFamily: FONT_TELEMETRY}}>
+                            {unlockedEndingSet.has(selectedEndingId)
+                              ? t('epilogue.recordedBadge') || 'RECORDED'
+                              : 'QA PREVIEW'}
+                          </span>
                         </div>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                          <div className="bg-[#0C121C] border border-[#1E293B] rounded p-2.5 text-[12.5px] text-[#CBD5E1] leading-snug">
-                            <div
-                              className="text-[10px] font-semibold tracking-wider text-[#94A3B8] mb-0.5"
-                              style={{fontFamily: FONT_TELEMETRY}}>
-                              {t('epilogue.outcomeRecordLabel')}
-                            </div>
-                            <p className="whitespace-normal break-words">
-                              {selectedEndingMeta.archiveSummary}
-                            </p>
+                        <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-2.5 text-[14px] text-[#CBD5E1] leading-snug">
+                          <div
+                            className="text-[11px] font-semibold tracking-wider text-[#94A3B8] mb-0.5"
+                            style={{fontFamily: FONT_TELEMETRY}}>
+                            {t('epilogue.outcomeRecordLabel')}
                           </div>
-
-                          <div className="bg-[#0C121C] border border-[#1E293B] rounded p-2.5 text-[12px] text-[#94A3B8] leading-snug">
-                            <div
-                              className="text-[10px] font-semibold tracking-wider text-[#22D3EE] mb-0.5"
-                              style={{fontFamily: FONT_TELEMETRY}}>
-                              {t('epilogue.routeConditionLabel')}
-                            </div>
-                            <p className="whitespace-normal break-words text-[#CBD5E1]">
-                              {selectedEndingMeta.unlockRequirementHint}
-                            </p>
-                          </div>
+                          <p className="whitespace-normal break-words">
+                            {selectedEndingMeta.archiveSummary.replace(/[—–-]/g, ' ')}
+                          </p>
                         </div>
                       </div>
 
@@ -787,9 +744,7 @@ export const ArchivesAndRecordsModal: React.FC<
                             onReplayEnding(selectedEndingId);
                           }}
                           style={{fontFamily: FONT_DISPLAY}}
-                          className={`w-full ${
-                            isMobile ? 'min-h-[48px]' : 'min-h-[42px]'
-                          } shrink-0 px-4 py-2 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[14px] tracking-[0.08em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC] transition-all`}>
+                          className="w-full min-h-[48px] shrink-0 px-4 py-2 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[15px] tracking-[0.08em] flex items-center justify-center gap-2 shadow-[0_0_20px_rgba(34,211,238,0.28)] focus:outline-none focus:ring-2 focus:ring-[#F8FAFC] transition-all">
                           <Play size={16} className="fill-[#06090F]" />
                           <span>
                             {t('epilogue.replayEndingBtn') ||
@@ -836,52 +791,52 @@ export const ArchivesAndRecordsModal: React.FC<
                       </span>
                     </div>
 
-                    <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="space-y-1.5">
                       <h3
-                        className="text-lg font-bold text-[#CBD5E1] leading-snug whitespace-normal break-words"
+                        className="text-[18px] font-bold text-[#F8FAFC] leading-tight"
                         style={{fontFamily: FONT_DISPLAY, fontWeight: 700}}>
-                        ENDING {selectedEndingMeta.numberPadded} OF 12 —{' '}
+                        ENDING {selectedEndingMeta.numberPadded} OF 12 •{' '}
                         {t('epilogue.classifiedOutcome')}
                       </h3>
                       {secretReq.label && (
                         <span
                           data-testid="archives-required-clearance-badge"
-                          className={`px-2.5 py-1 rounded border text-[10.5px] font-bold tracking-wider whitespace-normal break-words ${reqBadgeColors}`}
+                          className={`inline-block px-2.5 py-1 rounded border text-[12px] font-bold tracking-wider ${reqBadgeColors}`}
                           style={{fontFamily: FONT_TELEMETRY}}>
                           REQUIRED CLEARANCE: {secretReq.label} DIFFICULTY
                         </span>
                       )}
                     </div>
 
-                    <div className="bg-[#0C121C] border border-[#1E293B] rounded p-3 text-[12.5px] text-[#94A3B8] leading-snug">
+                    <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3 text-[14px] text-[#CBD5E1] leading-snug">
                       <div
-                        className="text-[10.5px] font-semibold tracking-wider text-[#64748B] mb-1"
+                        className="text-[12px] font-semibold tracking-wider text-[#94A3B8] mb-1"
                         style={{fontFamily: FONT_TELEMETRY}}>
                         {t('epilogue.outcomeRecordLabel')}
                       </div>
                       <p className="whitespace-normal break-words">
-                        {t('epilogue.sealedOutcomeHint')}
+                        {t('epilogue.sealedOutcomeHint').replace(/[—–-]/g, ' ')}
                       </p>
                     </div>
 
-                    <div className="bg-[#0C121C] border border-[#22D3EE]/40 rounded p-3 text-[13px] text-[#F8FAFC] leading-snug">
+                    <div className="bg-[#0C121C] border border-[#F59E0B]/60 rounded-md p-3 text-[14px] text-[#F8FAFC] leading-snug">
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1">
                         <span
-                          className="text-[10.5px] font-semibold tracking-wider text-[#22D3EE]"
+                          className="text-[12px] font-semibold tracking-wider text-[#F59E0B]"
                           style={{fontFamily: FONT_TELEMETRY}}>
                           {t('epilogue.investigativeTrailLabel') ||
                             'INVESTIGATIVE TRAIL'}
                         </span>
                         {secretReq.tag && (
                           <span
-                            className={`px-1.5 py-0.5 rounded border text-[9.5px] font-bold tracking-wider ${reqBadgeColors}`}
+                            className={`px-2 py-0.5 rounded border text-[11px] font-bold tracking-wider ${reqBadgeColors}`}
                             style={{fontFamily: FONT_TELEMETRY}}>
                             {secretReq.tag} • {secretReq.label}
                           </span>
                         )}
                       </div>
                       <p className="whitespace-normal break-words">
-                        {selectedEndingMeta.lockedBreadcrumbHint}
+                        {selectedEndingMeta.lockedBreadcrumbHint.replace(/[—–-]/g, ' ')}
                       </p>
                     </div>
                   </div>

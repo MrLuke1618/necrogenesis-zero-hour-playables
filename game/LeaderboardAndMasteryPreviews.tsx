@@ -570,17 +570,20 @@ export const AegisEvaluationSimulator: React.FC<{
   const activeComm = COMMENDATION_SHOWCASE[commendIdx] ?? COMMENDATION_SHOWCASE[0];
 
   return (
-    <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col justify-between gap-2.5 h-full min-h-0 overflow-hidden">
-      <div className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
-        <div className="min-w-0">
-          <div
-            className="text-[10.5px] font-bold tracking-[0.12em] text-[#22D3EE] whitespace-normal break-words leading-snug"
-            style={{fontFamily: FONT_TELEMETRY}}>
-            AEGIS S-RANK EVALUATION SIMULATOR
-          </div>
+    <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 flex-1 min-h-0 overflow-hidden">
+      <div className="shrink-0 flex flex-col gap-2 border-b border-[#1E293B] pb-2.5">
+        <div
+          className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+          style={{fontFamily: FONT_TELEMETRY}}>
+          LIVE TELEMETRY • AEGIS EVALUATION
         </div>
         <div
-          className="flex items-center gap-1 shrink-0"
+          className="text-[18px] font-bold text-[#F8FAFC] leading-tight"
+          style={{fontFamily: FONT_DISPLAY}}>
+          AEGIS S RANK EVALUATION SIMULATOR
+        </div>
+        <div
+          className="flex flex-wrap items-center gap-1.5"
           style={{fontFamily: FONT_TELEMETRY}}>
           {(['AUTO', 'S', 'A', 'B', 'C'] as const).map((g) => {
             const isSel = gradeMode === g;
@@ -592,7 +595,7 @@ export const AegisEvaluationSimulator: React.FC<{
                   gameAudio.playCrispClick();
                   setGradeMode(g);
                 }}
-                className={`min-w-[26px] h-[24px] px-1.5 rounded border text-[10px] font-bold transition-colors focus:outline-none focus:ring-1 focus:ring-[#22D3EE] ${
+                className={`min-w-[44px] min-h-[36px] px-2.5 rounded border text-[13px] font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
                   isSel
                     ? 'bg-[#22D3EE]/20 border-[#22D3EE] text-[#22D3EE]'
                     : g === 'AUTO'
@@ -608,24 +611,24 @@ export const AegisEvaluationSimulator: React.FC<{
         </div>
       </div>
 
-      {/* Live rAF Hologram + 4 Threshold Bars */}
-      <div className="w-full rounded border border-[#1E293B] bg-[#04070D] overflow-hidden shrink-0">
+      {/* Full-Width Live rAF Hologram + 4 Threshold Bars */}
+      <div className="w-full flex-1 min-h-[190px] rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
         <canvas
           ref={canvasRef}
-          className="w-full h-auto block"
+          className="w-full h-full object-contain block"
           style={{aspectRatio: '400 / 266'}}
         />
       </div>
 
       {/* Cycling Operative Commendation Showcase */}
-      <div className="shrink-0 bg-[#0C121C] border border-[#1E293B] rounded p-2.5 space-y-2">
+      <div className="shrink-0 bg-[#0C121C] border border-[#1E293B] rounded-md p-3 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <span
-            className="text-[10px] font-bold tracking-[0.1em] text-[#94A3B8]"
+            className="text-[12px] font-bold tracking-[0.1em] text-[#94A3B8]"
             style={{fontFamily: FONT_TELEMETRY}}>
-            OPERATIVE COMMENDATION RIBBONS
+            OPERATIVE COMMENDATIONS
           </span>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             {COMMENDATION_SHOWCASE.map((item, idx) => (
               <button
                 key={item.operativeId}
@@ -635,41 +638,42 @@ export const AegisEvaluationSimulator: React.FC<{
                   gameAudio.playCrispClick();
                   setCommendIdx(idx);
                 }}
-                className={`h-1.5 rounded-full transition-all ${
+                className={`min-h-[28px] px-2.5 rounded border text-[12px] font-bold transition-all ${
                   commendIdx === idx
-                    ? 'w-5 bg-[#22D3EE]'
-                    : 'w-2 bg-[#334155] hover:bg-[#64748B]'
-                }`}
-              />
+                    ? 'bg-[#22D3EE]/20 border-[#22D3EE] text-[#22D3EE]'
+                    : 'bg-[#06090F] border-[#1E293B] text-[#94A3B8]'
+                }`}>
+                {item.operativeId === 'vance' ? 'VANCE' : 'ELENA'}
+              </button>
             ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-3">
           <OperativeStandingsPortrait
             operativeId={activeComm.operativeId}
-            size={54}
+            size={52}
             borderColor={C.cyan}
             assets={assets}
           />
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span
-                className="text-[13.5px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug"
+                className="text-[15px] font-bold text-[#F8FAFC] leading-snug"
                 style={{fontFamily: FONT_DISPLAY}}>
                 {activeComm.name}
               </span>
               <span
-                className="text-[9.5px] font-semibold text-[#22D3EE] shrink-0"
+                className="text-[12px] font-semibold text-[#22D3EE] shrink-0"
                 style={{fontFamily: FONT_TELEMETRY}}>
                 {activeComm.callsign}
               </span>
             </div>
 
-            {activeComm.ribbons.map((rb) => (
+            {activeComm.ribbons.slice(0, 1).map((rb) => (
               <div
                 key={rb.title}
-                className="flex items-start gap-2 text-[11px] leading-snug">
+                className="flex items-start gap-2 text-[13px] leading-snug">
                 <CommendationRibbonSvg
                   primaryColor={rb.primaryColor}
                   stripeColor={rb.stripeColor}
@@ -692,7 +696,7 @@ export const AegisEvaluationSimulator: React.FC<{
 };
 
 // =============================================================================
-// 3. SPLIT 2-COLUMN LEADERBOARD PANEL (62% STANDINGS / 38% SIMULATOR)
+// 3. ONE-INFO-AT-A-TIME LEADERBOARD CAROUSEL (1/2 STANDINGS | 2/2 EVALUATION)
 // =============================================================================
 export const LeaderboardSplitPanel: React.FC<{
   active: boolean;
@@ -712,12 +716,20 @@ export const LeaderboardSplitPanel: React.FC<{
   const [campaignFilter, setCampaignFilter] = useState<'ALL' | OperativeId>(
     'ALL',
   );
+  const [lbCardIdx, setLbCardIdx] = useState<number>(0);
+  const [recordIdx, setRecordIdx] = useState<number>(0);
 
   const filteredCampaign = useMemo(() => {
     const list = meta.campaignLeaderboard ?? [];
     if (campaignFilter === 'ALL') return list;
     return list.filter((e) => e.operativeId === campaignFilter);
   }, [meta.campaignLeaderboard, campaignFilter]);
+
+  const safeRecordIdx = Math.min(
+    recordIdx,
+    Math.max(0, filteredCampaign.length - 1),
+  );
+  const activeEntry = filteredCampaign[safeRecordIdx] ?? null;
 
   const rankBadgeColor = (r: 'S' | 'A' | 'B' | 'C') =>
     r === 'S'
@@ -728,160 +740,207 @@ export const LeaderboardSplitPanel: React.FC<{
           ? C.amber
           : C.crimson;
 
+  const LB_CARD_LABELS = ['CAMPAIGN STANDINGS', 'AEGIS GRADING SIM'] as const;
+
   return (
     <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
-      {/* SINGLE FULL-WIDTH PORTRAIT STANDINGS CARD */}
-      <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#06090F] border border-[#1E293B] rounded-lg p-3 gap-2.5">
-        <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
-          <div
-            className="px-3 py-1 rounded border bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE] text-[12px] font-semibold tracking-wider"
-            style={{fontFamily: FONT_TELEMETRY}}>
-            {t('leaderboard.tabCampaign')}
+      {lbCardIdx === 0 ? (
+        /* CARD 1/2: SINGLE FOCUSED CAMPAIGN STANDINGS CARD (ZERO SCROLLBARS) */
+        <div className="flex-1 min-h-0 flex flex-col justify-between overflow-hidden bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 gap-3">
+          <div className="shrink-0 flex flex-col gap-2 border-b border-[#1E293B] pb-2.5">
+            <div
+              className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+              style={{fontFamily: FONT_TELEMETRY}}>
+              MISSION ARCHIVE • TOP CLEARANCES
+            </div>
+            <div
+              className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+              style={{fontFamily: FONT_DISPLAY}}>
+              {t('leaderboard.tabCampaign')}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(
+                [
+                  {id: 'ALL', label: t('leaderboard.allScenarios')},
+                  {id: 'vance', label: 'VANCE'},
+                  {id: 'elena', label: 'ELENA'},
+                ] as const
+              ).map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    setCampaignFilter(f.id);
+                    setRecordIdx(0);
+                  }}
+                  className={`min-h-[40px] px-3 py-1 rounded border text-[14px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                    campaignFilter === f.id
+                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
+                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8]'
+                  }`}>
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(
-              [
-                {id: 'ALL', label: t('leaderboard.allScenarios')},
-                {id: 'vance', label: t('leaderboard.scenarioAVance')},
-                {id: 'elena', label: t('leaderboard.scenarioBElena')},
-              ] as const
-            ).map((f) => (
-              <button
-                key={f.id}
-                type="button"
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  setCampaignFilter(f.id);
-                }}
-                className={`min-h-[48px] px-3 py-1 rounded border text-[14px] font-semibold focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-                  campaignFilter === f.id
-                    ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                    : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8]'
-                }`}>
-                {f.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Table Column Headers */}
-        <div
-          className="shrink-0 grid grid-cols-[44px_minmax(0,1fr)_52px_72px] items-center gap-2 px-2.5 py-1.5 rounded bg-[#0C121C] border border-[#1E293B] text-[12px] font-bold tracking-wider text-[#94A3B8]"
-          style={{fontFamily: FONT_TELEMETRY}}>
-          <span className="text-center">{t('leaderboard.rankWord')}</span>
-          <span>OPERATIVE</span>
-          <span className="text-center">GRADE</span>
-          <span className="text-right">TIME</span>
-        </div>
-
-        {/* Standings Body */}
-        <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1 space-y-1.5">
-          {filteredCampaign.length === 0 ? (
-            <div className="h-full min-h-[240px] rounded border border-dashed border-[#1E293B] bg-[#04070D] p-6 flex flex-col items-center justify-center text-center gap-3">
-              <div className="w-12 h-12 rounded-full border border-[#1E293B] bg-[#0C121C] flex items-center justify-center text-[#22D3EE]">
-                <Trophy size={22} />
+          {activeEntry === null ? (
+            <div className="flex-1 min-h-0 rounded-md border border-dashed border-[#1E293B] bg-[#04070D] p-5 flex flex-col items-center justify-center text-center gap-3">
+              <div className="w-16 h-16 rounded-full border border-[#22D3EE]/50 bg-[#0C121C] flex items-center justify-center text-[#22D3EE]">
+                <Trophy size={28} />
               </div>
               <div
-                className="text-[12.5px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                className="text-[14px] font-bold tracking-[0.1em] text-[#22D3EE]"
                 style={{fontFamily: FONT_TELEMETRY}}>
-                0/10 RECORDS — COMPLETE STORY CAMPAIGN TO LOG STANDING
+                0 / 10 RECORDS LOGGED
               </div>
-              <p className="text-[13px] text-[#94A3B8] max-w-md leading-relaxed">
-                {t('leaderboard.emptyCampaign')}
+              <p className="text-[14px] text-[#CBD5E1] max-w-sm leading-relaxed">
+                Complete Story Campaign to record your clearance grade, finish time, and survival rank.
               </p>
               <div
-                className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[10.5px] text-[#64748B]"
+                className="flex flex-wrap items-center justify-center gap-2 pt-1 text-[12px] text-[#94A3B8]"
                 style={{fontFamily: FONT_TELEMETRY}}>
-                <span className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C]">
+                <span className="px-2.5 py-1 rounded border border-[#1E293B] bg-[#0C121C]">
                   AEGIS TELEMETRY LINKED
                 </span>
-                <span className="px-2 py-0.5 rounded border border-[#1E293B] bg-[#0C121C]">
-                  LOCAL STORAGE ARCHIVE READY
+                <span className="px-2.5 py-1 rounded border border-[#1E293B] bg-[#0C121C]">
+                  LOCAL VAULT READY
                 </span>
               </div>
             </div>
           ) : (
-            filteredCampaign.map((entry, idx) => {
-              const rCol = rankBadgeColor(entry.rank);
-              const opLoc = getOperativeText(entry.operativeId);
-              const diffLoc = getDifficultyText(entry.difficulty);
+            (() => {
+              const rCol = rankBadgeColor(activeEntry.rank);
+              const opLoc = getOperativeText(activeEntry.operativeId);
+              const diffLoc = getDifficultyText(activeEntry.difficulty);
               const diffCol =
-                entry.difficulty === 'nightmare'
+                activeEntry.difficulty === 'nightmare'
                   ? C.crimson
-                  : entry.difficulty === 'hardcore'
+                  : activeEntry.difficulty === 'hardcore'
                     ? C.amber
-                    : C.textSecondary;
-              const endMeta = ENDING_REGISTRY[entry.endingId];
-              const endLoc = getEndingText(entry.endingId);
-
+                    : C.cyan;
+              const endMeta = ENDING_REGISTRY[activeEntry.endingId];
+              const endLoc = getEndingText(activeEntry.endingId);
               return (
-                <div
-                  key={entry.id}
-                  className="rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-2 grid grid-cols-[44px_minmax(0,1fr)_52px_72px] items-center gap-2 text-[14px]">
-                  <div className="text-center">
+                <div className="flex-1 min-h-0 flex flex-col justify-between gap-3">
+                  <div className="flex-1 min-h-[160px] rounded-md border border-[#1E293B] bg-[#04070D] p-4 flex flex-col items-center justify-center gap-3">
+                    <div className="flex items-center gap-4">
+                      <OperativeStandingsPortrait
+                        operativeId={activeEntry.operativeId}
+                        size={72}
+                        borderColor={rCol}
+                        assets={assets}
+                      />
+                      <div
+                        className="w-16 h-16 rounded-lg border-2 flex items-center justify-center font-bold text-3xl bg-[#06090F]"
+                        style={{
+                          borderColor: rCol,
+                          color: rCol,
+                          fontFamily: FONT_DISPLAY,
+                        }}>
+                        {activeEntry.rank}
+                      </div>
+                    </div>
+                    <div className="text-center">
+                      <div
+                        className="text-[18px] font-bold text-[#F8FAFC]"
+                        style={{fontFamily: FONT_DISPLAY}}>
+                        RANK #{safeRecordIdx + 1} • {opLoc.shortName}
+                      </div>
+                      <div
+                        className="text-[13px] font-bold mt-0.5"
+                        style={{color: diffCol, fontFamily: FONT_TELEMETRY}}>
+                        {diffLoc.shortBadge} • {formatHhMmSs(activeEntry.elapsedSeconds)}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex items-center justify-between gap-2 text-[14px]">
+                    <span className="text-[#CBD5E1] font-semibold">
+                      {endLoc?.shortTitle ?? endMeta?.shortTitle ?? activeEntry.endingId}
+                    </span>
                     <span
-                      className="font-bold text-[#94A3B8]"
+                      className="text-[#22D3EE] font-bold shrink-0"
                       style={{fontFamily: FONT_TELEMETRY}}>
-                      #{idx + 1}
+                      {activeEntry.score.toLocaleString()} {t('leaderboard.ptsSuffix')}
                     </span>
                   </div>
 
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <OperativeStandingsPortrait
-                      operativeId={entry.operativeId}
-                      size={36}
-                      borderColor={rCol}
-                      assets={assets}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5 min-w-0">
-                        <span className="font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug">
-                          {opLoc.shortName}
-                        </span>
-                        <span
-                          className="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-[#1E293B] bg-[#06090F] shrink-0"
-                          style={{
-                            color: diffCol,
-                            fontFamily: FONT_TELEMETRY,
-                          }}>
-                          {diffLoc.shortBadge}
-                        </span>
-                      </div>
-                      <div
-                        className="text-[11px] text-[#94A3B8] whitespace-normal break-words leading-snug"
+                  {filteredCampaign.length > 1 && (
+                    <div className="flex items-center justify-between gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          setRecordIdx(
+                            (safeRecordIdx - 1 + filteredCampaign.length) %
+                              filteredCampaign.length,
+                          );
+                        }}
+                        className="min-h-[44px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                        &lt; RECORD
+                      </button>
+                      <span
+                        className="text-[14px] font-bold text-[#94A3B8]"
                         style={{fontFamily: FONT_TELEMETRY}}>
-                        {endLoc?.shortTitle ??
-                          endMeta?.shortTitle ??
-                          entry.endingId}{' '}
-                        · {entry.score.toLocaleString()}{' '}
-                        {t('leaderboard.ptsSuffix')}
-                      </div>
+                        RECORD {safeRecordIdx + 1} / {filteredCampaign.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          setRecordIdx((safeRecordIdx + 1) % filteredCampaign.length);
+                        }}
+                        className="min-h-[44px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                        RECORD &gt;
+                      </button>
                     </div>
-                  </div>
-
-                  <div className="flex justify-center">
-                    <div
-                      className="w-8 h-8 rounded border flex items-center justify-center font-bold text-base bg-[#06090F]"
-                      style={{
-                        borderColor: rCol,
-                        color: rCol,
-                        fontFamily: FONT_DISPLAY,
-                      }}>
-                      {entry.rank}
-                    </div>
-                  </div>
-
-                  <div
-                    className="text-right font-semibold text-[#F8FAFC]"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    {formatHhMmSs(entry.elapsedSeconds)}
-                  </div>
+                  )}
                 </div>
               );
-            })
+            })()
           )}
         </div>
+      ) : (
+        /* CARD 2/2: FULL-WIDTH AEGIS EVALUATION SIMULATOR */
+        <AegisEvaluationSimulator
+          active={active && lbCardIdx === 1}
+          mode="CAMPAIGN"
+          assets={assets}
+        />
+      )}
+
+      {/* BOTTOM LEADERBOARD CAROUSEL (< PREV | 1 / 2 | NEXT >) */}
+      <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+        <button
+          type="button"
+          data-testid="leaderboard-carousel-prev"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            setLbCardIdx((prev) => (prev - 1 + 2) % 2);
+          }}
+          style={{fontFamily: FONT_TELEMETRY}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+          <span>PREV</span>
+        </button>
+        <div
+          className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+          style={{fontFamily: FONT_TELEMETRY}}>
+          {`${lbCardIdx + 1} / 2 ${LB_CARD_LABELS[lbCardIdx]}`}
+        </div>
+        <button
+          type="button"
+          data-testid="leaderboard-carousel-next"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            setLbCardIdx((prev) => (prev + 1) % 2);
+          }}
+          style={{fontFamily: FONT_TELEMETRY}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+          <span>NEXT</span>
+        </button>
       </div>
     </div>
   );
@@ -1450,9 +1509,10 @@ export const MasteryVaultShowcasePanel: React.FC<{
   const [previewOp, setPreviewOp] = useState<OperativeId>(operativeId);
   const [masteryCardIdx, setMasteryCardIdx] = useState<number>(0);
   const MASTERY_CARD_LABELS = [
-    '100% MASTERY AND SECTOR 10 GATE',
-    'TACTICAL RANK AND LOADOUT TIERS',
-    'MASTER SEAL AND BONUS UNLOCK',
+    'MASTERY PROGRESS',
+    'LOADOUT TIERS',
+    'CONTAINMENT SEAL',
+    'LIVE VAULT SHOWCASE',
   ] as const;
 
   const sealLocks: SealLockItem[] = useMemo(
@@ -1483,9 +1543,11 @@ export const MasteryVaultShowcasePanel: React.FC<{
     [masteryState, previewOp],
   );
 
-  const activeTierEntry =
-    tacticalTiers.find((t) => t.tier.id === selectedOutfitId) ??
-    tacticalTiers[0];
+  const activeTierIdx = Math.max(
+    0,
+    tacticalTiers.findIndex((t) => t.tier.id === selectedOutfitId),
+  );
+  const activeTierEntry = tacticalTiers[activeTierIdx] ?? tacticalTiers[0];
   const activeTier = activeTierEntry.tier;
   const activeUnlocked = activeTierEntry.isUnlocked;
 
@@ -1515,345 +1577,340 @@ export const MasteryVaultShowcasePanel: React.FC<{
     activeWeaponProfile.damageClass,
   );
 
+  const cleanText = (s: string) =>
+    s.replace(/[—–-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
   return (
     <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
-      {/* SINGLE CARD VIEWPORT (NO SCROLLBARS, NO MULTI-COLUMN SQUEEZE) */}
+      {/* STRICT ONE-INFO-AT-A-TIME CARD VIEWPORT (ZERO SCROLLBARS, ZERO STACKED PANELS) */}
       <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
         {masteryCardIdx === 0 && (
-        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-1.5">
-            <span
-              className="text-[15px] font-bold text-[#F8FAFC] tracking-wider"
-              style={{fontFamily: FONT_DISPLAY}}>
-              100% MASTERY AND SECTOR 10 GATE
-            </span>
-            <span
-              className="text-[16px] font-bold text-[#22D3EE]"
-              style={{fontFamily: FONT_TELEMETRY}}>
-              {masterySummary.percent}%
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 gap-2 text-[14px]">
-            <div className="flex items-center justify-between gap-1">
-              <span>1. Standard Clear</span>
-              <span
-                className={
-                  masterySummary.standardDone
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#94A3B8]'
-                }>
-                {masterySummary.standardDone ? 'DONE ✓' : 'PENDING'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-1">
-              <span>2. Hardcore Clear</span>
-              <span
-                className={
-                  masterySummary.hardcoreDone
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#94A3B8]'
-                }>
-                {masterySummary.hardcoreDone ? 'DONE ✓' : 'PENDING'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-1">
-              <span>3. Nightmare Clear</span>
-              <span
-                className={
-                  masterySummary.nightmareDone
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#94A3B8]'
-                }>
-                {masterySummary.nightmareDone ? 'DONE ✓' : 'PENDING'}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-1">
-              <span>4. Lore Archive</span>
-              <span
-                className={
-                  masterySummary.loreDone
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#F59E0B] font-semibold'
-                }
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3">
+            <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2.5">
+              <div
+                className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                 style={{fontFamily: FONT_TELEMETRY}}>
-                {masterySummary.loreCount}/{masterySummary.loreTotal}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-1">
-              <span>5. Joke Anomaly</span>
-              <span
-                className={
-                  masterySummary.jokeDone
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#94A3B8]'
-                }
-                style={{fontFamily: FONT_TELEMETRY}}>
-                {masterySummary.jokeCount}/3 {masterySummary.jokeDone ? '✓' : ''}
-              </span>
-            </div>
-            <div className="flex items-center justify-between gap-1">
-              <span>6. 12 Endings</span>
-              <span
-                className={
-                  endingsUnlockedDisplay >= 12 || masterySummary.qaOverrideActive
-                    ? 'text-[#22D3EE] font-semibold'
-                    : 'text-[#94A3B8] font-semibold'
-                }
-                style={{fontFamily: FONT_TELEMETRY}}>
-                {endingsUnlockedDisplay}/12
-              </span>
-            </div>
-          </div>
-
-          {masterySummary.qaOverrideActive && (
-            <div
-              className="text-[10.5px] text-[#F59E0B] font-semibold pt-1 border-t border-[#1E293B]"
-              style={{fontFamily: FONT_TELEMETRY}}>
-              [CREATOR QA OVERRIDE ACTIVE — Ctrl+Shift+0]
-            </div>
-          )}
-        </div>
-        )}
-
-        {masteryCardIdx === 1 && (
-        /* Card 2: 5 Tactical Rank & Loadout Tiers */
-        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2 overflow-hidden">
-          <div className="flex items-center justify-between border-b border-[#1E293B] pb-1 shrink-0">
-            <span
-              className="text-[13px] font-bold text-[#F8FAFC] tracking-wider"
-              style={{fontFamily: FONT_DISPLAY}}>
-              TACTICAL BEAM &amp; LOADOUT TIERS
-            </span>
-            <span
-              className="text-[10px] font-semibold text-[#22D3EE]"
-              style={{fontFamily: FONT_TELEMETRY}}>
-              CLICK OR HOVER
-            </span>
-          </div>
-
-          <div className="flex-1 min-h-0 grid grid-rows-5 gap-1.5 overflow-hidden">
-            {tacticalTiers.map(({tier, isUnlocked}) => {
-              const isSel = activeTier.id === tier.id;
-              return (
-                <button
-                  key={tier.id}
-                  type="button"
-                  data-testid={`ng-tier-${tier.id}`}
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setSelectedOutfitId(tier.id);
-                  }}
-                  onMouseEnter={() => setSelectedOutfitId(tier.id)}
-                  onFocus={() => setSelectedOutfitId(tier.id)}
-                  className={`w-full min-h-0 rounded border px-2.5 py-1.5 text-left flex items-center justify-between gap-2 transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
-                    isSel
-                      ? 'bg-[#0C121C] border-[#22D3EE] shadow-[0_0_16px_rgba(34,211,238,0.18)]'
-                      : 'bg-[#0C121C]/60 border-[#1E293B] hover:border-[#334155]'
-                  }`}>
-                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                    <div className="w-8 h-8 rounded bg-[#06090F] border border-[#1E293B] flex items-center justify-center shrink-0">
-                      <ProceduralItemIcon
-                        itemId={tier.startingGearItemId}
-                        size={22}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{backgroundColor: tier.flashlightGlowHex}}
-                        />
-                        <span
-                          className="w-2 h-2 rounded-full shrink-0"
-                          style={{backgroundColor: tier.laserHex}}
-                        />
-                        <span
-                          className={`text-[12px] font-bold whitespace-normal break-words leading-snug ${
-                            isSel ? 'text-[#22D3EE]' : 'text-[#F8FAFC]'
-                          }`}
-                          style={{fontFamily: FONT_DISPLAY}}>
-                          TIER 0{tier.tierNumber} · {tier.tierCode} ·{' '}
-                          {tier.tierTitle}
-                        </span>
-                      </div>
-                      <div className="text-[11px] text-[#CBD5E1] whitespace-normal break-words leading-snug">
-                        {tier.startingGearName}
-                      </div>
-                    </div>
-                  </div>
-
-                  <span
-                    className={`px-2 py-0.5 rounded border text-[9.5px] font-bold shrink-0 flex items-center gap-1 ${
-                      isUnlocked
-                        ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
-                        : 'bg-[#06090F] border-[#F59E0B]/60 text-[#F59E0B]'
-                    }`}
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    {isUnlocked ? (
-                      <>
-                        <Check size={11} />
-                        <span>UNLOCKED</span>
-                      </>
-                    ) : (
-                      <>
-                        <HudMiniIcon kind="lock" size={11} />
-                        <span>SEALED</span>
-                      </>
-                    )}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-        )}
-
-        {masteryCardIdx === 2 && (
-      /* Card 3: ANIMATED 6-LOCK HEXAGONAL SEAL & BONUS UNLOCK */
-      <div className="flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-        <div className="shrink-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col items-center gap-2.5">
-          <div className="rounded-md border border-[#1E293B] bg-[#04070D] p-1 flex items-center justify-center shrink-0">
-            <HexagonalVaultSealCanvas
-              active={active}
-              locks={sealLocks}
-              sector00Unlocked={masterySummary.sector00Unlocked}
-            />
-          </div>
-
-          <div className="flex-1 min-w-0 w-full space-y-1.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5">
-                <Shield
-                  size={15}
-                  className={
-                    masterySummary.sector00Unlocked
-                      ? 'text-[#22D3EE]'
-                      : 'text-[#F59E0B]'
-                  }
-                />
+                CLEARANCE TRACKER • SECTOR 10 GATE
+              </div>
+              <div className="flex items-center justify-between gap-2">
                 <span
-                  className="text-[13.5px] font-bold text-[#F8FAFC] tracking-wider"
+                  className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
                   style={{fontFamily: FONT_DISPLAY}}>
-                  SECTOR 00 HEXAGONAL CONTAINMENT SEAL
+                  100% MASTERY PROGRESS
+                </span>
+                <span
+                  className="text-[20px] font-bold text-[#22D3EE]"
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  {masterySummary.percent}%
                 </span>
               </div>
-              <span
-                className={`px-2 py-0.5 rounded border text-[10px] font-bold ${
-                  masterySummary.sector00Unlocked
-                    ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
-                    : 'bg-[#0C121C] border-[#F59E0B]/60 text-[#F59E0B]'
-                }`}
-                style={{fontFamily: FONT_TELEMETRY}}>
-                {unlockedLockCount}/6 LOCKS •{' '}
-                {masterySummary.sector00Unlocked ? 'UNSEALED' : 'SEALED'}
-              </span>
             </div>
 
-            <div className="grid grid-cols-3 gap-1.5">
-              {sealLocks.map((lock) => (
+            <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2 text-[15px]">
+              {[
+                {
+                  label: '1. Standard Clear',
+                  val: masterySummary.standardDone ? 'DONE' : 'PENDING',
+                  done: masterySummary.standardDone,
+                },
+                {
+                  label: '2. Hardcore Clear',
+                  val: masterySummary.hardcoreDone ? 'DONE' : 'PENDING',
+                  done: masterySummary.hardcoreDone,
+                },
+                {
+                  label: '3. Nightmare Clear',
+                  val: masterySummary.nightmareDone ? 'DONE' : 'PENDING',
+                  done: masterySummary.nightmareDone,
+                },
+                {
+                  label: '4. Lore Archive',
+                  val: `${masterySummary.loreCount} / ${masterySummary.loreTotal}`,
+                  done: masterySummary.loreDone,
+                },
+                {
+                  label: '5. Anomaly Records',
+                  val: `${masterySummary.jokeCount} / 3`,
+                  done: masterySummary.jokeDone,
+                },
+                {
+                  label: '6. Story Endings',
+                  val: `${endingsUnlockedDisplay} / 12`,
+                  done:
+                    endingsUnlockedDisplay >= 12 ||
+                    masterySummary.qaOverrideActive,
+                },
+              ].map((row) => (
                 <div
-                  key={lock.code}
-                  className={`rounded border px-2 py-1 flex items-center justify-between gap-1 text-[10px] ${
-                    lock.unlocked
-                      ? 'bg-[#22D3EE]/10 border-[#22D3EE]/70 text-[#F8FAFC]'
-                      : 'bg-[#0C121C] border-[#1E293B] text-[#64748B]'
-                  }`}
-                  style={{fontFamily: FONT_TELEMETRY}}>
-                  <span className="font-bold shrink-0">{lock.code}</span>
-                  <span className="whitespace-normal break-words leading-tight text-right">
-                    {lock.label}
+                  key={row.label}
+                  className="rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
+                  <span className="font-semibold text-[#F8FAFC]">
+                    {row.label}
+                  </span>
+                  <span
+                    className={`font-bold ${
+                      row.done ? 'text-[#22D3EE]' : 'text-[#94A3B8]'
+                    }`}
+                    style={{fontFamily: FONT_TELEMETRY}}>
+                    {row.val}
                   </span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[11.5px] text-[#94A3B8] leading-snug whitespace-normal break-words">
-              Reaching 100% Mastery unseals the Sliding Bookshelf in 1F-09
-              Director&apos;s Private Study for{' '}
-              <strong className="text-[#22D3EE]">SECTOR 00</strong> deployment.
-            </p>
+            <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 text-[14px] text-[#CBD5E1] leading-snug">
+              Complete all 6 milestones to unseal the hidden Sector 00 route.
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* BOTTOM: LIVE VAULT TACTICAL BEAM SHOWCASE WINDOW (ZERO SCROLLBAR) */}
-        <div
-          className="flex-1 min-h-0 bg-[#06090F] border rounded-lg p-3 flex flex-col justify-between gap-2 overflow-hidden"
-          style={{
-            borderColor: activeUnlocked ? '#22D3EE80' : '#F59E0B66',
-          }}>
-          <div className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E293B] pb-1.5 whitespace-nowrap">
-            <div className="min-w-0 flex-1">
+        {masteryCardIdx === 1 && (
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
               <div
-                className="text-[10px] font-bold tracking-[0.06em] text-[#22D3EE] whitespace-nowrap leading-snug"
+                className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                 style={{fontFamily: FONT_TELEMETRY}}>
-                LIVE VAULT SHOWCASE • TIER 0{activeTier.tierNumber} •{' '}
-                {activeTier.tierCode}
+                REWARD ARMORY • SELECT TIER TO INSPECT
               </div>
               <div
-                className="text-[14px] font-bold text-[#F8FAFC] whitespace-nowrap leading-snug"
+                className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
                 style={{fontFamily: FONT_DISPLAY}}>
-                {activeTier.tierTitle}
+                TACTICAL BEAM AND LOADOUT TIERS
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-              {activeTier.hasCommendationBadge && (
-                <span
-                  data-testid="vault-commendation-badge"
-                  className="px-1.5 py-0.5 rounded border border-[#F59E0B] bg-[#F59E0B]/15 text-[#FEF08A] text-[9.5px] font-bold inline-flex items-center gap-1 whitespace-nowrap"
-                  style={{fontFamily: FONT_TELEMETRY}}>
-                  <Shield size={10} className="text-[#F59E0B] shrink-0" />
-                  <span>0-SAVE COMMENDATION</span>
-                </span>
-              )}
-              {(['vance', 'elena'] as const).map((op) => {
-                const isSelOp = previewOp === op;
+            <div className="flex-1 min-h-0 grid grid-rows-5 gap-2 overflow-hidden">
+              {tacticalTiers.map(({tier, isUnlocked}) => {
+                const isSel = activeTier.id === tier.id;
                 return (
                   <button
-                    key={op}
+                    key={tier.id}
                     type="button"
+                    data-testid={`ng-tier-${tier.id}`}
                     onClick={() => {
                       gameAudio.playCrispClick();
-                      setPreviewOp(op);
+                      setSelectedOutfitId(tier.id);
+                      setMasteryCardIdx(3);
                     }}
-                    style={{fontFamily: FONT_TELEMETRY}}
-                    className={`min-h-[26px] px-2 py-0.5 rounded border text-[10px] font-bold whitespace-nowrap transition-colors focus:outline-none focus:ring-1 focus:ring-[#22D3EE] ${
-                      isSelOp
-                        ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
-                        : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
+                    className={`w-full min-h-[48px] rounded-md border px-3 py-1.5 text-left flex items-center justify-between gap-2 transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                      isSel
+                        ? 'bg-[#0C121C] border-[#22D3EE] shadow-[0_0_16px_rgba(34,211,238,0.18)]'
+                        : 'bg-[#0C121C]/60 border-[#1E293B] hover:border-[#334155]'
                     }`}>
-                    {op === 'vance' ? 'VANCE' : 'ELENA'}
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div className="w-9 h-9 rounded bg-[#06090F] border border-[#1E293B] flex items-center justify-center shrink-0">
+                        <ProceduralItemIcon
+                          itemId={tier.startingGearItemId}
+                          size={24}
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{backgroundColor: tier.flashlightGlowHex}}
+                          />
+                          <span
+                            className="w-2.5 h-2.5 rounded-full shrink-0"
+                            style={{backgroundColor: tier.laserHex}}
+                          />
+                          <span
+                            className={`text-[14px] font-bold leading-snug ${
+                              isSel ? 'text-[#22D3EE]' : 'text-[#F8FAFC]'
+                            }`}
+                            style={{fontFamily: FONT_DISPLAY}}>
+                            {cleanText(`TIER 0${tier.tierNumber} • ${tier.tierTitle}`)}
+                          </span>
+                        </div>
+                        <div className="text-[13px] text-[#CBD5E1] leading-snug">
+                          {cleanText(tier.startingGearName)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <span
+                      className={`px-2 py-1 rounded border text-[12px] font-bold shrink-0 flex items-center gap-1 ${
+                        isUnlocked
+                          ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                          : 'bg-[#06090F] border-[#F59E0B]/60 text-[#F59E0B]'
+                      }`}
+                      style={{fontFamily: FONT_TELEMETRY}}>
+                      {isUnlocked ? (
+                        <>
+                          <Check size={12} />
+                          <span>OPEN</span>
+                        </>
+                      ) : (
+                        <>
+                          <HudMiniIcon kind="lock" size={12} />
+                          <span>LOCKED</span>
+                        </>
+                      )}
+                    </span>
                   </button>
                 );
               })}
-              <span
-                className={`px-1.5 py-0.5 rounded border text-[9.5px] font-bold whitespace-nowrap ${
-                  activeUnlocked
-                    ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
-                    : 'bg-[#F59E0B]/10 border-[#F59E0B]/60 text-[#F59E0B]'
-                }`}
-                style={{fontFamily: FONT_TELEMETRY}}>
-                {activeUnlocked ? 'UNLOCKED' : 'SEALED'}
-              </span>
             </div>
           </div>
+        )}
 
-          <div className="flex-1 min-h-0 flex flex-col sm:flex-row items-stretch gap-3 overflow-hidden">
-            {/* Centered Untouched Original Operative Sprite over Live Volumetric Beam + Targeting Laser */}
-            <div className="relative w-[176px] min-h-[168px] shrink-0 mx-auto sm:mx-0 rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
+        {masteryCardIdx === 2 && (
+          /* CARD 3/4: DEDICATED HEXAGONAL CONTAINMENT SEAL (ONLY THIS PANEL!) */
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3 overflow-hidden">
+            <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2.5">
+              <div
+                className="text-[12px] font-bold tracking-[0.12em] text-[#F59E0B]"
+                style={{fontFamily: FONT_TELEMETRY}}>
+                SECURITY VAULT • CONTAINMENT PROTOCOL
+              </div>
+              <div
+                className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+                style={{fontFamily: FONT_DISPLAY}}>
+                SECTOR 00 HEXAGONAL SEAL
+              </div>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <span
+                  className={`px-2.5 py-1 rounded border text-[12px] font-bold inline-flex items-center gap-1.5 ${
+                    masterySummary.sector00Unlocked
+                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                      : 'bg-[#0C121C] border-[#F59E0B]/60 text-[#F59E0B]'
+                  }`}
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  <Shield size={13} />
+                  <span>
+                    {unlockedLockCount} / 6 LOCKS •{' '}
+                    {masterySummary.sector00Unlocked ? 'UNSEALED' : 'SEALED'}
+                  </span>
+                </span>
+              </div>
+            </div>
+
+            {/* FULL-WIDTH SPACIOUS LIVE SEAL STAGE */}
+            <div className="w-full flex-1 min-h-[180px] rounded-md border border-[#1E293B] bg-[#04070D] flex items-center justify-center relative overflow-hidden">
+              <HexagonalVaultSealCanvas
+                active={active && masteryCardIdx === 2}
+                locks={sealLocks}
+                sector00Unlocked={masterySummary.sector00Unlocked}
+              />
+            </div>
+
+            {/* 6 LOCK PILLS */}
+            <div className="shrink-0 grid grid-cols-2 gap-2">
+              {sealLocks.map((lock) => (
+                <div
+                  key={lock.code}
+                  className={`rounded border px-2.5 py-1.5 flex items-center justify-between gap-1 text-[13px] ${
+                    lock.unlocked
+                      ? 'bg-[#22D3EE]/10 border-[#22D3EE]/70 text-[#F8FAFC]'
+                      : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8]'
+                  }`}
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  <span className="font-bold shrink-0">{lock.code}</span>
+                  <span className="font-semibold text-right">{lock.label}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="shrink-0 rounded-md border border-[#F59E0B]/50 bg-[#0C121C] px-3 py-2 text-[14px] text-[#CBD5E1] leading-snug">
+              Reaching 100% Mastery opens the Sliding Bookshelf in Director Study for{' '}
+              <strong className="text-[#22D3EE]">SECTOR 00</strong>.
+            </div>
+          </div>
+        )}
+
+        {masteryCardIdx === 3 && (
+          /* CARD 4/4: LIVE VAULT SHOWCASE — EXACT IMAGE 2 SINGLE-PANEL BLUEPRINT */
+          <div
+            className="flex-1 min-h-0 bg-[#06090F] border rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden"
+            style={{
+              borderColor: activeUnlocked ? '#22D3EE88' : '#F59E0B80',
+            }}>
+            {/* 1. EYEBROW + BIG TITLE + SEPARATE WRAPPED BADGE/SWITCHER ROW */}
+            <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <div
+                  className="text-[12px] font-bold tracking-[0.12em] text-[#F59E0B]"
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  {cleanText(
+                    `LIVE VAULT SHOWCASE • TIER 0${activeTier.tierNumber} • ${activeTier.tierCode}`,
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    const nextTier =
+                      tacticalTiers[(activeTierIdx + 1) % tacticalTiers.length];
+                    setSelectedOutfitId(nextTier.tier.id);
+                  }}
+                  style={{fontFamily: FONT_TELEMETRY}}
+                  className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#22D3EE] text-[12px] font-bold shrink-0">
+                  NEXT TIER &gt;
+                </button>
+              </div>
+
+              <div
+                className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                style={{fontFamily: FONT_DISPLAY}}>
+                {cleanText(activeTier.tierTitle)}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
+                {activeTier.hasCommendationBadge && (
+                  <span
+                    data-testid="vault-commendation-badge"
+                    className="min-h-[32px] px-2.5 py-1 rounded border border-[#F59E0B] bg-[#F59E0B]/15 text-[#FEF08A] text-[12px] font-bold inline-flex items-center gap-1"
+                    style={{fontFamily: FONT_TELEMETRY}}>
+                    <Shield size={12} className="text-[#F59E0B] shrink-0" />
+                    <span>0 SAVE COMMENDATION</span>
+                  </span>
+                )}
+                {(['vance', 'elena'] as const).map((op) => {
+                  const isSelOp = previewOp === op;
+                  return (
+                    <button
+                      key={op}
+                      type="button"
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        setPreviewOp(op);
+                      }}
+                      style={{fontFamily: FONT_TELEMETRY}}
+                      className={`min-h-[32px] px-3 py-1 rounded border text-[12px] font-bold transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${
+                        isSelOp
+                          ? 'bg-[#22D3EE]/20 border-[#22D3EE] text-[#22D3EE]'
+                          : 'bg-[#0C121C] border-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC]'
+                      }`}>
+                      {op === 'vance' ? 'VANCE' : 'ELENA'}
+                    </button>
+                  );
+                })}
+                <span
+                  className={`min-h-[32px] px-2.5 py-1 rounded border text-[12px] font-bold inline-flex items-center ${
+                    activeUnlocked
+                      ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                      : 'bg-[#F59E0B]/10 border-[#F59E0B]/70 text-[#F59E0B]'
+                  }`}
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  {activeUnlocked ? 'UNLOCKED' : 'SEALED'}
+                </span>
+              </div>
+            </div>
+
+            {/* 2. FULL-WIDTH SPACIOUS LIVE PREVIEW STAGE */}
+            <div className="relative w-full flex-1 min-h-[195px] rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
               <VaultTacticalBeamCanvas
-                active={active}
+                active={active && masteryCardIdx === 3}
                 tier={activeTier}
                 operativeId={previewOp}
                 equippedWeapon={previewWeapon}
               />
               {activeTier.hasCommendationBadge && (
                 <div
-                  className="absolute top-1.5 left-1.5 z-30 px-1.5 py-0.5 rounded bg-[#06090F]/90 border border-[#F59E0B] text-[9px] font-bold text-[#FEF08A] flex items-center gap-1"
+                  className="absolute top-2.5 left-2.5 z-30 px-2.5 py-1 rounded bg-[#06090F]/90 border border-[#F59E0B] text-[12px] font-bold text-[#FEF08A] flex items-center gap-1"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  <Shield size={9} className="text-[#F59E0B]" />
-                  <span>0-SAVE</span>
+                  <Shield size={12} className="text-[#F59E0B]" />
+                  <span>0 SAVE</span>
                 </div>
               )}
               <div className="relative z-10 flex items-center justify-center">
@@ -1869,20 +1926,20 @@ export const MasteryVaultShowcasePanel: React.FC<{
                   compactDossier={true}
                   transparentBackdrop={true}
                   hideWeaponBadge={true}
-                  dossierSize={{width: 158, height: 158}}
+                  dossierSize={{width: 172, height: 172}}
                   assets={assets}
                 />
               </div>
             </div>
 
-            {/* Optics, Starting Gear Item, Utility Perk & Challenge Telemetry (Zero Truncation, Zero Clipping, Zero Scrollbar) */}
-            <div className="w-full flex-1 min-w-0 flex flex-col justify-between gap-2">
-              <div className="min-w-0 w-full rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-2 space-y-1">
+            {/* 3. FULL-WIDTH OPTICS & LOADOUT DESCRIPTION BOX */}
+            <div className="shrink-0 w-full rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 space-y-1">
+              <div className="flex items-center justify-between gap-2">
                 <div
-                  className="text-[10px] font-bold tracking-wider text-[#94A3B8] flex items-center gap-1.5 whitespace-normal break-words leading-snug"
+                  className="text-[12px] font-bold tracking-wider text-[#94A3B8] flex items-center gap-1.5"
                   style={{fontFamily: FONT_TELEMETRY}}>
                   <span
-                    className="w-2 h-2 rounded-full shrink-0"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{
                       backgroundColor:
                         previewOp === 'elena'
@@ -1892,7 +1949,7 @@ export const MasteryVaultShowcasePanel: React.FC<{
                     }}
                   />
                   <span
-                    className="w-2 h-2 rounded-full shrink-0"
+                    className="w-2.5 h-2.5 rounded-full shrink-0"
                     style={{
                       backgroundColor:
                         previewOp === 'elena'
@@ -1902,124 +1959,87 @@ export const MasteryVaultShowcasePanel: React.FC<{
                   />
                   <span>
                     {previewOp === 'elena'
-                      ? 'LIGHTER FLAME & OPTICS'
-                      : 'OPTICS & TARGETING BEAM'}
+                      ? 'LIGHTER FLAME AND OPTICS'
+                      : 'OPTICS AND TARGETING SYSTEM'}
                   </span>
                 </div>
-                <div
-                  className="text-[12px] font-bold whitespace-normal break-words leading-snug"
+                <span
+                  data-testid="vault-weapon-damage-class-badge"
+                  className="px-2 py-0.5 rounded border text-[11px] font-bold shrink-0"
                   style={{
-                    color:
-                      previewOp === 'elena'
-                        ? (activeTier.flameColor ?? activeTier.flashlightGlowHex)
-                        : activeTier.flashlightGlowHex,
+                    fontFamily: FONT_TELEMETRY,
+                    color: activeWeaponClassColor,
+                    borderColor: `${activeWeaponClassColor}88`,
+                    backgroundColor: `${activeWeaponClassColor}1A`,
                   }}>
-                  {activeTier.opticsLabel}
-                </div>
+                  {activeWeaponProfile.damageClass.replace(/_/g, ' ')}
+                </span>
               </div>
 
               <div
-                data-testid="vault-tier-gear-spec"
-                className="min-w-0 w-full rounded border border-[#1E293B] bg-[#0C121C] px-2.5 py-1.5 flex items-start gap-2.5">
-                <div className="w-8 h-8 rounded bg-[#06090F] border border-[#1E293B] flex items-center justify-center shrink-0 mt-0.5">
-                  <ProceduralItemIcon
-                    itemId={activeTier.startingGearItemId}
-                    size={22}
-                  />
-                </div>
-                <div className="min-w-0 w-full flex-1 space-y-0.5">
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 min-w-0">
-                    <span
-                      className="text-[10px] font-bold tracking-wider text-[#94A3B8] whitespace-normal break-words leading-snug"
-                      style={{fontFamily: FONT_TELEMETRY}}>
-                      GEAR ITEM &amp; WEAPON CLASS
-                    </span>
-                    <span
-                      data-testid="vault-weapon-damage-class-badge"
-                      className="px-1.5 py-[1px] rounded border text-[9px] font-bold tracking-wider shrink-0"
-                      style={{
-                        fontFamily: FONT_TELEMETRY,
-                        color: activeWeaponClassColor,
-                        borderColor: `${activeWeaponClassColor}88`,
-                        backgroundColor: `${activeWeaponClassColor}1A`,
-                      }}>
-                      {activeWeaponProfile.damageClass}
-                    </span>
-                  </div>
-                  <div className="text-[12px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug">
-                    {activeTier.startingGearName}
-                  </div>
-                  <div
-                    className="text-[10px] font-semibold text-[#CBD5E1] whitespace-normal break-words leading-snug"
-                    style={{fontFamily: FONT_TELEMETRY}}>
-                    {activeWeaponProfile.displayName} •{' '}
-                    {activeWeaponProfile.baseDamage} DMG •{' '}
-                    {activeWeaponProfile.traitTag}
-                  </div>
-                </div>
+                className="text-[15px] font-bold leading-snug"
+                style={{
+                  color:
+                    previewOp === 'elena'
+                      ? (activeTier.flameColor ?? activeTier.flashlightGlowHex)
+                      : activeTier.flashlightGlowHex,
+                }}>
+                {cleanText(activeTier.opticsLabel)}
               </div>
 
-              <div className="min-w-0 w-full bg-[#0C121C] border border-[#1E293B] rounded px-2.5 py-2 space-y-1">
-                <div
-                  className="text-[10px] font-bold tracking-wider text-[#22D3EE] flex items-center gap-1 whitespace-normal break-words leading-snug"
-                  style={{fontFamily: FONT_TELEMETRY}}>
-                  <Sparkles size={11} className="shrink-0" />
-                  <span>
-                    UTILITY PERK ({previewOp === 'vance' ? 'VANCE' : 'ELENA'})
-                  </span>
-                </div>
-                <p className="text-[11.5px] text-[#CBD5E1] leading-snug whitespace-normal break-words">
-                  {activeTier.utilityPerkLabel}
-                </p>
+              <p className="text-[14px] text-[#CBD5E1] leading-snug">
+                {cleanText(
+                  `${activeTier.startingGearName} • ${activeTier.utilityPerkLabel}`,
+                )}
+              </p>
+            </div>
+
+            {/* 4. FULL-WIDTH SEALED REQUIREMENT / UNLOCKED BOX */}
+            <div
+              className={`shrink-0 w-full rounded-md border px-3.5 py-2.5 space-y-0.5 ${
+                activeUnlocked
+                  ? 'bg-[#22D3EE]/10 border-[#22D3EE]/70 text-[#22D3EE]'
+                  : 'bg-[#0C121C] border-[#F59E0B]/70 text-[#F59E0B]'
+              }`}>
+              <div
+                className="text-[12px] font-bold tracking-wider"
+                style={{fontFamily: FONT_TELEMETRY}}>
+                {activeUnlocked
+                  ? 'UNLOCKED • ACTIVE IN VAULT AND DOSSIER'
+                  : 'SEALED REQUIREMENT'}
+              </div>
+              <div className="text-[14px] font-semibold text-[#F8FAFC] leading-snug">
+                {cleanText(activeTier.unlockChallenge)}
               </div>
             </div>
           </div>
-
-          <div
-            className={`shrink-0 rounded border px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px] ${
-              activeUnlocked
-                ? 'bg-[#22D3EE]/10 border-[#22D3EE]/60 text-[#22D3EE]'
-                : 'bg-[#0C121C] border-[#F59E0B]/50 text-[#F59E0B]'
-            }`}
-            style={{fontFamily: FONT_TELEMETRY}}>
-            <span className="font-bold">
-              {activeUnlocked
-                ? 'UNLOCKED • ACTIVE IN SAFE ROOM VAULT & DOSSIER'
-                : 'SEALED REQUIREMENT'}
-            </span>
-            <span className="text-[14px] text-[#CBD5E1] whitespace-normal break-words">
-              {activeTier.unlockChallenge}
-            </span>
-          </div>
-        </div>
-      </div>
         )}
       </div>
 
-      {/* BOTTOM MASTERY CAROUSEL (< PREV | 1 / 3 | NEXT >) */}
+      {/* BOTTOM MASTERY CAROUSEL (< PREV | 1 / 4 | NEXT >) */}
       <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
         <button
           type="button"
           data-testid="mastery-carousel-prev"
           onClick={() => {
             gameAudio.playCrispClick();
-            setMasteryCardIdx((prev) => (prev - 1 + 3) % 3);
+            setMasteryCardIdx((prev) => (prev - 1 + 4) % 4);
           }}
           style={{fontFamily: FONT_TELEMETRY}}
           className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">
           <span>PREV</span>
         </button>
         <div
-          className="flex-1 min-w-0 text-center text-[13px] font-bold tracking-wider text-[#22D3EE] uppercase"
+          className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
           style={{fontFamily: FONT_TELEMETRY}}>
-          {`${masteryCardIdx + 1} / 3 ${MASTERY_CARD_LABELS[masteryCardIdx]}`}
+          {`${masteryCardIdx + 1} / 4 ${MASTERY_CARD_LABELS[masteryCardIdx]}`}
         </div>
         <button
           type="button"
           data-testid="mastery-carousel-next"
           onClick={() => {
             gameAudio.playCrispClick();
-            setMasteryCardIdx((prev) => (prev + 1) % 3);
+            setMasteryCardIdx((prev) => (prev + 1) % 4);
           }}
           style={{fontFamily: FONT_TELEMETRY}}
           className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center gap-1 shrink-0">

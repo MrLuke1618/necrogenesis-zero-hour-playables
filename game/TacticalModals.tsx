@@ -160,7 +160,6 @@ const UnifiedTacticalModalShell: React.FC<UnifiedTacticalModalShellProps> = ({
   tabs,
   clockWidget,
   onClose,
-  footerLeft,
   footerRight,
   children,
 }) => (
@@ -173,7 +172,7 @@ const UnifiedTacticalModalShell: React.FC<UnifiedTacticalModalShellProps> = ({
     closeLabel="CLOSE"
     headerTabs={tabs}
     headerRight={clockWidget}
-    footerLeft={footerLeft}
+    bodyClassName="p-3 flex flex-col overflow-hidden"
     footerRight={footerRight}>
     {children}
   </TacticalModalShell>
@@ -1679,6 +1678,16 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
   const [rigSubTab, setRigSubTab] = useState<
     'BACKPACK' | 'CRAFTING' | 'COMMS_LOG'
   >('BACKPACK');
+  const [invViewIdx, setInvViewIdx] = useState<number>(0);
+  const [invHolsterIdx, setInvHolsterIdx] = useState<number>(0);
+  const [invCraftIdx, setInvCraftIdx] = useState<number>(0);
+  const [invCommsIdx, setInvCommsIdx] = useState<number>(0);
+  const [mapViewIdx, setMapViewIdx] = useState<number>(0);
+  const [journalBodyPage, setJournalBodyPage] = useState<number>(0);
+  const [anomalyIdx, setAnomalyIdx] = useState<number>(0);
+  const [storageTab, setStorageTab] = useState<'DEPOSIT' | 'WITHDRAW'>('DEPOSIT');
+  const [storageItemIdx, setStorageItemIdx] = useState<number>(0);
+  const [crtPageIdx, setCrtPageIdx] = useState<number>(0);
   const [statusFeedback, setStatusFeedback] = useState<string>('');
   const [pinInput, setPinInput] = useState<string>('');
 
@@ -2141,65 +2150,77 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
   ).length;
   const totalUnreadArchiveCount = unreadLoreCount + unreadRadioCount;
 
-  const renderShellTabs = () => (
-    <div className="flex items-center gap-1.5 bg-[#0C121C] border border-[#1E293B] rounded p-1">
-      <button
-        type="button"
-        onClick={() => {
-          gameAudio.playCrispClick();
-          onSwitchModal('INVENTORY');
-        }}
-        style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-        className={`min-h-[34px] px-3 py-1 rounded text-[13px] font-bold tracking-wider border flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0 ${
-          modal === 'INVENTORY'
-            ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-            : 'bg-transparent text-[#94A3B8] border-transparent hover:text-[#F8FAFC]'
-        }`}>
-        <HudMiniIcon kind="loadout" size={14} />
-        <span>{t('tactical.tabLoadout')}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          gameAudio.playCrispClick();
-          onSwitchModal('MAP');
-        }}
-        style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-        className={`min-h-[34px] px-3 py-1 rounded text-[13px] font-bold tracking-wider border flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0 ${
-          modal === 'MAP'
-            ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-            : 'bg-transparent text-[#94A3B8] border-transparent hover:text-[#F8FAFC]'
-        }`}>
-        <HudMiniIcon kind="map" size={14} />
-        <span>{t('tactical.tabMap')}</span>
-      </button>
-      <button
-        type="button"
-        onClick={() => {
-          gameAudio.playCrispClick();
-          onSwitchModal('JOURNAL');
-        }}
-        style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-        className={`min-h-[34px] px-3 py-1 rounded text-[13px] font-bold tracking-wider border flex items-center gap-1.5 whitespace-nowrap transition-colors shrink-0 ${
-          modal === 'JOURNAL'
-            ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-            : 'bg-transparent text-[#94A3B8] border-transparent hover:text-[#F8FAFC]'
-        }`}>
-        <HudMiniIcon kind="journal" size={14} />
-        <span>
-          {t('tactical.tabEvidence')} ({plotCollectedCount}/
-          {activeRunLorePool.length})
-        </span>
-        {totalUnreadArchiveCount > 0 && (
-          <span
-            className="px-1.5 py-0.5 rounded bg-[#06090F] border border-[#22D3EE] text-[#22D3EE] text-[10px] font-bold"
-            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-            {t('tactical.newBadge')}
-          </span>
-        )}
-      </button>
-    </div>
-  );
+  const renderShellTabs = () => {
+    const TACTICAL_MODALS = [
+      {
+        id: 'INVENTORY' as TacticalModalType,
+        label: `1 / 3 ${t('tactical.tabLoadout')}`,
+        icon: <HudMiniIcon kind="loadout" size={14} />,
+      },
+      {
+        id: 'MAP' as TacticalModalType,
+        label: `2 / 3 ${t('tactical.tabMap')}`,
+        icon: <HudMiniIcon kind="map" size={14} />,
+      },
+      {
+        id: 'JOURNAL' as TacticalModalType,
+        label: `3 / 3 ${t('tactical.tabEvidence')} (${plotCollectedCount}/${activeRunLorePool.length})`,
+        icon: <HudMiniIcon kind="journal" size={14} />,
+      },
+    ] as const;
+    const curTabIdx = Math.max(
+      0,
+      TACTICAL_MODALS.findIndex((tb) => tb.id === modal),
+    );
+    const activeTabInfo = TACTICAL_MODALS[curTabIdx] ?? TACTICAL_MODALS[0];
+    return (
+      <div className="w-full flex items-center justify-between gap-2 bg-[#0C121C] border border-[#1E293B] rounded p-1">
+        <button
+          type="button"
+          data-testid="tactical-tab-prev"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            const prev =
+              TACTICAL_MODALS[
+                (curTabIdx - 1 + TACTICAL_MODALS.length) % TACTICAL_MODALS.length
+              ];
+            setMapViewIdx(0);
+            onSwitchModal(prev.id);
+          }}
+          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+          &lt; PREV
+        </button>
+
+        <div
+          className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] flex items-center justify-center gap-1.5 uppercase"
+          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+          {activeTabInfo.icon}
+          <span>{activeTabInfo.label}</span>
+          {modal !== 'JOURNAL' && totalUnreadArchiveCount > 0 && (
+            <span className="px-1.5 py-0.5 rounded bg-[#06090F] border border-[#F59E0B] text-[#F59E0B] text-[11px] font-bold">
+              {t('tactical.newBadge')}
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          data-testid="tactical-tab-next"
+          onClick={() => {
+            gameAudio.playCrispClick();
+            const next =
+              TACTICAL_MODALS[(curTabIdx + 1) % TACTICAL_MODALS.length];
+            setMapViewIdx(0);
+            onSwitchModal(next.id);
+          }}
+          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+          className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold flex items-center justify-center shrink-0">
+          NEXT &gt;
+        </button>
+      </div>
+    );
+  };
 
   const renderLiveClockPill = () => (
     <div
@@ -2524,6 +2545,82 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
       (selectedFocus.zone === 'holster' &&
         Boolean(holsters[selectedFocus.index]));
 
+    const activeSlotIdx =
+      selectedFocus.zone === 'backpack'
+        ? Math.max(0, Math.min(inventory.length - 1, selectedFocus.index))
+        : 0;
+    const activeBagSlot = inventory[activeSlotIdx] ?? null;
+    const activeBagMeta = activeBagSlot
+      ? ITEM_REGISTRY[activeBagSlot.itemId]
+      : null;
+    const activeBagLoc = activeBagSlot ? getItemText(activeBagSlot.itemId) : null;
+    const activeBagIsWeapon = Boolean(
+      activeBagSlot && isWeaponItem(activeBagSlot.itemId),
+    );
+    const activeBagLocked = Boolean(
+      activeBagSlot &&
+        activeBagIsWeapon &&
+        !canOperativeEquipWeapon(operativeId, activeBagSlot.itemId),
+    );
+    const activeBagCanUse = Boolean(
+      activeBagSlot &&
+        !activeBagLocked &&
+        (activeBagIsWeapon || ITEM_REGISTRY[activeBagSlot.itemId].usable),
+    );
+    const activeBagCanDiscard = Boolean(
+      activeBagSlot && ITEM_REGISTRY[activeBagSlot.itemId].discardable,
+    );
+    const activeBagActionLabel = activeBagSlot
+      ? activeBagIsWeapon
+        ? activeBagLocked
+          ? 'LOCKED'
+          : t('tactical.equipBtn')
+        : isThrowableItem(activeBagSlot.itemId)
+          ? t('tactical.throwBtn')
+          : activeBagSlot.itemId === 'lithium_battery'
+            ? t('tactical.rechargeBtn')
+            : t('tactical.useEquipBtn')
+      : 'EMPTY SLOT';
+
+    const combineTargets =
+      combineSourceSlot !== null
+        ? inventory
+            .map((sl, idx) => ({
+              idx,
+              slot: sl,
+              preview: getBackpackCombinePreview(idx),
+            }))
+            .filter((x) => Boolean(x.slot && x.preview))
+        : [];
+
+    const safeHolsterIdx = Math.max(
+      0,
+      Math.min(Math.max(0, holsters.length - 1), invHolsterIdx),
+    );
+    const activeHolsterWeapon = holsters[safeHolsterIdx] ?? null;
+
+    const safeCraftIdx = Math.max(
+      0,
+      Math.min(FIELD_CRAFT_RECIPES.length - 1, invCraftIdx),
+    );
+    const activeRecipe = FIELD_CRAFT_RECIPES[safeCraftIdx] ?? FIELD_CRAFT_RECIPES[0];
+
+    const safeCommsIdx = Math.max(
+      0,
+      Math.min(Math.max(0, commsLog.length - 1), invCommsIdx),
+    );
+    const activeCommsEntry = commsLog[safeCommsIdx] ?? null;
+
+    const INV_VIEW_LABELS = [
+      'BACKPACK ITEMS',
+      'OPERATIVE RIG',
+      'FIELD CRAFTING',
+      'RADIO LOG',
+    ] as const;
+
+    const cleanTxt = (s: string) =>
+      s.replace(/[—–-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
     return (
       <UnifiedTacticalModalShell
         ariaLabel="Dual RPG Loadout and Field Backpack"
@@ -2533,1201 +2630,544 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         onClose={onClose}
         footerLeft={loadoutFooterLeft}
         footerRight={loadoutFooterRight}>
-        <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll lg:overflow-hidden touch-auto grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
-          {/* LEFT ZONE — ON-BODY CONTAINMENT BAY, HOLSTERS, ATTIRE & LIVE STATS */}
-          <div
-            className="lg:col-span-6 pr-0.5 touch-auto"
-            style={{
-              height: '100%',
-              minHeight: 0,
-              overflow: 'hidden',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: '8px',
-            }}>
-            <div
-              className="grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch"
-              style={{
-                flex: 1,
-                minHeight: 0,
-                height: '100%',
-              }}>
-              <div className="sm:col-span-6 h-full min-h-0 flex flex-col">
-                <OperativeLoadoutFigure
-                  operativeId={operativeId}
-                  outfitId="standard_issue"
-                  equippedWeapon={equippedWeapon}
-                  holsters={holsters}
-                  inventoryWeapons={inventory
-                    .filter((sl): sl is InventorySlot => Boolean(sl && isWeaponItem(sl.itemId)))
-                    .map((sl) => sl.itemId as WeaponItemId)}
-                  weaponMag={currentDrawnMag}
-                  maxMag={currentDrawnMax}
-                  hp={hp}
-                  maxHp={maxHp}
-                  infected={infected}
-                  hasHolsterStrap={upgrades.holsterStrapUnlocked}
-                />
-              </div>
+        <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+          <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
+            {invViewIdx === 0 && (
+              /* VIEW 1/4: SINGLE BACKPACK ITEM AT A TIME (IMAGE 2 BLUEPRINT) */
+              <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                      {`BACKPACK SLOT ${activeSlotIdx + 1} OF ${inventory.length} • ${occupiedCount} USED`}
+                    </div>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        type="button"
+                        data-testid="inv-item-prev"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          const nextI =
+                            (activeSlotIdx - 1 + inventory.length) %
+                            inventory.length;
+                          setSelectedFocus({zone: 'backpack', index: nextI});
+                        }}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[38px] min-w-[44px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold">
+                        &lt;
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="inv-item-next"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          const nextI = (activeSlotIdx + 1) % inventory.length;
+                          setSelectedFocus({zone: 'backpack', index: nextI});
+                        }}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[38px] min-w-[44px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold">
+                        &gt;
+                      </button>
+                    </div>
+                  </div>
 
-              <div className="sm:col-span-6 h-full min-h-0 flex flex-col justify-between gap-2">
-                <div
-                  className="text-[15px] font-bold tracking-wider text-[#F8FAFC] shrink-0"
-                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-                  {t('tactical.onBodyGearTitle')}
+                  <div
+                    className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                    {activeBagLoc ? cleanTxt(activeBagLoc.name) : 'EMPTY COMPARTMENT'}
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span
+                      className="px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[12px] font-bold text-[#94A3B8]"
+                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                      {activeBagMeta ? activeBagMeta.category : 'VACANT'}
+                    </span>
+                    {activeBagSlot &&
+                      activeBagMeta &&
+                      (activeBagMeta.stackable ||
+                        (activeBagIsWeapon &&
+                          isFirearmWeapon(activeBagSlot.itemId))) && (
+                        <span
+                          className="px-2.5 py-0.5 rounded border border-[#22D3EE]/70 bg-[#22D3EE]/15 text-[12px] font-bold text-[#22D3EE]"
+                          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                          {activeBagIsWeapon &&
+                          isFirearmWeapon(activeBagSlot.itemId)
+                            ? `MAG ${weaponMags[activeBagSlot.itemId] ?? 0} / ${getEffectiveWeaponMagSize(activeBagSlot.itemId, upgrades)}`
+                            : `QTY x${activeBagSlot.quantity}`}
+                        </span>
+                      )}
+                  </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 shrink-0">
-                  {([spec.bodyGearId, spec.utilityGearId] as ItemId[]).map(
-                    (gId, gIdx) => {
-                      const gLoc = getItemText(gId);
-                      const isSel =
-                        selectedFocus.zone === 'gear' &&
-                        selectedFocus.itemId === gId;
-                      const rigPreview = getRigCombinePreview(gIdx);
-                      const isInCombine = combineSourceSlot !== null;
-                      const isCompatibleRig = Boolean(rigPreview);
-
-                      return (
-                        <button
-                          key={gId}
-                          type="button"
-                          onClick={() => {
-                            if (combineSourceSlot !== null) {
-                              if (isCompatibleRig) {
-                                const msg = onUseSlot(combineSourceSlot);
-                                setCombineSourceSlot(null);
-                                setSelectedFocus({zone: 'gear', itemId: gId});
-                                setStatusFeedback(msg);
-                              } else {
-                                gameAudio.playErrorBuzz();
-                                setStatusFeedback(
-                                  gIdx === 1
-                                    ? 'Select a Lithium Cell or Lens Kit to combine with TAC-LIGHT.'
-                                    : 'Cannot combine with passive body armor.',
-                                );
-                              }
-                              return;
-                            }
-                            gameAudio.playCrispClick();
-                            setSelectedFocus({zone: 'gear', itemId: gId});
-                            setStatusFeedback('');
-                          }}
-                          style={{
-                            opacity:
-                              isInCombine && !isCompatibleRig ? 0.35 : 1,
-                          }}
-                          title={gLoc.description}
-                          className={`min-h-[68px] rounded border p-1.5 flex flex-col items-center justify-center gap-0.5 transition-all relative ${
-                            isCompatibleRig || isSel
-                              ? 'bg-[#0B1018] border-[#22D3EE] shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                              : 'bg-[#0B1018] border-[#1E293B] hover:border-[#334155]'
-                          }`}>
-                          <span
-                            className={`text-[11px] tracking-wider font-semibold ${
-                              isCompatibleRig || isSel
-                                ? 'text-[#22D3EE]'
-                                : 'text-[#94A3B8]'
-                            }`}
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            {isCompatibleRig
-                              ? t('tactical.compatibleTag')
-                              : gIdx === 0
-                                ? t('tactical.bodyGearTag')
-                                : `${t('tactical.tacLightTag')} ${battRounded}%`}
-                          </span>
-                          <ProceduralItemIcon itemId={gId} size={22} />
-                          <span
-                            className="text-[11px] font-semibold whitespace-normal break-words leading-snug w-full text-center text-[#E2E8F0]"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            {rigPreview ?? gLoc.shortName}
-                          </span>
-                        </button>
-                      );
-                    },
+                {/* FULL-WIDTH SPACIOUS ITEM PREVIEW STAGE */}
+                <div className="relative w-full flex-1 min-h-[155px] rounded-md border border-[#334155] bg-[#04070D] flex flex-col items-center justify-center gap-2 overflow-hidden">
+                  {activeBagSlot ? (
+                    <ProceduralItemIcon itemId={activeBagSlot.itemId} size={88} />
+                  ) : (
+                    <span
+                      className="text-[14px] font-bold tracking-[0.2em] text-[#64748B]"
+                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                      EMPTY SLOT
+                    </span>
                   )}
                 </div>
 
-                <div className="flex-1 min-h-0 grid grid-cols-2 gap-2 items-stretch">
-                  {[0, 1, 2, 3].map((hIdx) => {
-                    const unlocked =
-                      hIdx < effectiveStats.unlockedHolsterSlots;
-                    const wId = holsters[hIdx];
-                    const isDrawn = Boolean(wId && equippedWeapon === wId);
-                    const isSel =
-                      selectedFocus.zone === 'holster' &&
-                      selectedFocus.index === hIdx;
-                    const holsterPreview = getHolsterCombinePreview(wId);
-                    const isInCombine = combineSourceSlot !== null;
-                    const isCompatibleHolster = Boolean(holsterPreview);
-
-                    if (!unlocked) {
-                      const isVanceReserve =
-                        operativeId === 'vance' && hIdx === 3;
-                      const isElenaStrapSlot =
-                        operativeId === 'elena' && hIdx === 2;
-                      return (
-                        <button
-                          key={hIdx}
-                          type="button"
-                          onClick={() => {
-                            gameAudio.playHoverMicroTone();
-                            setStatusFeedback(
-                              isVanceReserve
-                                ? 'HOLSTER [4] RESERVE — Locate Drop-Leg Holster Strap in 1F Security to unlock 4th Quick-Slot & +20% Swap Speed!'
-                                : isElenaStrapSlot
-                                  ? 'HOLSTER [3] LOCKED — Locate Drop-Leg Holster Strap in 1F Security to unlock!'
-                                  : 'HOLSTER [4] UNAVAILABLE — Civilian Rig cannot mount 4th weapon.',
-                            );
-                          }}
-                          style={{opacity: isInCombine ? 0.35 : 0.72}}
-                          className="min-h-[68px] h-full rounded border border-[#1E293B] bg-[#0B1018] p-1.5 flex flex-col items-center justify-center text-center">
-                          <div
-                            className="flex items-center gap-1 text-[11px] font-semibold text-[#64748B]"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            <HudMiniIcon kind="lock" size={12} />
-                            <span>
-                              [{hIdx + 1}]{' '}
-                              {isVanceReserve
-                                ? t('tactical.reserveTag')
-                                : t('tactical.lockedTag')}
-                            </span>
-                          </div>
-                          <span
-                            className="text-[11px] text-[#64748B] leading-tight mt-0.5"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            {isVanceReserve || isElenaStrapSlot
-                              ? 'DROP-LEG STRAP'
-                              : 'CIVILIAN RIG'}
-                          </span>
-                        </button>
-                      );
-                    }
-
-                    if (!wId) {
-                      return (
-                        <button
-                          key={hIdx}
-                          type="button"
-                          onClick={() => {
-                            if (
-                              combineSourceSlot !== null &&
-                              inventory[combineSourceSlot] &&
-                              isWeaponItem(inventory[combineSourceSlot]!.itemId)
-                            ) {
-                              const candidateId =
-                                inventory[combineSourceSlot]!.itemId;
-                              if (
-                                !canOperativeEquipWeapon(
-                                  operativeId,
-                                  candidateId,
-                                )
-                              ) {
-                                gameAudio.playErrorBuzz();
-                                setCombineSourceSlot(null);
-                                setStatusFeedback(
-                                  `OPERATIVE-LOCKED: ${getItemText(candidateId).name} cannot be equipped by ${OPERATIVE_SPECS[operativeId].name}.`,
-                                );
-                                return;
-                              }
-                              const msg =
-                                onEquipBackpackWeapon(combineSourceSlot);
-                              setCombineSourceSlot(null);
-                              setSelectedFocus({zone: 'holster', index: hIdx});
+                {/* FULL-WIDTH DESCRIPTION / COMBINE SELECTOR BOX */}
+                {combineSourceSlot !== null && combineSrcSlot ? (
+                  <div className="shrink-0 rounded-md border border-[#22D3EE] bg-[#0C121C] p-3 space-y-2">
+                    <div
+                      className="text-[12px] font-bold tracking-wider text-[#22D3EE]"
+                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                      {`COMBINE WITH ${cleanTxt(ITEM_REGISTRY[combineSrcSlot.itemId].name)}`}
+                    </div>
+                    {combineTargets.length === 0 ? (
+                      <p className="text-[14px] text-[#CBD5E1]">
+                        No compatible backpack item found for this item.
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-2">
+                        {combineTargets.slice(0, 2).map((ct) => (
+                          <button
+                            key={ct.idx}
+                            type="button"
+                            onClick={() => {
+                              const msg = onCombineSlots(combineSourceSlot, ct.idx);
                               setStatusFeedback(msg);
-                              return;
-                            }
-                            gameAudio.playCrispClick();
-                            setSelectedFocus({zone: 'holster', index: hIdx});
-                            setStatusFeedback(
-                              `Holster [${hIdx + 1}] is open. Select a weapon in your Field Backpack and click [USE / EQUIP].`,
-                            );
-                          }}
-                          style={{opacity: isInCombine ? 0.35 : 1}}
-                          className={`min-h-[68px] h-full rounded border p-1.5 flex flex-col items-center justify-center transition-colors ${
-                            isSel
-                              ? 'border-[#22D3EE] bg-[#0B1018]'
-                              : 'border-[#1E293B] bg-[#0B1018] hover:border-[#334155]'
-                          }`}>
-                          <span
-                            className="text-[11px] font-semibold text-[#94A3B8]"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            [{hIdx + 1}] {t('tactical.holsterTag')}
-                          </span>
-                          <span
-                            className="text-[11px] text-[#64748B]"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            {t('tactical.openSlotTag')}
-                          </span>
-                        </button>
-                      );
-                    }
-
-                    const wLoc = getItemText(wId);
-                    const isHolsterOpLocked = !canOperativeEquipWeapon(
-                      operativeId,
-                      wId,
-                    );
-                    const magTxt = isHolsterOpLocked
-                      ? t('tactical.lockedTag')
-                      : isFirearmWeapon(wId)
-                        ? `${weaponMags[wId] ?? 0}/${getEffectiveWeaponMagSize(wId, upgrades)}`
-                        : t('tactical.meleeTag');
-
-                    return (
-                      <button
-                        key={hIdx}
-                        type="button"
-                        onClick={() => {
-                          if (combineSourceSlot !== null) {
-                            if (
-                              isCompatibleHolster &&
-                              onCombineBackpackWithHolster
-                            ) {
-                              const msg = onCombineBackpackWithHolster(
-                                combineSourceSlot,
-                                hIdx,
-                              );
                               setCombineSourceSlot(null);
-                              setSelectedFocus({zone: 'holster', index: hIdx});
-                              setStatusFeedback(msg);
-                            } else {
-                              gameAudio.playErrorBuzz();
-                              setStatusFeedback(
-                                'Incompatible ammo or mod for this holstered weapon.',
-                              );
-                            }
-                            return;
-                          }
-                          if (isHolsterOpLocked) {
-                            gameAudio.playErrorBuzz();
-                            setSelectedFocus({zone: 'holster', index: hIdx});
-                            setStatusFeedback(
-                              `OPERATIVE-LOCKED: ${wLoc.name} cannot be drawn by ${OPERATIVE_SPECS[operativeId].name}.`,
-                            );
-                            return;
-                          }
-                          const msg = onSelectHolsterSlot(hIdx);
-                          setSelectedFocus({zone: 'holster', index: hIdx});
-                          setStatusFeedback(msg);
-                        }}
-                        style={{
-                          opacity:
-                            isInCombine && !isCompatibleHolster ? 0.35 : 1,
-                        }}
-                        className={`min-h-[68px] h-full rounded border p-1.5 flex flex-col items-center justify-between transition-all relative ${
-                          isCompatibleHolster || isSel
-                            ? 'border-[#22D3EE] bg-[#0B1018] shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                            : 'border-[#1E293B] bg-[#0B1018] hover:border-[#334155]'
-                        }`}>
-                        <div
-                          className="w-full flex items-center justify-between text-[11px] font-semibold px-0.5"
-                          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                          <span
-                            className={
-                              isCompatibleHolster || isSel
-                                ? 'text-[#22D3EE]'
-                                : 'text-[#94A3B8]'
-                            }>
-                            {isCompatibleHolster
-                              ? t('tactical.compatibleTag')
-                              : `[${hIdx + 1}]`}
-                          </span>
-                          <span
-                            className={
-                              isDrawn
-                                ? 'text-[#22D3EE] font-bold'
-                                : 'text-[#94A3B8]'
-                            }>
-                            {isDrawn ? t('tactical.drawnTag') : magTxt}
-                          </span>
-                        </div>
-                        <ProceduralItemIcon itemId={wId} size={22} />
-                        <span
-                          className="text-[11px] font-semibold whitespace-normal break-words leading-snug w-full text-center text-[#E2E8F0]"
-                          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                          {holsterPreview ?? wLoc.shortName}
-                        </span>
-                      </button>
-                    );
-                  })}
+                              setSelectedFocus({zone: 'backpack', index: ct.idx});
+                            }}
+                            className="flex-1 min-h-[48px] px-3 py-1.5 rounded bg-[#22D3EE] text-[#06090F] font-bold text-[13px]">
+                            {cleanTxt(
+                              `${getItemText(ct.slot!.itemId).shortName} ${ct.preview ?? ''}`,
+                            )}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 space-y-1">
+                    <p className="text-[14px] text-[#E2E8F0] leading-snug">
+                      {activeBagLoc
+                        ? cleanTxt(activeBagLoc.description)
+                        : 'Use the arrows above to inspect other slots in your tactical pack.'}
+                    </p>
+                    {statusFeedback && (
+                      <p className="text-[13px] font-bold text-[#22D3EE]">
+                        {cleanTxt(statusFeedback)}
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {/* FULL-WIDTH ACTION BUTTONS (>= 48px) */}
+                <div className="shrink-0 grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    disabled={!activeBagCanUse}
+                    onClick={() => {
+                      if (!activeBagSlot) return;
+                      setCombineSourceSlot(null);
+                      if (activeBagIsWeapon) {
+                        const msg = onEquipBackpackWeapon(activeSlotIdx);
+                        setStatusFeedback(msg);
+                      } else if (ITEM_REGISTRY[activeBagSlot.itemId].usable) {
+                        const isThrow = isThrowableItem(activeBagSlot.itemId);
+                        const msg = onUseSlot(activeSlotIdx);
+                        setStatusFeedback(msg);
+                        if (isThrow) onClose();
+                      }
+                    }}
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                    className="min-h-[48px] px-2 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 disabled:opacity-35 disabled:cursor-not-allowed text-[#06090F] font-bold text-[14px] tracking-wider">
+                    {activeBagActionLabel}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={combineSourceSlot === null && !activeBagSlot}
+                    onClick={() => {
+                      if (combineSourceSlot !== null) {
+                        gameAudio.playCrispClick();
+                        setCombineSourceSlot(null);
+                        setStatusFeedback('Combine canceled.');
+                        return;
+                      }
+                      if (activeBagSlot) {
+                        gameAudio.playCrispClick();
+                        setCombineSourceSlot(activeSlotIdx);
+                      }
+                    }}
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                    className={`min-h-[48px] px-2 rounded border font-bold text-[14px] tracking-wider disabled:opacity-35 ${
+                      combineSourceSlot !== null
+                        ? 'bg-[#22D3EE]/20 border-[#22D3EE] text-[#22D3EE]'
+                        : 'bg-[#0C121C] border-[#1E293B] text-[#F8FAFC]'
+                    }`}>
+                    {combineSourceSlot !== null ? 'CANCEL' : t('tactical.combineBtn')}
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!activeBagCanDiscard}
+                    onClick={() => {
+                      if (!activeBagSlot || !activeBagCanDiscard) return;
+                      const droppedName = ITEM_REGISTRY[activeBagSlot.itemId].name;
+                      onDiscardSlot(activeSlotIdx);
+                      setStatusFeedback(`Discarded ${droppedName}.`);
+                    }}
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                    className="min-h-[48px] px-2 rounded bg-[#0C121C] border border-[#1E293B] hover:border-[#EF4444] text-[#94A3B8] hover:text-[#EF4444] disabled:opacity-35 font-bold text-[14px] tracking-wider">
+                    {t('tactical.discardBtn')}
+                  </button>
                 </div>
               </div>
-            </div>
+            )}
 
-            {/* 5 TACTICAL BEAM OPTICS & GEAR LOADOUT TIERS (TIER 01..05) */}
-            {masteryState && onSelectOutfit && (() => {
-              const activeLoadoutTier = getTacticalLoadoutTier(
-                safeOutfitId,
-                operativeId,
-              );
-              return (
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded p-2 shrink-0">
+            {invViewIdx === 1 && (
+              /* VIEW 2/4: OPERATIVE RIG & HOLSTER SWITCHER */
+              <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                   <div
-                    className="flex items-center justify-between gap-2 text-[10.5px] font-semibold tracking-wider mb-1"
+                    className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    <span className="text-[#94A3B8]">
-                      TACTICAL BEAM OPTICS &amp; LOADOUT TIERS
+                    {`STATUS: ${healthWord} (${Math.round(hp)}/${maxHp} HP) • LIGHT ${battRounded}%`}
+                  </div>
+                  <div
+                    className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                    {cleanTxt(getOperativeText(operativeId).name)}
+                  </div>
+                </div>
+
+                {/* FULL-WIDTH OPERATIVE LIVE STAGE */}
+                <div className="w-full flex-1 min-h-[175px] rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center overflow-hidden">
+                  <OperativeLoadoutFigure
+                    operativeId={operativeId}
+                    outfitId="standard_issue"
+                    equippedWeapon={equippedWeapon}
+                    holsters={holsters}
+                    inventoryWeapons={inventory
+                      .filter((sl): sl is InventorySlot =>
+                        Boolean(sl && isWeaponItem(sl.itemId)),
+                      )
+                      .map((sl) => sl.itemId as WeaponItemId)}
+                    weaponMag={currentDrawnMag}
+                    maxMag={currentDrawnMax}
+                    hp={hp}
+                    maxHp={maxHp}
+                    infected={infected}
+                    hasHolsterStrap={upgrades.holsterStrapUnlocked}
+                    compactDossier
+                    transparentBackdrop
+                    dossierSize={{width: 170, height: 170}}
+                  />
+                </div>
+
+                {/* FOCUSED HOLSTER SLOT SWITCHER */}
+                <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="text-[12px] font-bold tracking-wider text-[#22D3EE]"
+                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                      {`HOLSTER ${safeHolsterIdx + 1} OF ${holsters.length}`}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      {activeLoadoutTier.hasCommendationBadge && (
-                        <span className="px-1.5 py-0.5 rounded border border-[#F59E0B] bg-[#F59E0B]/15 text-[#FEF08A] text-[9.5px] font-bold">
-                          0-SAVE COMMENDATION
-                        </span>
-                      )}
-                      {ngPlusBypassedByAegis ? (
-                        <span className="text-[#22D3EE]">AEGIS-00 BYPASS</span>
-                      ) : ngPlusEscalationActive ? (
-                        <span className="text-[#F59E0B] flex items-center gap-1">
-                          <Zap size={11} />
-                          NG+ ESCALATION
-                        </span>
-                      ) : (
-                        <span className="text-[#94A3B8]">BASELINE</span>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          setInvHolsterIdx(
+                            (prev) => (prev - 1 + holsters.length) % holsters.length,
+                          );
+                        }}
+                        className="min-h-[38px] min-w-[42px] rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
+                        &lt;
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          setInvHolsterIdx((prev) => (prev + 1) % holsters.length);
+                        }}
+                        className="min-h-[38px] min-w-[42px] rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
+                        &gt;
+                      </button>
                     </div>
                   </div>
-                  <div className="mb-1.5 px-2 py-1.5 rounded bg-[#06090F] border border-[#1E293B] space-y-0.5 text-[10.5px] whitespace-normal break-words leading-snug">
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <span
-                        className="font-bold text-[#22D3EE]"
-                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                        TIER 0{activeLoadoutTier.tierNumber} ·{' '}
-                        {activeLoadoutTier.tierCode} ·{' '}
-                        {activeLoadoutTier.tierTitle}
-                      </span>
-                      <span className="flex items-center gap-1 text-[10px] font-semibold" style={{color: activeLoadoutTier.flashlightGlowHex}}>
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{
-                            backgroundColor:
-                              activeLoadoutTier.flashlightGlowHex,
-                          }}
-                        />
-                        <span
-                          className="w-2 h-2 rounded-full"
-                          style={{backgroundColor: activeLoadoutTier.laserHex}}
-                        />
-                        <span>{activeLoadoutTier.opticsLabel}</span>
-                      </span>
-                    </div>
-                    <div className="text-[#F8FAFC] font-medium">
-                      GEAR: {activeLoadoutTier.startingGearName} · PERK:{' '}
-                      <span className="text-[#CBD5E1]">
-                        {activeLoadoutTier.utilityPerkLabel}
-                      </span>
-                    </div>
+                  <div className="text-[16px] font-bold text-[#F8FAFC]">
+                    {activeHolsterWeapon
+                      ? cleanTxt(getItemText(activeHolsterWeapon).name)
+                      : 'EMPTY HOLSTER'}
                   </div>
-                  <div className="grid grid-cols-5 gap-1.5">
-                    {OUTFIT_ORDER.map((oId) => {
-                      const tTier = getTacticalLoadoutTier(oId, operativeId);
-                      const unlocked = isOutfitUnlocked(oId, masteryState);
-                      const isActive = safeOutfitId === oId;
-                      return (
-                        <button
-                          key={oId}
-                          type="button"
-                          onClick={() => {
-                            if (!unlocked) {
-                              gameAudio.playErrorBuzz();
-                              setStatusFeedback(
-                                `SEALED: ${tTier.unlockChallenge}`,
-                              );
-                              return;
-                            }
-                            const msg = onSelectOutfit(oId);
-                            setStatusFeedback(msg);
-                          }}
-                          title={
-                            unlocked
-                              ? `TIER 0${tTier.tierNumber} ${tTier.tierCode} ${tTier.tierTitle}: ${tTier.opticsLabel}`
-                              : `SEALED — ${tTier.unlockChallenge}`
-                          }
-                          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                          className={`min-h-[38px] px-1 py-1 rounded border text-[10px] font-semibold flex flex-col items-center justify-center leading-tight transition-colors ${
-                            isActive
-                              ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#F8FAFC]'
-                              : unlocked
-                                ? 'bg-[#0B1018] border-[#1E293B] text-[#CBD5E1] hover:border-[#334155]'
-                                : 'bg-[#0B1018] border-[#1E293B] text-[#94A3B8] opacity-75'
-                          }`}>
-                          <span className="flex items-center gap-1">
-                            <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{
-                                backgroundColor: tTier.flashlightGlowHex,
-                              }}
-                            />
-                            <span
-                              className={
-                                isActive ? 'text-[#22D3EE]' : 'text-[#94A3B8]'
-                              }>
-                              TIER 0{tTier.tierNumber}
-                            </span>
-                            {!unlocked && <HudMiniIcon kind="lock" size={9} />}
-                          </span>
-                          <span className="whitespace-normal break-words leading-snug w-full text-center text-[#F8FAFC]">
-                            {tTier.tierCode}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* LIVE OPERATIVE STAT, FLASHLIGHT OPTICS & CREDENTIAL POUCH */}
-            <div className="bg-[#0B1018] border border-[#1E293B] rounded p-2 shrink-0">
-              <div
-                className="flex items-center justify-between text-[11px] font-semibold tracking-wider text-[#94A3B8] mb-1.5"
-                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                <span>{t('tactical.liveStatsTitle')}</span>
-                <span className="text-[#CBD5E1]">
-                  {spec.scenarioCode} • {healthWord}
-                </span>
-              </div>
-              <div className="grid grid-cols-5 gap-1.5 mb-2">
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1">
-                  <div
-                    className="text-[10.5px] text-[#94A3B8] whitespace-normal break-words leading-tight"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {t('tactical.maxHpLabel')}
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-[#F8FAFC]"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {Math.ceil(hp)}/{maxHp}
-                  </div>
-                </div>
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1">
-                  <div
-                    className="text-[10.5px] text-[#94A3B8] whitespace-normal break-words leading-tight"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {t('tactical.firearmLabel')}
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-[#F8FAFC]"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {firearmDeltaPct >= 0
-                      ? `+${firearmDeltaPct}%`
-                      : `${firearmDeltaPct}%`}
-                  </div>
-                </div>
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1">
-                  <div
-                    className="text-[10.5px] text-[#94A3B8] whitespace-normal break-words leading-tight"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {t('tactical.herbHealLabel')}
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-[#F8FAFC]"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {healDeltaPct > 0 ? `+${healDeltaPct}%` : 'BASE'}
-                  </div>
-                </div>
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1">
-                  <div
-                    className="text-[10.5px] text-[#94A3B8] whitespace-normal break-words leading-tight"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {t('tactical.holstersLabel')}
-                  </div>
-                  <div
-                    className="text-[13px] font-bold text-[#F8FAFC]"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {effectiveStats.unlockedHolsterSlots}/4
-                  </div>
-                </div>
-                <div className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1">
-                  <div
-                    className="text-[10.5px] text-[#94A3B8] whitespace-normal break-words leading-tight"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {flashlightLensCracked
-                      ? t('tactical.crackedLabel')
-                      : t('tactical.batteryLabel')}
-                  </div>
-                  <div
-                    className={`text-[13px] font-bold ${
-                      battRounded <= 0 ? 'text-[#EF4444]' : 'text-[#F8FAFC]'
-                    }`}
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    {battRounded}%
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#1E293B]">
-                {ownedKeyItems.map((kId) => {
-                  const isKeySel =
-                    selectedFocus.zone === 'gear' &&
-                    selectedFocus.itemId === kId;
-                  return (
+                  <div className="grid grid-cols-2 gap-2">
                     <button
-                      key={kId}
                       type="button"
+                      disabled={!activeHolsterWeapon}
                       onClick={() => {
-                        gameAudio.playCrispClick();
-                        setSelectedFocus({zone: 'gear', itemId: kId});
+                        if (!activeHolsterWeapon) return;
+                        const msg = onSelectHolsterSlot(safeHolsterIdx);
+                        setStatusFeedback(msg);
                       }}
-                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                      className={`px-2 py-0.5 rounded bg-[#0B1018] border flex items-center gap-1.5 text-[11px] font-semibold transition-colors ${
-                        isKeySel
-                          ? 'border-[#22D3EE] text-[#22D3EE]'
-                          : 'border-[#1E293B] text-[#E2E8F0] hover:border-[#334155]'
-                      }`}>
-                      <ProceduralItemIcon itemId={kId} size={14} />
-                      <span>{getItemText(kId).shortName}</span>
+                      className="min-h-[48px] rounded bg-[#22D3EE] disabled:opacity-35 text-[#06090F] font-bold text-[14px]">
+                      {`${t('tactical.drawBtn')} [${safeHolsterIdx + 1}]`}
                     </button>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* RIGHT ZONE — FIELD BACKPACK & SHARED-RESOURCE CRAFTING MATRIX */}
-          <div className="lg:col-span-6 flex flex-col min-h-0 h-full overflow-hidden">
-            <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setRigSubTab('BACKPACK');
-                  }}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                  className={`min-h-[36px] px-3 py-1 rounded border text-[14px] font-bold tracking-wider transition-colors ${
-                    rigSubTab === 'BACKPACK'
-                      ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                      : 'bg-[#0B1018] text-[#94A3B8] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]'
-                  }`}>
-                  {t('tactical.backpackTab')} ({occupiedCount}/{inventory.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setCombineSourceSlot(null);
-                    setRigSubTab('CRAFTING');
-                  }}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                  className={`min-h-[36px] px-3 py-1 rounded border text-[14px] font-bold tracking-wider transition-colors flex items-center gap-1 ${
-                    rigSubTab === 'CRAFTING'
-                      ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                      : 'bg-[#0B1018] text-[#94A3B8] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]'
-                  }`}>
-                  <span>{t('tactical.craftingTab')}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setCombineSourceSlot(null);
-                    setRigSubTab('COMMS_LOG');
-                  }}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                  className={`min-h-[36px] px-3 py-1 rounded border text-[14px] font-bold tracking-wider transition-colors flex items-center gap-1.5 ${
-                    rigSubTab === 'COMMS_LOG'
-                      ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
-                      : 'bg-[#0B1018] text-[#94A3B8] border-[#1E293B] hover:border-[#334155] hover:text-[#F8FAFC]'
-                  }`}>
-                  <Activity size={13} />
-                  <span>
-                    {t('tactical.commsLogTab')} ({commsLog.length})
-                  </span>
-                </button>
-                {upgrades.pouchCount > 0 && (
-                  <span
-                    className="hidden sm:inline px-2 py-0.5 rounded bg-[#0B1018] border border-[#1E293B] text-[11px] font-semibold text-[#94A3B8]"
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                    +{upgrades.pouchCount * 2} POUCH
-                  </span>
-                )}
-              </div>
-              <span
-                className="text-[11px] text-[#94A3B8]"
-                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                {detoxBoostSec > 0 ? (
-                  <span className="text-[#22D3EE] font-semibold">
-                    DETOX SHIELD ({Math.ceil(detoxBoostSec)}s)
-                  </span>
-                ) : toxic ? (
-                  <span className="text-[#EF4444] font-semibold">
-                    STATUS: TOXIC
-                  </span>
-                ) : poisoned ? (
-                  <span className="text-[#F59E0B] font-semibold">
-                    STATUS: ACID
-                  </span>
-                ) : infected ? (
-                  <span className="text-[#F59E0B] font-semibold">
-                    STATUS: INFECTED
-                  </span>
-                ) : currentRoomId.startsWith('ext_') ? (
-                  `DECOYS: ${decoys} • EXTRACTION ARENA`
-                ) : (
-                  `DECOYS: ${decoys} • PEDESTAL: ${statueSolved ? 3 : socketedEmblems.length}/3`
-                )}
-              </span>
-            </div>
-
-            {rigSubTab === 'COMMS_LOG' ? (
-              <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-                <div
-                  className="shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px]"
-                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  <span className="font-bold tracking-wider text-[#F8FAFC]">
-                    {t('tactical.radioLogHeader')}
-                  </span>
-                  <span className="font-semibold text-[#94A3B8]">
-                    {commsLog.length} / 12 {t('tactical.receivedSuffix')}
-                  </span>
-                </div>
-
-                <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 space-y-2">
-                  {commsLog.length === 0 ? (
-                    <div className="rounded border border-[#1E293B] bg-[#0B1018] p-5 text-center text-[13px] text-[#94A3B8] leading-relaxed">
-                      {t('tactical.noRadioYet')}
-                    </div>
-                  ) : (
-                    commsLog.map((entry) => (
-                      <div
-                        key={entry.id}
-                        className="rounded border border-[#1E293B] bg-[#0B1018] p-3 space-y-2">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-wrap items-center gap-2 min-w-0">
-                            <span
-                              className="px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[11px] font-bold tracking-wider text-[#94A3B8]"
-                              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                              {entry.id}
-                            </span>
-                            <span
-                              className="text-[15px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-snug"
-                              style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-                              {sanitizeDialogueAndHudText(entry.title)} •{' '}
-                              {sanitizeDialogueAndHudText(entry.zone)}
-                            </span>
-                          </div>
-
-                          <span
-                            className="px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[11px] font-semibold text-[#94A3B8] shrink-0"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            {sanitizeDialogueAndHudText(entry.facilityClock)}
-                          </span>
-                        </div>
-
-                        <p className="text-[13px] text-[#E2E8F0] leading-relaxed bg-[#06090F] border border-[#1E293B] rounded p-2.5">
-                          &ldquo;
-                          {sanitizeDialogueAndHudText(entry.script)}
-                          &rdquo;
-                        </p>
-
-                        <div className="flex items-center justify-between gap-2 pt-0.5">
-                          <span
-                            className="text-[11px] font-semibold tracking-wider text-[#94A3B8]"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            CHANNEL: 94.8 MHz • TIER 2 RADIO
-                          </span>
-                          {onReplayCommsEntry && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                gameAudio.playCrispClick();
-                                onReplayCommsEntry(entry);
-                                setStatusFeedback(
-                                  sanitizeDialogueAndHudText(
-                                    `REPLAYING ${entry.id} (${entry.facilityClock})`,
-                                  ),
-                                );
-                              }}
-                              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                              className="min-h-[38px] px-3 py-1 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] font-bold text-[11px] tracking-wider flex items-center gap-1.5">
-                              <Volume2 size={13} />
-                              <span>{t('tactical.replayAudioBtn')}</span>
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-
-                {statusFeedback && (
-                  <div className="shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-3 py-2 text-[13px] font-semibold text-[#22D3EE]">
-                    &gt; {sanitizeDialogueAndHudText(statusFeedback)}
+                    <button
+                      type="button"
+                      disabled={!activeHolsterWeapon}
+                      onClick={() => {
+                        if (!activeHolsterWeapon) return;
+                        const msg = onUnequipHolsterSlot(safeHolsterIdx);
+                        setStatusFeedback(msg);
+                      }}
+                      className="min-h-[48px] rounded bg-[#06090F] border border-[#1E293B] disabled:opacity-35 text-[#F8FAFC] font-bold text-[14px]">
+                      {t('tactical.unequipBtn')}
+                    </button>
                   </div>
-                )}
+                </div>
               </div>
-            ) : rigSubTab === 'CRAFTING' ? (
+            )}
+
+            {invViewIdx === 2 &&
+              activeRecipe &&
               (() => {
                 const inSafeRoom = Boolean(
                   (FACILITY_ROOMS[currentRoomId]?.isSafeRoom &&
                     currentRoomId !== 'b2_elevator') ||
                     isInDevSafeRoomAlcove(currentRoomId, playerX, playerY),
                 );
-                const matIds = [
-                  'green_herb',
-                  'blue_herb',
-                  'chem_fluid',
-                  'scrap_metal',
-                ] as const;
+                const craftable = canCraftFieldRecipe(activeRecipe, inventory);
+                const liveDur = computeFieldCraftDuration(
+                  activeRecipe,
+                  operativeId,
+                  inSafeRoom,
+                );
+                const liveYield = getFieldCraftYield(
+                  activeRecipe,
+                  operativeId,
+                  difficulty,
+                );
+                const recLoc = getRecipeText(activeRecipe.id);
+                const iconItemId: ItemId =
+                  activeRecipe.resultItemId === 'decoy_pair'
+                    ? 'glass_bottle'
+                    : activeRecipe.resultItemId;
 
                 return (
-                  <div className="flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-                    {/* 4 SHARED BASE INGREDIENTS SCARCITY STRIP */}
-                    <div className="shrink-0 grid grid-cols-4 gap-2">
-                      {matIds.map((mId) => {
-                        const qty = countItemInSlots(inventory, mId);
-                        const mLoc = getItemText(mId);
-                        return (
-                          <div
-                            key={mId}
-                            className="bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1.5 flex items-center gap-2">
-                            <ProceduralItemIcon itemId={mId} size={22} />
-                            <div className="min-w-0 leading-tight">
-                              <div
-                                className="text-[11px] font-semibold truncate text-[#94A3B8]"
-                                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                                {mLoc.shortName}
-                              </div>
-                              <div
-                                className={`text-[13px] font-bold ${
-                                  qty > 0 ? 'text-[#F8FAFC]' : 'text-[#64748B]'
-                                }`}
-                                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                                x{qty}
-                              </div>
-                            </div>
-                          </div>
-                        );
-                      })}
+                  /* VIEW 3/4: ONE RECIPE AT A TIME (IMAGE 2 BLUEPRINT) */
+                  <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                    <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <div
+                          className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                          style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                          {`RECIPE ${safeCraftIdx + 1} OF ${FIELD_CRAFT_RECIPES.length} • ${liveDur.toFixed(1)}s`}
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              gameAudio.playCrispClick();
+                              setInvCraftIdx(
+                                (prev) =>
+                                  (prev - 1 + FIELD_CRAFT_RECIPES.length) %
+                                  FIELD_CRAFT_RECIPES.length,
+                              );
+                            }}
+                            className="min-h-[38px] min-w-[44px] rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                            &lt;
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              gameAudio.playCrispClick();
+                              setInvCraftIdx(
+                                (prev) => (prev + 1) % FIELD_CRAFT_RECIPES.length,
+                              );
+                            }}
+                            className="min-h-[38px] min-w-[44px] rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                            &gt;
+                          </button>
+                        </div>
+                      </div>
+
+                      <div
+                        className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
+                        style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                        {cleanTxt(
+                          `${recLoc.name}${liveYield > 1 ? ` x${liveYield}` : ''}`,
+                        )}
+                      </div>
+
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded border text-[12px] font-bold ${
+                          craftable
+                            ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                            : 'bg-[#0C121C] border-[#F59E0B]/60 text-[#F59E0B]'
+                        }`}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                        {craftable ? t('tactical.readyBadge') : t('tactical.missingBadge')}
+                      </span>
                     </div>
 
-                    {/* LIVE SPEED & CHARACTER PASSIVE BANNER */}
+                    <div className="w-full flex-1 min-h-[145px] rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center">
+                      <ProceduralItemIcon itemId={iconItemId} size={86} />
+                    </div>
+
+                    <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2">
+                      <p className="text-[14px] text-[#E2E8F0] leading-snug">
+                        {cleanTxt(recLoc.effectSummary)}
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeRecipe.ingredients.map((req) => {
+                          const have = countItemInSlots(inventory, req.itemId);
+                          const ok = have >= req.qty;
+                          return (
+                            <span
+                              key={req.itemId}
+                              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                              className={`px-2.5 py-1 rounded border text-[12px] font-bold ${
+                                ok
+                                  ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                                  : 'bg-[#06090F] border-[#1E293B] text-[#94A3B8]'
+                              }`}>
+                              {cleanTxt(
+                                `${req.qty}x ${getItemText(req.itemId).shortName} (${have}/${req.qty})`,
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      disabled={!craftable || !onStartFieldCraft}
+                      onClick={() => {
+                        if (!onStartFieldCraft) return;
+                        const msg = onStartFieldCraft(activeRecipe.id);
+                        if (msg) setStatusFeedback(msg);
+                      }}
+                      style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                      className="shrink-0 w-full min-h-[52px] rounded-md bg-[#22D3EE] hover:bg-[#22D3EE]/90 disabled:opacity-35 disabled:cursor-not-allowed text-[#06090F] font-black text-[15px] tracking-wider">
+                      {t('tactical.craftBtn')}
+                    </button>
+                  </div>
+                );
+              })()}
+
+            {invViewIdx === 3 && (
+              /* VIEW 4/4: ONE RADIO LOG AT A TIME */
+              <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                  <div className="flex items-center justify-between gap-2">
                     <div
-                      className="shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                      <span className="font-semibold text-[#CBD5E1]">
-                        {inSafeRoom
-                          ? t('tactical.safeRoomWorkbenchBanner')
-                          : t('tactical.liveCorridorAssemblyBanner')}
-                      </span>
-                      <span className="text-[#94A3B8] font-semibold">
-                        {operativeId === 'vance'
-                          ? 'MARCUS: 25% FASTER AMMO/SNARE • +2 9MM'
-                          : 'ELENA: 25% FASTER MED/CRYO • +1 CELL'}
-                      </span>
+                      {`94.8 MHZ RADIO LOG • ${commsLog.length > 0 ? `${safeCommsIdx + 1} / ${commsLog.length}` : '0 / 12'}`}
                     </div>
-
-                    {/* 7 COMPETING FIELD RECIPES */}
-                    <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 space-y-2">
-                      {FIELD_CRAFT_RECIPES.map((recipe) => {
-                        const craftable = canCraftFieldRecipe(recipe, inventory);
-                        const liveDur = computeFieldCraftDuration(
-                          recipe,
-                          operativeId,
-                          inSafeRoom,
-                        );
-                        const liveYield = getFieldCraftYield(
-                          recipe,
-                          operativeId,
-                          difficulty,
-                        );
-                        const isFavored = recipe.favoredBy === operativeId;
-                        const recLoc = getRecipeText(recipe.id);
-                        const iconItemId: ItemId =
-                          recipe.resultItemId === 'decoy_pair'
-                            ? 'glass_bottle'
-                            : recipe.resultItemId;
-
-                        return (
-                          <div
-                            key={recipe.id}
-                            className={`rounded border p-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition-colors bg-[#0B1018] ${
-                              craftable
-                                ? 'border-[#1E293B]'
-                                : 'border-[#1E293B] opacity-75'
-                            }`}>
-                            <div className="flex items-start gap-2.5 min-w-0 flex-1">
-                              <ProceduralItemIcon itemId={iconItemId} size={32} />
-                              <div className="min-w-0 flex-1">
-                                <div className="flex flex-wrap items-center gap-1.5">
-                                  <span
-                                    className="text-[15px] font-bold tracking-wide text-[#F8FAFC]"
-                                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-                                    {recLoc.name}
-                                    {liveYield > 1 ? ` x${liveYield}` : ''}
-                                  </span>
-                                  <span
-                                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                                    className={`px-2 py-0.5 rounded text-[11px] font-semibold border ${
-                                      craftable
-                                        ? 'bg-[#22D3EE]/10 border-[#22D3EE] text-[#22D3EE]'
-                                        : 'bg-[#06090F] border-[#1E293B] text-[#64748B]'
-                                    }`}>
-                                    {craftable
-                                      ? t('tactical.readyBadge')
-                                      : t('tactical.missingBadge')}
-                                  </span>
-                                  <span
-                                    className="px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[11px] font-semibold text-[#94A3B8]"
-                                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                                    {liveDur.toFixed(2).replace(/\.00$/, '')}s
-                                    {inSafeRoom ? ' (2x)' : ''}
-                                    {isFavored ? ' (-25%)' : ''}
-                                  </span>
-                                </div>
-                                <div className="text-[13px] text-[#CBD5E1] leading-snug mt-0.5">
-                                  {recLoc.effectSummary}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                  {recipe.ingredients.map((req) => {
-                                    const have = countItemInSlots(
-                                      inventory,
-                                      req.itemId,
-                                    );
-                                    const ok = have >= req.qty;
-                                    return (
-                                      <span
-                                        key={req.itemId}
-                                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                                        className={`px-2 py-0.5 rounded border text-[11px] font-semibold ${
-                                          ok
-                                            ? 'bg-[#06090F] border-[#1E293B] text-[#E2E8F0]'
-                                            : 'bg-[#06090F] border-[#1E293B] text-[#64748B]'
-                                        }`}>
-                                        {req.qty}x{' '}
-                                        {getItemText(req.itemId).shortName} (
-                                        {have}/{req.qty})
-                                      </span>
-                                    );
-                                  })}
-                                </div>
-                              </div>
-                            </div>
-
-                            <button
-                              type="button"
-                              disabled={!craftable || !onStartFieldCraft}
-                              onClick={() => {
-                                if (!onStartFieldCraft) return;
-                                const msg = onStartFieldCraft(recipe.id);
-                                if (msg) setStatusFeedback(msg);
-                              }}
-                              style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                              className="min-w-[88px] min-h-[40px] px-3 py-1.5 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 disabled:bg-[#0B1018] disabled:border disabled:border-[#1E293B] disabled:text-[#64748B] disabled:cursor-not-allowed text-[#06090F] font-bold text-[13px] tracking-wider shrink-0">
-                              {t('tactical.craftBtn')}
-                            </button>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {statusFeedback && (
-                      <div className="shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-3 py-2 text-[13px] font-semibold text-[#22D3EE]">
-                        &gt; {statusFeedback}
+                    {commsLog.length > 1 && (
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            gameAudio.playCrispClick();
+                            setInvCommsIdx(
+                              (prev) => (prev - 1 + commsLog.length) % commsLog.length,
+                            );
+                          }}
+                          className="min-h-[38px] min-w-[44px] rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                          &lt;
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            gameAudio.playCrispClick();
+                            setInvCommsIdx((prev) => (prev + 1) % commsLog.length);
+                          }}
+                          className="min-h-[38px] min-w-[44px] rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold">
+                          &gt;
+                        </button>
                       </div>
                     )}
                   </div>
-                );
-              })()
-            ) : (
-              <>
-            {combineSourceSlot !== null && combineSrcSlot && (
-              <div className="shrink-0 mb-2 px-3 py-1.5 rounded bg-[#0B1018] border border-[#22D3EE] text-[13px] text-[#E2E8F0] flex items-center justify-between gap-2">
-                <span className="whitespace-normal break-words leading-snug">
-                  <strong className="text-[#22D3EE]">SMART COMBINE:</strong>{' '}
-                  Click any highlighted{' '}
-                  <strong className="text-[#22D3EE]">COMPATIBLE</strong>{' '}
-                  slot, Holster, or TAC-LIGHT for{' '}
-                  <strong>{ITEM_REGISTRY[combineSrcSlot.itemId].name}</strong>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setCombineSourceSlot(null)}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                  className="px-2.5 py-1 rounded bg-[#0B1018] border border-[#1E293B] hover:border-[#334155] text-[#E2E8F0] text-[11px] font-bold shrink-0">
-                  CANCEL
-                </button>
+                  <div
+                    className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                    {activeCommsEntry
+                      ? cleanTxt(`${activeCommsEntry.title} • ${activeCommsEntry.zone}`)
+                      : 'NO TRANSMISSIONS LOGGED'}
+                  </div>
+                </div>
+
+                {activeCommsEntry ? (
+                  <>
+                    <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-4 flex flex-col justify-center gap-2">
+                      <div
+                        className="text-[12px] font-bold text-[#94A3B8]"
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                        {cleanTxt(`${activeCommsEntry.id} • ${activeCommsEntry.facilityClock}`)}
+                      </div>
+                      <p className="text-[15px] text-[#F8FAFC] leading-relaxed">
+                        &ldquo;{sanitizeDialogueAndHudText(activeCommsEntry.script)}&rdquo;
+                      </p>
+                    </div>
+                    {onReplayCommsEntry && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          gameAudio.playCrispClick();
+                          onReplayCommsEntry(activeCommsEntry);
+                        }}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                        className="shrink-0 w-full min-h-[52px] rounded-md bg-[#22D3EE] text-[#06090F] font-black text-[15px] tracking-wider flex items-center justify-center gap-2">
+                        <Volume2 size={17} />
+                        <span>{t('tactical.replayAudioBtn')}</span>
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="flex-1 min-h-0 rounded-md border border-dashed border-[#1E293B] bg-[#04070D] p-5 flex items-center justify-center text-center text-[14px] text-[#94A3B8]">
+                    {t('tactical.noRadioYet')}
+                  </div>
+                )}
               </div>
             )}
+          </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll pr-0.5 touch-auto grid grid-cols-3 grid-cols-1 gap-2 content-start">
-              {inventory.map((slot, idx) => {
-                const isSelected =
-                  selectedFocus.zone === 'backpack' &&
-                  selectedFocus.index === idx;
-                const isCombineSrc = combineSourceSlot === idx;
-                const combinePreview = getBackpackCombinePreview(idx);
-                const isCompatibleSlot = Boolean(combinePreview);
-                const isInCombine = combineSourceSlot !== null;
-                const isNewlyUnlocked =
-                  pouchHighlightCount > 0 &&
-                  idx >= inventory.length - pouchHighlightCount;
-                const isOpLockedWeapon = Boolean(
-                  slot &&
-                    isWeaponItem(slot.itemId) &&
-                    !canOperativeEquipWeapon(operativeId, slot.itemId),
-                );
-
-                return (
-                  <button
-                    key={idx}
-                    type="button"
-                    onClick={() => {
-                      if (combineSourceSlot !== null) {
-                        if (combineSourceSlot === idx) {
-                          setCombineSourceSlot(null);
-                          return;
-                        }
-                        if (!isCompatibleSlot) {
-                          gameAudio.playErrorBuzz();
-                          setStatusFeedback(
-                            'Incompatible slot — select a highlighted COMPATIBLE slot, Holster, or TAC-LIGHT.',
-                          );
-                          return;
-                        }
-                        const msg = onCombineSlots(combineSourceSlot, idx);
-                        setStatusFeedback(msg);
-                        setCombineSourceSlot(null);
-                        setSelectedFocus({zone: 'backpack', index: idx});
-                      } else {
-                        gameAudio.playCrispClick();
-                        setSelectedFocus({zone: 'backpack', index: idx});
-                        setStatusFeedback('');
-                      }
-                    }}
-                    style={{
-                      opacity:
-                        isInCombine && !isCombineSrc && !isCompatibleSlot
-                          ? 0.35
-                          : 1,
-                    }}
-                    className={`min-h-[86px] rounded border transition-all flex items-center justify-center relative ${
-                      isCombineSrc || isCompatibleSlot || isNewlyUnlocked || isSelected
-                        ? 'border-[#22D3EE] bg-[#0B1018] shadow-[0_0_12px_rgba(34,211,238,0.2)]'
-                        : 'border-[#1E293B] bg-[#0B1018] hover:border-[#334155]'
-                    }`}>
-                    {isCompatibleSlot && (
-                      <span
-                        className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-[#22D3EE] text-[#06090F] text-[11px] leading-none font-bold tracking-wider"
-                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                        {t('tactical.compatibleTag')}
-                      </span>
-                    )}
-                    {!isCompatibleSlot && isOpLockedWeapon && (
-                      <span
-                        className="absolute top-1 left-1 z-10 px-1.5 py-0.5 rounded bg-[#EF4444]/20 border border-[#EF4444] text-[#EF4444] text-[9.5px] leading-none font-bold tracking-wider"
-                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                        {t('tactical.lockedTag')}
-                      </span>
-                    )}
-                    {renderSlotItemIcon(slot)}
-                    {combinePreview && (
-                      <span
-                        className="absolute bottom-1 inset-x-1 z-10 px-1.5 py-0.5 rounded bg-[#06090F]/95 border border-[#22D3EE] text-[#22D3EE] text-[11px] font-semibold whitespace-normal break-words leading-snug text-center"
-                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                        {combinePreview}
-                      </span>
-                    )}
-                  </button>
-                );
-              })}
+          {/* BOTTOM INVENTORY VIEW SWITCHER (< PREV | 1 / 4 VIEW | NEXT >) */}
+          <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+            <button
+              type="button"
+              data-testid="inv-view-prev"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setCombineSourceSlot(null);
+                setInvViewIdx((prev) => (prev - 1 + 4) % 4);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              PREV
+            </button>
+            <div
+              className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE] uppercase"
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+              {`${invViewIdx + 1} / 4 ${INV_VIEW_LABELS[invViewIdx]}`}
             </div>
-
-            {/* DEDICATED ERGONOMIC ACTION BAR DIRECTLY UNDERNEATH FIELD BACKPACK GRID */}
-            <div className="shrink-0 mt-2 bg-[#0B1018] border border-[#1E293B] rounded px-2.5 py-2 flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={!canPrimaryUseOrEquip}
-                onClick={() => {
-                  setCombineSourceSlot(null);
-                  if (
-                    selectedFocus.zone === 'holster' &&
-                    holsters[selectedFocus.index]
-                  ) {
-                    const hWep = holsters[selectedFocus.index]!;
-                    if (!canOperativeEquipWeapon(operativeId, hWep)) {
-                      gameAudio.playErrorBuzz();
-                      setStatusFeedback(
-                        `OPERATIVE-LOCKED: ${getItemText(hWep).name} cannot be equipped by ${OPERATIVE_SPECS[operativeId].name}.`,
-                      );
-                      return;
-                    }
-                    const msg = onSelectHolsterSlot(selectedFocus.index);
-                    setStatusFeedback(msg);
-                    return;
-                  }
-                  if (
-                    selectedFocus.zone === 'backpack' &&
-                    selectedBackpackSlot
-                  ) {
-                    if (isWeaponItem(selectedBackpackSlot.itemId)) {
-                      if (
-                        !canOperativeEquipWeapon(
-                          operativeId,
-                          selectedBackpackSlot.itemId,
-                        )
-                      ) {
-                        gameAudio.playErrorBuzz();
-                        setStatusFeedback(
-                          `OPERATIVE-LOCKED: ${getItemText(selectedBackpackSlot.itemId).name} cannot be equipped by ${OPERATIVE_SPECS[operativeId].name}.`,
-                        );
-                        return;
-                      }
-                      const msg = onEquipBackpackWeapon(selectedFocus.index);
-                      setStatusFeedback(msg);
-                    } else if (
-                      ITEM_REGISTRY[selectedBackpackSlot.itemId].usable
-                    ) {
-                      const isThrow = isThrowableItem(
-                        selectedBackpackSlot.itemId,
-                      );
-                      const msg = onUseSlot(selectedFocus.index);
-                      setStatusFeedback(msg);
-                      if (isThrow) onClose();
-                    }
-                  }
-                }}
-                style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                className="flex-1 min-w-[120px] min-h-[40px] px-3 py-1 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] disabled:opacity-35 disabled:cursor-not-allowed text-[#06090F] font-bold text-[14px] tracking-wider transition-colors">
-                {primaryActionLabel}
-              </button>
-
-              <button
-                type="button"
-                disabled={
-                  combineSourceSlot === null &&
-                  !(selectedFocus.zone === 'backpack' && selectedBackpackSlot)
-                }
-                onClick={() => {
-                  if (combineSourceSlot !== null) {
-                    gameAudio.playCrispClick();
-                    setCombineSourceSlot(null);
-                    setStatusFeedback('Smart Combine canceled.');
-                    return;
-                  }
-                  if (
-                    selectedFocus.zone === 'backpack' &&
-                    selectedBackpackSlot
-                  ) {
-                    gameAudio.playCrispClick();
-                    setCombineSourceSlot(selectedFocus.index);
-                    setStatusFeedback(
-                      'Smart Combine active: click any highlighted COMPATIBLE slot, On-Body Holster, or TAC-LIGHT!',
-                    );
-                  }
-                }}
-                style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                className={`flex-1 min-w-[110px] min-h-[40px] px-3 py-1 rounded border font-bold text-[13px] tracking-wider transition-colors disabled:opacity-35 disabled:cursor-not-allowed ${
-                  combineSourceSlot !== null
-                    ? 'bg-[#22D3EE]/15 text-[#22D3EE] border-[#22D3EE]'
-                    : 'bg-[#0B1018] hover:border-[#334155] border-[#1E293B] text-[#E2E8F0]'
-                }`}>
-                {combineSourceSlot !== null
-                  ? t('tactical.cancelCombineBtn')
-                  : t('tactical.combineBtn')}
-              </button>
-
-              {selectedFocus.zone === 'holster' &&
-                holsters[selectedFocus.index] === 'grenade_launcher' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const msg = onToggleLauncherAmmoMode();
-                      setStatusFeedback(msg);
-                    }}
-                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                    className="min-h-[40px] px-3 py-1 rounded bg-[#0B1018] hover:border-[#334155] border border-[#1E293B] text-[#E2E8F0] font-semibold text-[11px] tracking-wider">
-                    40MM: {launcherAmmoMode.toUpperCase()}
-                  </button>
-                )}
-
-              <button
-                type="button"
-                disabled={!canDiscardOrUnequip}
-                onClick={() => {
-                  setCombineSourceSlot(null);
-                  if (
-                    selectedFocus.zone === 'holster' &&
-                    holsters[selectedFocus.index]
-                  ) {
-                    const msg = onUnequipHolsterSlot(selectedFocus.index);
-                    setStatusFeedback(msg);
-                    return;
-                  }
-                  if (
-                    selectedFocus.zone === 'backpack' &&
-                    selectedBackpackSlot &&
-                    ITEM_REGISTRY[selectedBackpackSlot.itemId].discardable
-                  ) {
-                    const droppedName =
-                      ITEM_REGISTRY[selectedBackpackSlot.itemId].name;
-                    onDiscardSlot(selectedFocus.index);
-                    setStatusFeedback(`Discarded ${droppedName}.`);
-                  }
-                }}
-                style={{fontFamily: DESIGN_TOKENS.fonts.display}}
-                className="flex-1 min-w-[100px] min-h-[40px] px-3 py-1 rounded bg-[#0B1018] border border-[#1E293B] text-[#94A3B8] hover:border-[#EF4444] hover:text-[#EF4444] hover:bg-[#EF4444]/10 disabled:opacity-35 disabled:cursor-not-allowed font-bold text-[13px] tracking-wider transition-colors">
-                {selectedFocus.zone === 'holster' &&
-                holsters[selectedFocus.index]
-                  ? t('tactical.unequipBtn')
-                  : t('tactical.discardBtn')}
-              </button>
-            </div>
-
-            <div className="shrink-0 bg-[#0B1018] border border-[#1E293B] rounded p-2.5 mt-2 min-h-[76px]">
-              {inspectedMeta ? (
-                <>
-                  <div className="flex items-center justify-between gap-2 mb-1">
-                    <span
-                      className="text-[15px] font-bold tracking-wider text-[#F8FAFC]"
-                      style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-                      {getItemText(inspectedMeta.id).name}
-                    </span>
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      {isWeaponItem(inspectedMeta.id) &&
-                        !canOperativeEquipWeapon(
-                          operativeId,
-                          inspectedMeta.id,
-                        ) && (
-                          <span
-                            className="text-[10px] uppercase px-2 py-0.5 rounded bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] font-bold"
-                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                            OPERATIVE-LOCKED
-                          </span>
-                        )}
-                      <span
-                        className="text-[11px] uppercase px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#94A3B8]"
-                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                        {selectedFocus.zone === 'holster'
-                          ? `${t('tactical.holsterTag')} [${selectedFocus.index + 1}]`
-                          : selectedFocus.zone === 'gear'
-                            ? t('tactical.bodyGearTag')
-                            : inspectedMeta.category}
-                      </span>
-                    </div>
-                  </div>
-                  <p className="text-[13px] text-[#CBD5E1] leading-snug">
-                    {inspectedMeta.id === 'save_disk' &&
-                    !diffSpec.unlimitedManualSaves
-                      ? `High coercivity magnetic CRT Save Tape (${diffSpec.totalSaveDisks} total on ${diffSpec.shortBadge} across Safe Rooms 1F 02, B1 03, and B2 03). Insert 1 tape into any Safe Room CRT Terminal to write a manual save.`
-                      : getItemText(inspectedMeta.id).description}
-                  </p>
-                </>
-              ) : (
-                <p className="text-[13px] text-[#94A3B8] leading-snug">
-                  Empty backpack compartment. Click any Holster, TAC-LIGHT, or
-                  Backpack item to equip, reload via Smart Combine, or synthesize.
-                </p>
-              )}
-              {statusFeedback && (
-                <p className="mt-1 text-[13px] font-semibold text-[#22D3EE]">
-                  &gt; {statusFeedback}
-                </p>
-              )}
-            </div>
-              </>
-            )}
+            <button
+              type="button"
+              data-testid="inv-view-next"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setCombineSourceSlot(null);
+                setInvViewIdx((prev) => (prev + 1) % 4);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              NEXT
+            </button>
           </div>
         </div>
       </UnifiedTacticalModalShell>
@@ -3819,8 +3259,9 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               <span className="text-[#F8FAFC]">{bp.name.toUpperCase()}</span>
             </div>
           }>
-          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
-            <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-3 flex flex-col min-h-0 gap-2">
+          <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+            {mapViewIdx === 0 ? (
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
               <div
                 className="flex items-center justify-between gap-2 text-[11px] font-bold"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
@@ -4214,8 +3655,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </svg>
               </div>
             </div>
-
-            <div className="lg:col-span-4 bg-[#0B1018] border border-[#1E293B] rounded p-3 flex flex-col justify-between gap-3 overflow-y-auto dark-scroll">
+            ) : (
+            <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-3 overflow-hidden">
               <div className="space-y-2.5">
                 <div
                   className="text-[11px] font-bold tracking-widest text-[#F59E0B]"
@@ -4294,9 +3735,15 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                   </div>
                 </div>
               </div>
-              <p className="text-[12.5px] text-[#94A3B8] border-t border-[#1E293B] pt-2.5 leading-relaxed">
+              <p className="text-[14px] text-[#CBD5E1] border-t border-[#1E293B] pt-2.5 leading-snug">
                 {bp.hazardSummary}
               </p>
+            </div>
+            )}
+            <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+              <button type="button" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">PREV</button>
+              <div className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE]" style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>{mapViewIdx === 0 ? '1 / 2 ARENA BLUEPRINT' : '2 / 2 ARENA TELEMETRY'}</div>
+              <button type="button" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">NEXT</button>
             </div>
           </div>
         </UnifiedTacticalModalShell>
@@ -4419,8 +3866,9 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               • 4-ROOM SANDBOX CLUSTER
             </div>
           }>
-          <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-3 items-stretch">
-            <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-3 flex flex-col min-h-0 gap-2 overflow-hidden">
+          <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+            {mapViewIdx === 0 ? (
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
               <div
                 className="flex items-center justify-between text-[11px] font-bold shrink-0"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
@@ -4758,8 +4206,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </svg>
               </div>
             </div>
-
-            <div className="lg:col-span-4 bg-[#0B1018] border border-[#1E293B] rounded p-3 flex flex-col justify-between gap-2 overflow-hidden">
+            ) : (
+            <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
               <div className="space-y-1.5">
                 <div
                   className="text-[11px] font-bold tracking-widest text-[#22D3EE]"
@@ -4840,6 +4288,12 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </span>
                 <span className="text-[#FFF3B0]">LIVE POS</span>
               </div>
+            </div>
+            )}
+            <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+              <button type="button" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">PREV</button>
+              <div className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE]" style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>{mapViewIdx === 0 ? '1 / 2 CLUSTER MAP' : '2 / 2 ROOM DIRECTORY'}</div>
+              <button type="button" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">NEXT</button>
             </div>
           </div>
         </UnifiedTacticalModalShell>
@@ -5171,9 +4625,9 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         onClose={onClose}
         footerLeft={mapFooterLeft}
         footerRight={mapFooterRight}>
-        <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
-          {/* LEFT: DEDICATED HEADER + AUTO-FIT BLUEPRINT CANVAS + DEDICATED FOOTER */}
-          <div className="lg:col-span-8 bg-[#06090F] border border-[#1E293B] rounded p-2 flex flex-col min-h-0 overflow-hidden justify-between gap-1.5">
+        <div className="flex-1 min-h-0 overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+          {mapViewIdx === 0 ? (
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-2.5 flex flex-col overflow-hidden justify-between gap-2">
               {/* DEDICATED FLEX HEADER BAR ABOVE MAP CANVAS (NEVER FLOATS OVER ROOMS) */}
               <div className="w-full shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-2 py-1.5 flex flex-wrap items-center justify-between gap-1.5">
                 <div className="flex flex-wrap items-center gap-1">
@@ -5827,8 +5281,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
             </div>
 
-            {/* RIGHT TELEMETRY SIDEBAR (IMMERSIVE HORROR SENSOR TELEMETRY + DOOR LOCK INSPECTOR) */}
-            <div className="lg:col-span-4 bg-[#0B1018] border border-[#1E293B] rounded p-3 flex flex-col min-h-0 overflow-y-auto dark-scroll touch-auto">
+          ) : (
+            <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
               <div>
                 <div
                   className="text-[11px] font-bold tracking-widest text-[#22D3EE] mb-1"
@@ -6193,7 +5647,13 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
 
             </div>
+          )}
+          <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+            <button type="button" data-testid="map-view-prev" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">PREV</button>
+            <div className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE]" style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>{mapViewIdx === 0 ? '1 / 2 FLOOR BLUEPRINT' : '2 / 2 SECTOR TELEMETRY'}</div>
+            <button type="button" data-testid="map-view-next" onClick={() => { gameAudio.playCrispClick(); setMapViewIdx((p) => (p + 1) % 2); }} style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}} className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">NEXT</button>
           </div>
+        </div>
       </UnifiedTacticalModalShell>
     );
   }
@@ -6386,586 +5846,486 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           onClose={onClose}
           footerLeft={journalFooterLeft}
           footerRight={journalFooterRight}>
-          {/* TOP 5 CATEGORY TABS (OVERLORD RADIO 0/12 + 4x10 LORE ARCHIVE = 40) + NG+ "?" ANOMALIES TAB */}
-          <div
-            role="tablist"
-            aria-label="Evidence Archive Categories"
-            className={`shrink-0 grid grid-cols-2 ${
-              ngPlusActive || discoveredAnomalies.length > 0
-                ? 'grid-cols-1'
-                : 'grid-cols-1'
-            } gap-1.5 mb-2.5 border-b border-[#1E293B] pb-2`}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={isRadioTab}
-              onClick={() => {
-                gameAudio.playCrispClick();
-                setActiveLoreTab('RADIO_INTEL');
-                if (loggedRadioEntries.length > 0) {
-                  const targetId = loggedRadioSet.has(selectedRadioIntelId)
-                    ? selectedRadioIntelId
-                    : loggedRadioEntries[loggedRadioEntries.length - 1].id;
-                  setSelectedRadioIntelId(targetId);
-                  onMarkRadioIntelRead?.(targetId);
-                }
-              }}
-              style={{fontFamily: DESIGN_TOKENS.fonts.body, fontSize: '13px'}}
-              className={`relative min-h-[40px] px-2.5 py-1.5 rounded-t border border-b-2 font-semibold flex items-center justify-between gap-1.5 transition-colors col-span-2 sm:col-span-1 ${
-                isRadioTab
-                  ? 'bg-[#0C1524] border-[#1E293B] border-b-[#22D3EE] text-[#F8FAFC]'
-                  : 'bg-[#0B1018] border-[#1E293B] border-b-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#334155]'
-              }`}>
-              <span className="flex items-center gap-1.5 min-w-0">
-                <Activity
-                  size={14}
-                  className={`shrink-0 ${
-                    isRadioTab ? 'text-[#22D3EE]' : 'text-[#94A3B8]'
-                  }`}
-                />
-                <span className="truncate">
-                  {t('tactical.journalTabRadioIntel')}
-                </span>
-              </span>
-              <span className="flex items-center gap-1 shrink-0">
-                {unreadRadioCount > 0 && (
-                  <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse" />
-                )}
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${
-                    isRadioTab
-                      ? 'bg-[#22D3EE]/15 text-[#22D3EE]'
-                      : 'bg-[#06090F] text-[#94A3B8]'
-                  }`}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  {loggedRadioEntries.length}/{radioDossier.length}
-                </span>
-              </span>
-            </button>
+          {(() => {
+            const catList: Array<{
+              id: 'RADIO_INTEL' | 'ANOMALIES' | LoreCategory;
+              label: string;
+              countText: string;
+            }> = [
+              {
+                id: 'RADIO_INTEL',
+                label: 'OVERLORD RADIO',
+                countText: `${loggedRadioEntries.length}/${radioDossier.length}`,
+              },
+              ...LORE_TABS.map((tb) => {
+                const totalInTab = allEntries.filter(
+                  (e) => e.category === tb.id,
+                ).length;
+                const foundInTab = allEntries.filter(
+                  (e) => e.category === tb.id && mergedKnownLoreSet.has(e.id),
+                ).length;
+                return {
+                  id: tb.id as LoreCategory,
+                  label: tb.label.replace(/[—–-]/g, ' ').toUpperCase(),
+                  countText: `${foundInTab}/${totalInTab}`,
+                };
+              }),
+              ...(ngPlusActive || discoveredAnomalies.length > 0
+                ? [
+                    {
+                      id: 'ANOMALIES' as const,
+                      label: 'ANOMALIES',
+                      countText: `${masteryState?.jokeEndingsUnlocked.length ?? 0}/3`,
+                    },
+                  ]
+                : []),
+            ];
 
-            {LORE_TABS.map((tab) => {
-              const totalInTab = allEntries.filter(
-                (e) => e.category === tab.id,
-              ).length;
-              const foundInTab = allEntries.filter(
-                (e) =>
-                  e.category === tab.id && mergedKnownLoreSet.has(e.id),
-              ).length;
-              const unreadInTab = allEntries.some(
-                (e) =>
-                  e.category === tab.id &&
-                  collectedLoreIds.includes(e.id) &&
-                  !readLoreIds.includes(e.id),
-              );
-              const active = activeLoreTab === tab.id;
-              const localizedTabLabel =
-                tab.id === 'NEWSPAPERS'
-                  ? t('tactical.journalTabNewspapers')
-                  : tab.id === 'CRT_EMAILS'
-                    ? t('tactical.journalTabCrtEmails')
-                    : tab.id === 'NOTES'
-                      ? t('tactical.journalTabNotes')
-                      : t('tactical.journalTabAudioLogs');
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => {
-                    gameAudio.playCrispClick();
-                    setActiveLoreTab(tab.id);
-                    const firstOwned = allEntries.find(
-                      (e) =>
-                        e.category === tab.id &&
-                        mergedKnownLoreSet.has(e.id),
-                    );
-                    if (firstOwned) {
-                      setSelectedLoreId(firstOwned.id);
-                      onMarkLoreRead(firstOwned.id);
-                    } else {
-                      setSelectedLoreId('');
-                    }
-                  }}
-                  style={{
-                    fontFamily: DESIGN_TOKENS.fonts.body,
-                    fontSize: '13px',
-                  }}
-                  className={`relative min-h-[40px] px-2.5 py-1.5 rounded-t border border-b-2 font-semibold flex items-center justify-between gap-1.5 transition-colors ${
-                    active
-                      ? 'bg-[#0C1524] border-[#1E293B] border-b-[#22D3EE] text-[#F8FAFC]'
-                      : 'bg-[#0B1018] border-[#1E293B] border-b-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#334155]'
-                  }`}>
-                  <span className="truncate">{localizedTabLabel}</span>
-                  <span className="flex items-center gap-1 shrink-0">
-                    {unreadInTab && (
-                      <span className="w-2 h-2 rounded-full bg-[#22D3EE]" />
-                    )}
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${
-                        active
-                          ? 'bg-[#22D3EE]/15 text-[#22D3EE]'
-                          : 'bg-[#06090F] text-[#94A3B8]'
-                      }`}
-                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                      {foundInTab}/{totalInTab}
-                    </span>
-                  </span>
-                </button>
-              );
-            })}
+            const curCatIdx = Math.max(
+              0,
+              catList.findIndex((c) => c.id === activeLoreTab),
+            );
+            const curCat = catList[curCatIdx] ?? catList[0];
 
-            {(ngPlusActive || discoveredAnomalies.length > 0) && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={isAnomalyTab}
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  setActiveLoreTab('ANOMALIES');
-                }}
-                style={{
-                  fontFamily: DESIGN_TOKENS.fonts.body,
-                  fontSize: '13px',
-                }}
-                className={`relative min-h-[40px] px-2.5 py-1.5 rounded-t border border-b-2 font-semibold flex items-center justify-between gap-1.5 transition-colors ${
-                  isAnomalyTab
-                    ? 'bg-[#0C1524] border-[#1E293B] border-b-[#22D3EE] text-[#F8FAFC]'
-                    : 'bg-[#0B1018] border-[#1E293B] border-b-[#1E293B] text-[#94A3B8] hover:text-[#F8FAFC] hover:border-[#334155]'
-                }`}>
-                <span className="flex items-center gap-1.5 min-w-0">
-                  <HelpCircle
-                    size={14}
-                    className={`shrink-0 ${
-                      isAnomalyTab ? 'text-[#22D3EE]' : 'text-[#94A3B8]'
-                    }`}
-                  />
-                  <span className="truncate">
-                    {t('tactical.journalTabAnomalies')}
-                  </span>
-                </span>
-                <span
-                  className={`px-1.5 py-0.5 rounded text-[11px] font-semibold ${
-                    isAnomalyTab
-                      ? 'bg-[#22D3EE]/15 text-[#22D3EE]'
-                      : 'bg-[#06090F] text-[#94A3B8]'
-                  }`}
-                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  {masteryState?.jokeEndingsUnlocked.length ?? 0}/3
-                </span>
-              </button>
-            )}
-          </div>
+            const switchCategory = (delta: -1 | 1) => {
+              gameAudio.playCrispClick();
+              const nextCat =
+                catList[(curCatIdx + delta + catList.length) % catList.length];
+              setActiveLoreTab(nextCat.id);
+              setJournalBodyPage(0);
+              if (nextCat.id === 'RADIO_INTEL' && loggedRadioEntries.length > 0) {
+                const targetId = loggedRadioSet.has(selectedRadioIntelId)
+                  ? selectedRadioIntelId
+                  : loggedRadioEntries[loggedRadioEntries.length - 1].id;
+                setSelectedRadioIntelId(targetId);
+                onMarkRadioIntelRead?.(targetId);
+              }
+            };
 
-          {isAnomalyTab ? (
-            <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1 grid grid-cols-1 grid-cols-1 gap-2.5">
-              {anomalyEntries.map((an) => (
-                <div
-                  key={an.id}
-                  className={`rounded-lg border p-3 flex flex-col justify-between gap-2 ${
-                    an.unlockedInMastery
-                      ? 'bg-[#101C1B] border-[#2EC4B6]'
-                      : 'bg-[#0C0816] border-[#C084FC]/50'
-                  }`}>
-                  <div>
-                    <div className="flex items-center justify-between gap-1 text-[9.5px] font-bold mb-1">
-                      <span className="text-[#C084FC]">{an.code}</span>
-                      <span
-                        className={`px-1.5 py-0.5 rounded text-[8.5px] ${
-                          an.unlockedInMastery
-                            ? 'bg-[#2EC4B6]/20 text-[#2EC4B6] border border-[#2EC4B6]'
-                            : 'bg-slate-900 text-[#FACC15] border border-slate-700'
-                        }`}>
-                        {an.unlockedInMastery ? 'UNLOCKED ✓' : 'NG+ ACTIVE'}
-                      </span>
-                    </div>
-                    <h3
-                      className="text-sm font-bold text-white mb-0.5"
-                      style={{fontFamily: "'Chakra Petch', sans-serif"}}>
-                      {an.title}
-                    </h3>
-                    <div className="text-[9.5px] text-[#67E8F9] font-bold mb-2">
-                      {an.locationBadge}
-                    </div>
-                    <div className="space-y-1.5 text-[11px] text-slate-200 leading-snug">
-                      {an.discoveredClues.map((cl, idx) => (
-                        <div
-                          key={idx}
-                          className="bg-black/45 border border-slate-800 rounded p-2">
-                          • {cl}
-                        </div>
-                      ))}
-                    </div>
+            const cleanTxt = (s: string) =>
+              s.replace(/[—–-]/g, ' ').replace(/\s{2,}/g, ' ').trim();
+
+            return (
+              <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+                {/* TOP SINGLE-ROW CATEGORY SWITCHER */}
+                <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2 py-1">
+                  <button
+                    type="button"
+                    data-testid="journal-cat-prev"
+                    onClick={() => switchCategory(-1)}
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold shrink-0">
+                    &lt; CAT
+                  </button>
+                  <div
+                    className="flex-1 min-w-0 text-center text-[13px] font-bold tracking-wider text-[#22D3EE]"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                    {`${curCat.label} (${curCat.countText})`}
                   </div>
-                  <div className="pt-2 border-t border-slate-800 text-[10.5px] font-bold text-[#FFF3B0]">
-                    &gt; {an.nextStepHint}
-                  </div>
+                  <button
+                    type="button"
+                    data-testid="journal-cat-next"
+                    onClick={() => switchCategory(1)}
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold shrink-0">
+                    CAT &gt;
+                  </button>
                 </div>
-              ))}
-            </div>
-          ) : isRadioTab ? (
-            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
-              {/* LEFT: 12 OVERLORD RADIO INTEL LOGS + CLUE KEY */}
-              <div className="lg:col-span-4 bg-[#060A10] border border-slate-800 rounded p-2 flex flex-col min-h-0 overflow-hidden gap-2">
-                <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 flex flex-col gap-1.5">
-                  {radioDossier.map((item) => {
-                    const isLogged = loggedRadioSet.has(item.id);
-                    const isUnread =
-                      isLogged && !readRadioIntelIds.includes(item.id);
-                    const selected = currentRadioEntry?.id === item.id;
 
-                    if (!isLogged) {
-                      return (
-                        <div
-                          key={item.id}
-                          className="w-full px-2.5 py-2 rounded border border-dashed border-slate-800/90 bg-slate-950/40 text-slate-600 shrink-0">
-                          <div className="flex items-center justify-between gap-1 text-[10px] font-bold">
-                            <span>[{item.code} • STANDBY]</span>
-                            <span className="px-1 py-0.5 rounded bg-slate-900 text-slate-500 text-[8px]">
-                              {item.floorBadge}
-                            </span>
-                          </div>
-                          <div className="text-[9px] text-slate-500 mt-0.5">
-                            {item.id === 'intel_11_final_30m'
-                              ? 'AUTO LOGS AT 23:30:00 (00:30:00 REMAINING)'
-                              : `AUTO LOGS AT ${FACILITY_ROOMS[item.milestoneRoom].code} • ${getRoomName(item.milestoneRoom)}`}
-                          </div>
-                        </div>
-                      );
-                    }
-
+                {/* SINGLE FOCUSED DOCUMENT / RADIO / AUDIO TAPE / ANOMALY CARD */}
+                {isAnomalyTab ? (
+                  (() => {
+                    const safeAnIdx = Math.max(
+                      0,
+                      Math.min(Math.max(0, anomalyEntries.length - 1), anomalyIdx),
+                    );
+                    const an = anomalyEntries[safeAnIdx];
                     return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => {
-                          gameAudio.playCrispClick();
-                          setSelectedRadioIntelId(item.id);
-                          onMarkRadioIntelRead?.(item.id);
-                        }}
-                        className={`w-full min-h-[46px] text-left px-2.5 py-1.5 rounded border transition-colors shrink-0 ${
-                          selected
-                            ? 'bg-[#2EC4B6]/15 border-[#2EC4B6] text-white'
-                            : 'bg-slate-950/80 border-slate-800/90 text-slate-300 hover:border-slate-600'
-                        }`}>
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-bold whitespace-normal break-words leading-snug">
-                            {item.title}
-                          </span>
-                          {isUnread && (
-                            <span className="shrink-0 px-1 py-0.5 rounded bg-[#FFB703] text-slate-950 text-[8.5px] font-bold">
-                              {t('tactical.newBadge')}
-                            </span>
+                      <>
+                        <div className="flex-1 min-h-0 bg-[#06090F] border border-[#C084FC]/60 rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                          {an ? (
+                            <>
+                              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                                <div className="text-[12px] font-bold text-[#C084FC]">
+                                  {`${an.code} • ${an.locationBadge}`}
+                                </div>
+                                <div
+                                  className="text-[19px] font-bold text-[#F8FAFC]"
+                                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                                  {cleanTxt(an.title)}
+                                </div>
+                              </div>
+                              <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex flex-col justify-center gap-2 text-[14px] text-[#E2E8F0]">
+                                {an.discoveredClues.slice(0, 2).map((cl, idx) => (
+                                  <p key={idx}>{cleanTxt(cl)}</p>
+                                ))}
+                              </div>
+                              <div className="shrink-0 rounded-md border border-[#F59E0B]/60 bg-[#0C121C] px-3 py-2 text-[14px] font-bold text-[#FFF3B0]">
+                                {cleanTxt(an.nextStepHint)}
+                              </div>
+                            </>
+                          ) : (
+                            <div className="m-auto text-center text-[14px] text-[#94A3B8]">
+                              No anomalies discovered yet.
+                            </div>
                           )}
                         </div>
-                        <div className="flex items-center justify-between gap-1 text-[9px] text-[#2EC4B6] mt-0.5">
-                          <span className="truncate">{item.code}</span>
-                          <span className="px-1 rounded bg-black/60 border border-slate-800 text-slate-300 font-bold shrink-0">
-                            {item.floorBadge}
-                          </span>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* RIGHT: GENEROUS VISUAL STAGE + CLEAN RADIO TRANSCRIPT (NO CLUNKY HIGHLIGHTS OR CLUE BOXES) */}
-              <div className="lg:col-span-8 bg-[#050C12] border border-[#2EC4B6]/45 rounded p-2.5 flex flex-col min-h-0 overflow-hidden gap-2">
-                {currentRadioEntry && (
-                  <>
-                    <JournalTelemetryCanvas
-                      mode="radio"
-                      radioEntry={currentRadioEntry}
-                      puzzleConfig={puzzleConfig}
-                      activeTape={activeTape}
-                      isVoiceSpeaking={isVoiceSpeaking}
-                      onClickZoom={() => {
-                        gameAudio.playCrispClick();
-                        setDocumentZoomOpen(true);
-                      }}
-                    />
-
-                    <div className="shrink-0 bg-[#07121B] border border-[#2EC4B6]/40 rounded px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <OperatorPortraitBezel
-                          sizePx={42}
-                          isSpeaking={isVoiceSpeaking && activeTape === null}
-                          isActive
-                          showWaveformInside={false}
-                          accentColor="#2EC4B6"
-                        />
-                        <div className="min-w-0">
-                          <h3
-                            className="text-xs md:text-sm font-bold text-white truncate"
-                            style={{fontFamily: "'Chakra Petch', sans-serif"}}>
-                            {currentRadioEntry.title}
-                          </h3>
-                          <div className="text-[9.5px] text-[#2EC4B6] truncate">
-                            {currentRadioEntry.frequencyLabel}
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                        {onReplayRadioIntel && (
+                        <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
                           <button
                             type="button"
                             onClick={() => {
-                              gameAudio.playCrispClick();
-                              onReplayRadioIntel(currentRadioEntry);
+                              if (anomalyEntries.length > 1) {
+                                gameAudio.playCrispClick();
+                                setAnomalyIdx(
+                                  (p) =>
+                                    (p - 1 + anomalyEntries.length) %
+                                    anomalyEntries.length,
+                                );
+                              }
                             }}
-                            className="min-h-[32px] px-2.5 py-0.5 rounded bg-[#2EC4B6] hover:bg-[#2EC4B6]/90 text-slate-950 font-bold text-[10px] tracking-wider flex items-center gap-1">
-                            <Volume2 size={12} />
-                            <span>REPLAY VOICE</span>
+                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                            className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                            PREV
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            gameAudio.playCrispClick();
-                            setDocumentZoomOpen(true);
-                          }}
-                          className="min-h-[32px] px-2.5 py-0.5 rounded bg-[#2EC4B6]/20 hover:bg-[#2EC4B6]/35 border border-[#2EC4B6] text-[#2EC4B6] font-bold text-[10px] tracking-wider">
-                          {t('tactical.zoomInspectBtn')}
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1">
-                      {isVoiceSpeaking && activeTape === null ? (
-                        <div className="mb-2 bg-[#06121A] border border-[#2EC4B6]/60 rounded px-3 py-2 text-center">
-                          <div className="text-[9.5px] font-bold tracking-widest text-[#2EC4B6] mb-1">
-                            ● 94.8 MHz RADIO PLAYBACK
+                          <div
+                            className="flex-1 text-center text-[14px] font-bold text-[#22D3EE]"
+                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                            {`ANOMALY ${anomalyEntries.length ? safeAnIdx + 1 : 0} / ${anomalyEntries.length}`}
                           </div>
-                          <KaraokeSubtitle
-                            text={stripAllTacticalTags(
-                              currentRadioEntry.voiceScript,
-                            )}
-                            active={true}
-                          />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (anomalyEntries.length > 1) {
+                                gameAudio.playCrispClick();
+                                setAnomalyIdx(
+                                  (p) => (p + 1) % anomalyEntries.length,
+                                );
+                              }
+                            }}
+                            style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                            className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                            NEXT
+                          </button>
                         </div>
-                      ) : null}
-                      <div className="bg-[#04090F] border border-slate-800 rounded p-3 text-[12.5px] text-slate-100 leading-relaxed">
-                        <p>
-                          &ldquo;
-                          {stripAllTacticalTags(currentRadioEntry.voiceScript)}
-                          &rdquo;
-                        </p>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          ) : (
-            <div className="flex-1 min-h-0 overflow-hidden grid grid-cols-1 grid-cols-1 gap-2.5 items-stretch">
-              <div className="lg:col-span-4 bg-[#060A10] border border-slate-800 rounded p-2 flex flex-col min-h-0 overflow-hidden gap-1.5">
-                <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-0.5 flex flex-col gap-1.5">
-                  {tabEntries.map((entry) => {
-                    const isCollectedThisRun = collectedLoreIds.includes(entry.id);
-                    const isViewable = mergedKnownLoreSet.has(entry.id);
-                    const isUnread =
-                      isCollectedThisRun && !readLoreIds.includes(entry.id);
-                    const selected = currentEntry?.id === entry.id;
-
-                    if (!isViewable) {
-                      return (
-                        <div
-                          key={entry.id}
-                          className="w-full px-2.5 py-2 rounded border border-dashed border-slate-800/90 bg-slate-950/40 text-slate-500 shrink-0">
-                          <div className="flex items-center justify-between gap-1 text-[10.5px] font-bold">
-                            <span>
-                              [FILE {String(entry.fileNumber).padStart(2, '0')} UNRECOVERED]
-                            </span>
-                            {entry.tierBadge !== 'BASE' ? (
-                              <span className="px-1 py-0.5 rounded text-[8px] bg-[#D90429]/20 text-[#FCA5A5]">
-                                {entry.tierBadge}
-                              </span>
-                            ) : null}
-                          </div>
-                          <div className="text-[9px] text-slate-500 mt-0.5">
-                            {`SEARCH ${FACILITY_ROOMS[entry.roomId].code} • ${getRoomName(entry.roomId)}`}
-                          </div>
-                        </div>
-                      );
-                    }
-
-                    return (
-                      <button
-                        key={entry.id}
-                        type="button"
-                        onClick={() => {
-                          gameAudio.playCrispClick();
-                          setSelectedLoreId(entry.id);
-                          onMarkLoreRead(entry.id);
-                        }}
-                        className={`w-full min-h-[46px] text-left px-2.5 py-1.5 rounded border transition-colors shrink-0 ${
-                          selected
-                            ? 'bg-[#2EC4B6]/15 border-[#2EC4B6] text-white'
-                            : 'bg-slate-950/80 border-slate-800/90 text-slate-300 hover:border-slate-600'
-                        }`}>
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-[11px] font-bold whitespace-normal break-words leading-snug">
-                            {entry.title}
-                          </span>
-                          {isUnread ? (
-                            <span className="shrink-0 px-1 py-0.5 rounded bg-[#F4A261] text-slate-950 text-[8.5px] font-bold">
-                              {t('tactical.newBadge')}
-                            </span>
-                          ) : !isCollectedThisRun ? (
-                            <span className="shrink-0 px-1 py-0.5 rounded bg-slate-800 text-slate-300 text-[8px] font-bold">
-                              SAVED
-                            </span>
-                          ) : null}
-                        </div>
-                        <div className="flex items-center justify-between gap-1 text-[9px] text-[#2EC4B6] mt-0.5">
-                          <span className="truncate">{entry.locationLabel}</span>
-                          {entry.tierBadge !== 'BASE' && (
-                            <span className="text-[#FF4D6D] font-bold shrink-0">
-                              [{entry.tierBadge}]
-                            </span>
-                          )}
-                        </div>
-                      </button>
+                      </>
                     );
-                  })}
-                </div>
-              </div>
-
-              <div className="lg:col-span-8 bg-[#050C10] border border-[#2EC4B6]/40 rounded p-2.5 flex flex-col min-h-0 overflow-hidden gap-2">
-                {currentEntry ? (
+                  })()
+                ) : isRadioTab ? (
                   <>
-                    <JournalTelemetryCanvas
-                      mode="lore"
-                      entry={currentEntry}
-                      puzzleConfig={puzzleConfig}
-                      activeTape={activeTape}
-                      isVoiceSpeaking={isVoiceSpeaking}
-                      onClickZoom={() => {
-                        gameAudio.playCrispClick();
-                        setDocumentZoomOpen(true);
-                      }}
-                    />
+                    <div className="flex-1 min-h-0 bg-[#06090F] border border-[#2EC4B6]/55 rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                      {currentRadioEntry && loggedRadioEntries.length > 0 ? (
+                        <>
+                          <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                            <div
+                              className="text-[12px] font-bold tracking-[0.12em] text-[#2EC4B6]"
+                              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                              {cleanTxt(
+                                `${currentRadioEntry.code} • ${currentRadioEntry.frequencyLabel}`,
+                              )}
+                            </div>
+                            <div
+                              className="text-[18px] font-bold text-[#F8FAFC] leading-tight"
+                              style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                              {cleanTxt(currentRadioEntry.title)}
+                            </div>
+                          </div>
 
-                    <div className="shrink-0 rounded px-2.5 py-1.5 border bg-[#071316] border-[#2EC4B6]/35 flex flex-wrap items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <h3 className="text-xs md:text-sm font-bold text-white truncate">
-                          {currentEntry.title}
-                        </h3>
-                        <div className="text-[9.5px] text-slate-400 truncate">
-                          {currentEntry.author} • {currentEntry.locationLabel}
-                        </div>
-                      </div>
-                      <div className="flex flex-wrap items-center gap-1.5 shrink-0">
-                        {currentEntry.voiceReplay && (
-                          <>
-                            {!isCurrentTapePlaying ? (
+                          <div className="w-full h-[148px] shrink-0 rounded-md overflow-hidden border border-[#1E293B] bg-[#04070D]">
+                            <JournalTelemetryCanvas
+                              mode="radio"
+                              radioEntry={currentRadioEntry}
+                              puzzleConfig={puzzleConfig}
+                              activeTape={activeTape}
+                              isVoiceSpeaking={isVoiceSpeaking}
+                              onClickZoom={() => {
+                                gameAudio.playCrispClick();
+                                setDocumentZoomOpen(true);
+                              }}
+                            />
+                          </div>
+
+                          {(() => {
+                            const fullScript = cleanTxt(
+                              stripAllTacticalTags(currentRadioEntry.voiceScript),
+                            );
+                            const words = fullScript.split(/\s+/);
+                            const chunks: string[] = [];
+                            let cur = '';
+                            for (const w of words) {
+                              if ((cur + ' ' + w).trim().length > 145 && cur) {
+                                chunks.push(cur);
+                                cur = w;
+                              } else {
+                                cur = (cur + ' ' + w).trim();
+                              }
+                            }
+                            if (cur) chunks.push(cur);
+                            const safeChunkIdx = Math.min(
+                              journalBodyPage,
+                              Math.max(0, chunks.length - 1),
+                            );
+                            return (
+                              <div className="flex-1 min-h-[110px] rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex flex-col justify-between gap-1.5 overflow-hidden">
+                                <p className="text-[14px] text-[#F8FAFC] leading-snug">
+                                  &ldquo;{chunks[safeChunkIdx] ?? fullScript}&rdquo;
+                                </p>
+                                {chunks.length > 1 && (
+                                  <div className="shrink-0 flex items-center justify-between gap-2 pt-1 border-t border-[#1E293B]">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setJournalBodyPage(
+                                          (p) => (p - 1 + chunks.length) % chunks.length,
+                                        )
+                                      }
+                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      &lt; PART
+                                    </button>
+                                    <span
+                                      className="text-[12px] font-bold text-[#2EC4B6]"
+                                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                                      {`PART ${safeChunkIdx + 1} / ${chunks.length}`}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setJournalBodyPage((p) => (p + 1) % chunks.length)
+                                      }
+                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      PART &gt;
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+                            );
+                          })()}
+
+                          <div className="shrink-0 grid grid-cols-2 gap-2">
+                            {onReplayRadioIntel && (
                               <button
                                 type="button"
                                 onClick={() => {
-                                  if (isCurrentTapePaused) {
-                                    onResumeTape();
-                                  } else {
-                                    onPlayTape(
-                                      currentEntry.id,
-                                      currentEntry.title,
-                                      currentEntry.voiceReplay!.speaker,
-                                      currentEntry.voiceReplay!.script,
-                                    );
-                                  }
+                                  gameAudio.playCrispClick();
+                                  onReplayRadioIntel(currentRadioEntry);
                                 }}
-                                className="min-h-[30px] px-2.5 py-0.5 rounded bg-[#2EC4B6] hover:bg-[#2EC4B6]/90 text-slate-950 font-bold text-[10px] flex items-center gap-1">
-                                <Play size={12} />
-                                <span>
-                                  {isCurrentTapePaused ? 'RESUME' : 'PLAY TAPE'}
-                                </span>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                onClick={onPauseTape}
-                                className="min-h-[30px] px-2.5 py-0.5 rounded bg-[#F4A261] hover:bg-[#F4A261]/90 text-slate-950 font-bold text-[10px] flex items-center gap-1">
-                                <Pause size={12} />
-                                <span>PAUSE</span>
+                                className="min-h-[48px] px-3 rounded bg-[#2EC4B6] text-[#06090F] font-bold text-[14px] flex items-center justify-center gap-1.5">
+                                <Volume2 size={15} />
+                                <span>REPLAY VOICE</span>
                               </button>
                             )}
                             <button
                               type="button"
-                              onClick={() =>
-                                onPlayTape(
-                                  currentEntry.id,
-                                  currentEntry.title,
-                                  currentEntry.voiceReplay!.speaker,
-                                  currentEntry.voiceReplay!.script,
-                                )
-                              }
-                              className="min-h-[30px] px-2 py-0.5 rounded bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-bold text-[10px] flex items-center gap-1">
-                              <RotateCw size={11} />
-                              <span>REPLAY</span>
+                              onClick={() => {
+                                gameAudio.playCrispClick();
+                                setDocumentZoomOpen(true);
+                              }}
+                              className="min-h-[48px] px-3 rounded bg-[#0C121C] border border-[#2EC4B6] text-[#2EC4B6] font-bold text-[14px]">
+                              {t('tactical.zoomInspectBtn')}
                             </button>
-                            {(isCurrentTapePlaying || isCurrentTapePaused) && (
-                              <button
-                                type="button"
-                                onClick={onStopTape}
-                                className="min-h-[30px] px-2 py-0.5 rounded bg-[#D90429]/20 hover:bg-[#D90429]/35 border border-[#D90429] text-[#D90429] font-bold text-[10px]">
-                                STOP
-                              </button>
-                            )}
-                          </>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            gameAudio.playCrispClick();
-                            setDocumentZoomOpen(true);
-                          }}
-                          className="min-h-[30px] px-2.5 py-0.5 rounded bg-[#2EC4B6]/20 hover:bg-[#2EC4B6]/35 border border-[#2EC4B6] text-[#2EC4B6] text-[10px] font-bold tracking-wider">
-                          {t('tactical.zoomInspectBtn')}
-                        </button>
-                        <span className="text-[9px] px-2 py-0.5 rounded bg-black/70 border border-slate-700 text-[#F4A261] font-bold shrink-0">
-                          {currentEntry.dateCode}
-                        </span>
-                      </div>
+                          </div>
+                        </>
+                      ) : (
+                        <div className="m-auto text-center space-y-2 p-4">
+                          <div className="text-[16px] font-bold text-[#2EC4B6]">
+                            OVERLORD RADIO STANDBY
+                          </div>
+                          <p className="text-[14px] text-[#94A3B8]">
+                            Advance through Sector 09 corridors to record incoming 94.8 MHz transmissions.
+                          </p>
+                        </div>
+                      )}
                     </div>
 
-                    <div className="flex-1 min-h-0 overflow-y-auto dark-scroll touch-auto pr-1">
-                      {(isCurrentTapePlaying || isCurrentTapePaused) &&
-                        activeTape?.currentClauseText && (
-                          <div className="mb-2 bg-[#06121A] border border-[#2EC4B6]/65 rounded px-3 py-2 text-center">
-                            <div className="text-[9.5px] font-bold tracking-widest text-[#2EC4B6] mb-1">
-                              ● TAPE {activeTape.clauseIndex + 1} /{' '}
-                              {activeTape.totalClauses}
-                            </div>
-                            <KaraokeSubtitle
-                              text={activeTape.currentClauseText}
-                              active={isCurrentTapePlaying}
-                              paused={isCurrentTapePaused}
-                            />
-                          </div>
-                        )}
-                      <div className="space-y-2 text-[12.5px] text-slate-100 leading-relaxed bg-[#04080C] border border-slate-800/80 rounded p-3">
-                        {currentEntry.body.map((para, i) => (
-                          <p key={i}>{para}</p>
-                        ))}
+                    <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+                      <button
+                        type="button"
+                        data-testid="journal-item-prev"
+                        onClick={() => stepUnlockedZoomEntry(-1)}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                        PREV
+                      </button>
+                      <div
+                        className="flex-1 text-center text-[14px] font-bold text-[#22D3EE]"
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                        {`LOG ${loggedRadioEntries.length ? zoomCurrentPos : 0} / ${loggedRadioEntries.length}`}
                       </div>
+                      <button
+                        type="button"
+                        data-testid="journal-item-next"
+                        onClick={() => stepUnlockedZoomEntry(1)}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                        NEXT
+                      </button>
                     </div>
                   </>
                 ) : (
-                  <div className="m-auto text-center py-8 px-4">
-                    <div className="text-sm font-bold text-[#F4A261] mb-1">
-                      NO {activeLoreTab.replace('_', ' ')} RECOVERED YET
+                  <>
+                    <div className="flex-1 min-h-0 bg-[#06090F] border border-[#2EC4B6]/50 rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                      {currentEntry ? (
+                        (() => {
+                          const totalParas = Math.max(1, currentEntry.body.length);
+                          const safeParaIdx = Math.min(
+                            journalBodyPage,
+                            totalParas - 1,
+                          );
+                          return (
+                            <>
+                              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                                <div
+                                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                                  {cleanTxt(
+                                    `${currentEntry.locationLabel} • ${currentEntry.dateCode}`,
+                                  )}
+                                </div>
+                                <div
+                                  className="text-[18px] font-bold text-[#F8FAFC] leading-tight"
+                                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                                  {cleanTxt(currentEntry.title)}
+                                </div>
+                              </div>
+
+                              <div className="w-full h-[148px] shrink-0 rounded-md overflow-hidden border border-[#1E293B] bg-[#04070D]">
+                                <JournalTelemetryCanvas
+                                  mode="lore"
+                                  entry={currentEntry}
+                                  puzzleConfig={puzzleConfig}
+                                  activeTape={activeTape}
+                                  isVoiceSpeaking={isVoiceSpeaking}
+                                  onClickZoom={() => {
+                                    gameAudio.playCrispClick();
+                                    setDocumentZoomOpen(true);
+                                  }}
+                                />
+                              </div>
+
+                              <div className="flex-1 min-h-[110px] rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex flex-col justify-between gap-1.5 overflow-hidden">
+                                <p className="text-[14px] text-[#F8FAFC] leading-snug line-clamp-4">
+                                  {cleanTxt(currentEntry.body[safeParaIdx] ?? '')}
+                                </p>
+                                {totalParas > 1 && (
+                                  <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#1E293B]">
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setJournalBodyPage(
+                                          (p) => (p - 1 + totalParas) % totalParas,
+                                        )
+                                      }
+                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      &lt; PAGE
+                                    </button>
+                                    <span
+                                      className="text-[12px] font-bold text-[#94A3B8]"
+                                      style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                                      {`PAGE ${safeParaIdx + 1} / ${totalParas}`}
+                                    </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        setJournalBodyPage((p) => (p + 1) % totalParas)
+                                      }
+                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      PAGE &gt;
+                                    </button>
+                                  </div>
+                                )}
+                              </div>
+
+                              <div className="shrink-0 flex items-center gap-2">
+                                {currentEntry.voiceReplay && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      if (isCurrentTapePlaying) {
+                                        onPauseTape();
+                                      } else if (isCurrentTapePaused) {
+                                        onResumeTape();
+                                      } else {
+                                        onPlayTape(
+                                          currentEntry.id,
+                                          currentEntry.title,
+                                          currentEntry.voiceReplay!.speaker,
+                                          currentEntry.voiceReplay!.script,
+                                        );
+                                      }
+                                    }}
+                                    className="flex-1 min-h-[48px] px-3 rounded bg-[#2EC4B6] text-[#06090F] font-bold text-[14px] flex items-center justify-center gap-1.5">
+                                    {isCurrentTapePlaying ? (
+                                      <Pause size={15} />
+                                    ) : (
+                                      <Play size={15} />
+                                    )}
+                                    <span>
+                                      {isCurrentTapePlaying
+                                        ? 'PAUSE TAPE'
+                                        : isCurrentTapePaused
+                                          ? 'RESUME TAPE'
+                                          : 'PLAY TAPE'}
+                                    </span>
+                                  </button>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    gameAudio.playCrispClick();
+                                    setDocumentZoomOpen(true);
+                                  }}
+                                  className="flex-1 min-h-[48px] px-3 rounded bg-[#0C121C] border border-[#2EC4B6] text-[#2EC4B6] font-bold text-[14px]">
+                                  {t('tactical.zoomInspectBtn')}
+                                </button>
+                              </div>
+                            </>
+                          );
+                        })()
+                      ) : (
+                        <div className="m-auto text-center space-y-2 p-4">
+                          <div className="text-[16px] font-bold text-[#F59E0B]">
+                            NO FILES RECOVERED YET
+                          </div>
+                          <p className="text-[14px] text-[#94A3B8]">
+                            Sweep Floors 1F, B1, and B2 to recover field notes, emails, newspapers, and audio logs.
+                          </p>
+                        </div>
+                      )}
                     </div>
-                    <p className="text-xs text-slate-400 max-w-md">
-                      Sweep Floors 1F, B1, and B2 to collect all{' '}
-                      {activeRunLorePool.length} plain English Lore Files &amp;
-                      Walk and Listen Tapes ({diffSpec.title}).
-                    </p>
-                  </div>
+
+                    <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+                      <button
+                        type="button"
+                        data-testid="journal-item-prev"
+                        onClick={() => {
+                          setJournalBodyPage(0);
+                          stepUnlockedZoomEntry(-1);
+                        }}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                        PREV
+                      </button>
+                      <div
+                        className="flex-1 text-center text-[14px] font-bold text-[#22D3EE]"
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                        {`FILE ${viewableTabEntries.length ? zoomCurrentPos : 0} / ${viewableTabEntries.length}`}
+                      </div>
+                      <button
+                        type="button"
+                        data-testid="journal-item-next"
+                        onClick={() => {
+                          setJournalBodyPage(0);
+                          stepUnlockedZoomEntry(1);
+                        }}
+                        style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+                        className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+                        NEXT
+                      </button>
+                    </div>
+                  </>
                 )}
               </div>
-            </div>
-          )}
+            );
+          })()}
         </UnifiedTacticalModalShell>
 
         {/* DEDICATED FULL-STAGE "CLICK-TO-ZOOM" FOCUSED EVIDENCE INSPECTOR INSIDE <TacticalModalShell> */}
@@ -7610,71 +6970,142 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
   // 9. SAFE ROOM LINKED STORAGE CHEST (SHARED ACROSS 1F, B1 & B2!)
   // ===========================================================================
   if (modal === 'STORAGE') {
-    const storedVaultCount = storage.reduce(
-      (acc, sl) => acc + (sl ? 1 : 0),
-      0,
-    );
+    const packEntries = inventory
+      .map((slot, idx) => ({slot, idx}))
+      .filter((e): e is {slot: InventorySlot; idx: number} => Boolean(e.slot));
+    const vaultEntries = storage
+      .map((slot, idx) => ({slot, idx}))
+      .filter((e): e is {slot: InventorySlot; idx: number} => Boolean(e.slot));
+    const activeList = storageTab === 'DEPOSIT' ? packEntries : vaultEntries;
+    const safeIdx = Math.max(0, Math.min(Math.max(0, activeList.length - 1), storageItemIdx));
+    const curItem = activeList[safeIdx] ?? null;
+
     return (
       <TacticalModalShell
         ariaLabel="Safe Room Linked Storage Chest"
         title={t('tactical.storageTitle')}
-        subtitle={t('tactical.storageSub')}
         icon={<Package size={20} className="text-[#F59E0B]" />}
         accentColor="#F59E0B"
         zIndex={60}
         onClose={onClose}
         closeLabel="CLOSE"
-        headerRight={renderLiveClockPill()}
-        footerLeft={
-          statusFeedback ? (
-            <span className="text-[#22D3EE] font-semibold truncate">
-              &gt; {statusFeedback}
-            </span>
-          ) : (
-            <span>SYNCED ACROSS 1F BREAKROOM · B1 DARKROOM · B2 BUNK</span>
-          )
-        }>
-        <div className="flex-1 min-h-0 grid grid-cols-1 grid-cols-1 gap-4 h-full">
-          <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col min-h-0">
-            <div className="shrink-0 text-xs font-bold text-[#22D3EE] mb-2 tracking-wider">
-              {t('tactical.backpackVaultTitle')} ({inventory.length})
-            </div>
-            <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll pr-2 touch-auto grid grid-cols-4 gap-2 content-start">
-              {inventory.map((slot, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => {
-                    if (!slot) return;
-                    const msg = onDepositToStorage(idx);
-                    setStatusFeedback(msg);
-                  }}
-                  className="h-24 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] flex items-center justify-center transition-colors">
-                  {renderSlotItemIcon(slot)}
-                </button>
-              ))}
-            </div>
+        bodyClassName="p-3 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+          <div className="shrink-0 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setStorageTab('DEPOSIT');
+                setStorageItemIdx(0);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className={`min-h-[48px] px-3 rounded border text-[14px] font-bold ${
+                storageTab === 'DEPOSIT'
+                  ? 'bg-[#22D3EE]/20 border-[#22D3EE] text-[#22D3EE]'
+                  : 'bg-[#06090F] border-[#1E293B] text-[#94A3B8]'
+              }`}>
+              {`BACKPACK (${packEntries.length})`}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setStorageTab('WITHDRAW');
+                setStorageItemIdx(0);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className={`min-h-[48px] px-3 rounded border text-[14px] font-bold ${
+                storageTab === 'WITHDRAW'
+                  ? 'bg-[#F59E0B]/20 border-[#F59E0B] text-[#F59E0B]'
+                  : 'bg-[#06090F] border-[#1E293B] text-[#94A3B8]'
+              }`}>
+              {`VAULT (${vaultEntries.length})`}
+            </button>
           </div>
 
-          <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col min-h-0">
-            <div className="shrink-0 text-xs font-bold text-[#F59E0B] mb-2 tracking-wider">
-              {t('tactical.linkedVaultTitle')} ({storedVaultCount} STORED · ∞ SLOTS)
-            </div>
-            <div className="flex-1 min-h-0 h-full overflow-y-auto dark-scroll pr-2 touch-auto grid grid-cols-4 gap-2 content-start">
-              {storage.map((slot, idx) => (
+          <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3 overflow-hidden">
+            {curItem ? (
+              <>
+                <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                  <div
+                    className="text-[12px] font-bold tracking-[0.12em] text-[#F59E0B]"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                    {storageTab === 'DEPOSIT' ? 'BACKPACK ITEM' : 'VAULT ITEM'}
+                  </div>
+                  <div
+                    className="text-[20px] font-bold text-[#F8FAFC]"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                    {getItemText(curItem.slot.itemId).name}
+                  </div>
+                </div>
+                <div className="w-full flex-1 min-h-[160px] rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center">
+                  <ProceduralItemIcon itemId={curItem.slot.itemId} size={88} />
+                </div>
+                <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 text-[14px] text-[#CBD5E1]">
+                  {getItemText(curItem.slot.itemId).description}
+                  {statusFeedback && (
+                    <div className="mt-1 text-[13px] font-bold text-[#22D3EE]">
+                      {statusFeedback}
+                    </div>
+                  )}
+                </div>
                 <button
-                  key={idx}
                   type="button"
                   onClick={() => {
-                    if (!slot) return;
-                    const msg = onWithdrawFromStorage(idx);
+                    const msg =
+                      storageTab === 'DEPOSIT'
+                        ? onDepositToStorage(curItem.idx)
+                        : onWithdrawFromStorage(curItem.idx);
                     setStatusFeedback(msg);
+                    setStorageItemIdx(0);
                   }}
-                  className="h-24 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#F59E0B] flex items-center justify-center transition-colors">
-                  {renderSlotItemIcon(slot)}
+                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                  className="shrink-0 w-full min-h-[52px] rounded-md bg-[#F59E0B] text-[#06090F] font-black text-[15px] tracking-wider">
+                  {storageTab === 'DEPOSIT' ? 'STORE IN VAULT' : 'TAKE TO BACKPACK'}
                 </button>
-              ))}
+              </>
+            ) : (
+              <div className="m-auto text-center text-[15px] text-[#94A3B8]">
+                {storageTab === 'DEPOSIT'
+                  ? 'Your backpack has no storable items.'
+                  : 'Your linked storage vault is empty.'}
+              </div>
+            )}
+          </div>
+
+          <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                if (activeList.length > 1) {
+                  gameAudio.playCrispClick();
+                  setStorageItemIdx(
+                    (p) => (p - 1 + activeList.length) % activeList.length,
+                  );
+                }
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              PREV
+            </button>
+            <div
+              className="flex-1 text-center text-[14px] font-bold text-[#22D3EE]"
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+              {`ITEM ${activeList.length ? safeIdx + 1 : 0} / ${activeList.length}`}
             </div>
+            <button
+              type="button"
+              onClick={() => {
+                if (activeList.length > 1) {
+                  gameAudio.playCrispClick();
+                  setStorageItemIdx((p) => (p + 1) % activeList.length);
+                }
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              NEXT
+            </button>
           </div>
         </div>
       </TacticalModalShell>
@@ -7694,113 +7125,48 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
       <TacticalModalShell
         ariaLabel={t('tactical.crtOsTitle')}
         title={t('tactical.crtOsTitle')}
-        subtitle={`${activeProfile.callsign} • ${opText.name} • ${diffLoc.shortBadge}`}
         icon={<Shield size={20} />}
         accentColor="#22D3EE"
         zIndex={60}
         onClose={onClose}
         closeLabel="CLOSE"
-        headerRight={renderLiveClockPill()}
-        footerLeft={
-          statusFeedback ? (
-            <span className="text-[#22D3EE] font-semibold truncate">
-              &gt; {statusFeedback}
-            </span>
-          ) : (
-            <span>CHRONOMETER PAUSED AT CRT TERMINAL</span>
-          )
-        }>
-        <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
-          <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4 items-stretch">
-            <div className="md:col-span-7 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2.5 text-[13px]">
-              <div className="flex items-center justify-between font-bold text-slate-200 border-b border-[#1E293B] pb-2">
-                <span className="text-[#22D3EE]">FACILITY PROGRESS</span>
-                <span style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  {zeroHourLive.clockText} ({zeroHourLive.remainingSubLabel})
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">
-                  {t('tactical.sectorsExplored')}
-                </span>
-                <span className="text-white font-bold">
-                  {
-                    visitedRooms.filter(
-                      (r) =>
-                        r !== 'sector_00' &&
-                        !isDevSandboxRoom(r) &&
-                        !r.startsWith('ext_'),
-                    ).length
-                  }{' '}
-                  / {TOTAL_FACILITY_ROOMS}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">B1 Service Lift / Power:</span>
-                <span className="text-[#22D3EE] font-bold">
-                  {generatorPowered
-                    ? 'POWERED'
-                    : statueSolved
-                      ? 'B1 UNLOCKED'
-                      : '1F ACTIVE'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">B2 Core / Extraction:</span>
-                <span className="text-[#F59E0B] font-bold">
-                  {aegisOverrideComplete
-                    ? 'LIFT READY'
-                    : vinesCleared
-                      ? 'CORE BREACHED'
-                      : 'SEALED'}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">
-                  {getOperativeText(operativeId === 'vance' ? 'elena' : 'vance').shortName}:
-                </span>
-                <span className="font-bold text-[#22D3EE]">
-                  {getPartnerStateLabel(partnerState)}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-[#94A3B8]">
-                  {t('tactical.plotEvidenceLabel')}
-                </span>
-                <span className="text-slate-200 font-bold">
-                  {collectedLoreIds.length} / {activeRunLorePool.length}
-                </span>
-              </div>
-            </div>
-
-            <div className="md:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3">
-              <div className="space-y-2 text-[13px]">
-                <div className="text-[12px] font-bold text-[#94A3B8] tracking-widest border-b border-[#1E293B] pb-1.5">
-                  MANUAL CRT TERMINAL SAVE
+        bodyClassName="p-3 flex flex-col overflow-hidden">
+        <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col gap-2.5 max-w-[492px] w-full mx-auto">
+          {crtPageIdx === 0 ? (
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3 overflow-hidden">
+              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                <div
+                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                  {`${activeProfile.callsign} • ${diffLoc.shortBadge}`}
                 </div>
-                {diffSpec.unlimitedManualSaves ? (
-                  <div className="text-[#22D3EE] font-semibold">
-                    UNLIMITED CRT SAVE TAPES • AUTO CHECKPOINTS ON
-                  </div>
-                ) : (
-                  <div className="space-y-1">
-                    <div
-                      className="font-bold"
-                      style={{
-                        color:
-                          difficulty === 'nightmare' ? '#EF4444' : '#F59E0B',
-                      }}>
-                      {diffSpec.saveMediaLabel}
-                    </div>
-                    <div className="text-slate-300">
-                      CRT Save Tapes Carried:{' '}
-                      <strong className="text-[#22D3EE]">{saveDiskCount}</strong>
-                    </div>
-                  </div>
+                <div
+                  className="text-[20px] font-bold text-[#F8FAFC]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                  MANUAL CRT SAVE TERMINAL
+                </div>
+              </div>
+
+              <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-4 flex flex-col items-center justify-center text-center gap-3">
+                <Shield size={48} className="text-[#22D3EE]" />
+                <div
+                  className="text-[16px] font-bold text-[#F8FAFC]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                  {diffSpec.unlimitedManualSaves
+                    ? 'UNLIMITED CRT SAVE TAPES'
+                    : `SAVE TAPES CARRIED: ${saveDiskCount}`}
+                </div>
+                <p className="text-[14px] text-[#CBD5E1] leading-snug">
+                  Chronometer is paused while linked to this Safe Room CRT Terminal.
+                </p>
+                {statusFeedback && (
+                  <p className="text-[14px] font-bold text-[#22D3EE]">
+                    {statusFeedback}
+                  </p>
                 )}
               </div>
 
-              <div className="flex flex-col gap-2.5">
+              <div className="shrink-0 flex flex-col gap-2">
                 <button
                   type="button"
                   autoFocus
@@ -7808,26 +7174,100 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     const res = onSaveAtTerminal();
                     setStatusFeedback(res.message);
                   }}
-                  className="w-full min-h-[48px] px-4 py-2.5 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 text-[#06090F] font-bold text-xs tracking-wider flex items-center justify-center gap-2">
-                  <Shield size={16} />
+                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                  className="w-full min-h-[54px] px-4 py-2 rounded-md bg-[#22D3EE] hover:bg-[#22D3EE]/90 text-[#06090F] font-black text-[15px] tracking-wider flex items-center justify-center gap-2">
+                  <Shield size={17} />
                   <span>
                     {diffSpec.unlimitedManualSaves
                       ? t('tactical.writeSaveUnlimited')
                       : t('tactical.writeSaveTape')}
                   </span>
                 </button>
-
                 {aegisOverrideComplete && (
                   <button
                     type="button"
                     onClick={onCompleteMissionVictory}
-                    className="w-full min-h-[48px] px-4 py-2.5 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#22D3EE] text-[#22D3EE] font-bold text-xs tracking-wider flex items-center justify-center gap-2">
+                    style={{fontFamily: DESIGN_TOKENS.fonts.display}}
+                    className="w-full min-h-[50px] px-4 py-2 rounded-md bg-[#0C121C] border border-[#22D3EE] text-[#22D3EE] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
                     <Sparkles size={16} />
-                    <span>TRANSMIT EXTRACTION LOG (VICTORY)</span>
+                    <span>TRANSMIT EXTRACTION LOG</span>
                   </button>
                 )}
               </div>
             </div>
+          ) : (
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-2.5 overflow-hidden">
+              <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
+                <div
+                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                  {`${opText.name} • ${zeroHourLive.clockText}`}
+                </div>
+                <div
+                  className="text-[20px] font-bold text-[#F8FAFC]"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                  FACILITY PROGRESS
+                </div>
+              </div>
+              <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2 text-[15px]">
+                <div className="rounded border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex justify-between">
+                  <span className="text-[#94A3B8]">SECTORS</span>
+                  <span className="text-white font-bold">
+                    {visitedRooms.filter((r) => r !== 'sector_00' && !isDevSandboxRoom(r) && !r.startsWith('ext_')).length} / {TOTAL_FACILITY_ROOMS}
+                  </span>
+                </div>
+                <div className="rounded border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex justify-between">
+                  <span className="text-[#94A3B8]">B1 LIFT POWER</span>
+                  <span className="text-[#22D3EE] font-bold">
+                    {generatorPowered ? 'POWERED' : statueSolved ? 'B1 UNLOCKED' : '1F ACTIVE'}
+                  </span>
+                </div>
+                <div className="rounded border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex justify-between">
+                  <span className="text-[#94A3B8]">B2 CORE</span>
+                  <span className="text-[#F59E0B] font-bold">
+                    {aegisOverrideComplete ? 'LIFT READY' : vinesCleared ? 'CORE BREACHED' : 'SEALED'}
+                  </span>
+                </div>
+                <div className="rounded border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex justify-between">
+                  <span className="text-[#94A3B8]">PARTNER</span>
+                  <span className="font-bold text-[#22D3EE]">{getPartnerStateLabel(partnerState)}</span>
+                </div>
+                <div className="rounded border border-[#1E293B] bg-[#0C121C] px-3 py-2 flex justify-between">
+                  <span className="text-[#94A3B8]">EVIDENCE</span>
+                  <span className="text-slate-200 font-bold">
+                    {collectedLoreIds.length} / {activeRunLorePool.length}
+                  </span>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="shrink-0 flex items-center justify-between gap-2 bg-[#06090F] border border-[#1E293B] rounded-lg px-2.5 py-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setCrtPageIdx((p) => (p + 1) % 2);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              PREV
+            </button>
+            <div
+              className="flex-1 text-center text-[14px] font-bold text-[#22D3EE]"
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+              {crtPageIdx === 0 ? '1 / 2 WRITE CRT SAVE' : '2 / 2 FACILITY PROGRESS'}
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setCrtPageIdx((p) => (p + 1) % 2);
+              }}
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
+              className="min-h-[48px] min-w-[48px] px-3 rounded border border-[#1E293B] bg-[#0C121C] text-[#F8FAFC] text-[14px] font-bold shrink-0">
+              NEXT
+            </button>
           </div>
         </div>
       </TacticalModalShell>

@@ -71,7 +71,7 @@ export const TacticalModalShell: React.FC<TacticalModalShellProps> = ({
       data-overlay-container=""
       data-playground-modal="true"
       onClick={onBackdropClick}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070D]/95 backdrop-blur-md px-2.5 pt-[76px] pb-3 select-none touch-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#04070D]/95 backdrop-blur-md px-2.5 pt-[76px] pb-[64px] select-none touch-auto"
       style={{
         zIndex,
         fontFamily: DESIGN_TOKENS.fonts.body,
@@ -83,7 +83,7 @@ export const TacticalModalShell: React.FC<TacticalModalShellProps> = ({
             ? {borderLeftWidth: '3px', borderLeftColor: accentColor}
             : undefined
         }
-        className="w-[min(516px,95vw)] h-[min(864px,calc(100dvh-88px))] max-w-[516px] max-h-[calc(100dvh-88px)] flex flex-col overflow-hidden rounded-lg bg-[#0A0F18] border border-[#1E293B] shadow-2xl text-[#F8FAFC]">
+        className="w-[min(516px,95vw)] h-[min(812px,calc(100dvh-140px))] max-w-[516px] max-h-[calc(100dvh-140px)] flex flex-col overflow-hidden rounded-lg bg-[#0A0F18] border border-[#1E293B] shadow-2xl text-[#F8FAFC]">
         {/* FIXED HEADER ZONE (PORTRAIT ROW 1: TITLE + CLOSE, ROW 2: WRAPPED TABS) */}
         <header className="shrink-0 border-b border-[#1E293B] bg-[#06090F]/80 px-3 py-2 flex flex-col gap-2">
           <div className="w-full flex items-center justify-between gap-2">

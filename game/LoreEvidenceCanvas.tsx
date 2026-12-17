@@ -1406,9 +1406,9 @@ export const JournalTelemetryCanvas: React.FC<JournalTelemetryCanvasProps> = ({
         title="Open full-screen document inspection lightbox"
         className="group relative w-full shrink-0 rounded overflow-hidden border border-slate-700/90 hover:border-[#2EC4B6] bg-[#05080D] shadow-inner flex items-center justify-center cursor-zoom-in transition-colors"
         style={{
-          height: zoomScale ? '320px' : '296px',
-          minHeight: '280px',
-          maxHeight: zoomScale ? '340px' : '320px',
+          height: zoomScale ? '240px' : '152px',
+          minHeight: zoomScale ? '200px' : '144px',
+          maxHeight: zoomScale ? '260px' : '168px',
         }}>
         <canvas
           ref={canvasRef}
