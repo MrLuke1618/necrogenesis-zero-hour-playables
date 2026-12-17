@@ -718,8 +718,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
 
   const figureSize = useMemo(
     () => ({
-      width: Math.max(170, Math.min(240, Math.round(stageBounds.width * 0.52))),
-      height: Math.max(160, Math.min(200, Math.round(stageBounds.height * 0.92))),
+      width: Math.max(225, Math.min(305, Math.round(stageBounds.width * 0.68))),
+      height: Math.max(210, Math.min(265, Math.round(stageBounds.height * 0.94))),
     }),
     [stageBounds.width, stageBounds.height],
   );
@@ -1024,12 +1024,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   if (hasSavedRun && onContinueSavedRun) {
     titleModes.push({
       id: 'CONTINUE',
-      eyebrow: 'SAVED OPERATION • RESUME CHECKPOINT',
+      eyebrow: 'SAVED OPERATION',
       title: cleanStr(t('menu.continueBtn')),
       badge: 'CRT VAULT READY',
       accent: '#10B981',
       description:
-        'Resume your active Sector 09 survival run with all recovered gear, rooms, and keycards intact.',
+        'Continue your saved survival run with all items, keys, and cleared rooms.',
       ctaLabel: 'RESUME SAVED RUN',
       onSelect: () => {
         gameAudio.playConfirmSelect();
@@ -1039,13 +1039,13 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   }
   titleModes.push({
     id: 'CAMPAIGN',
-    eyebrow: 'PRIMARY MISSION • SECTOR 01 TO 10',
+    eyebrow: 'STORY MODE',
     title: cleanStr(t('menu.storyCampaignBtn')),
-    badge: '2 OPERATIVES • 12 ENDINGS',
+    badge: '2 OPERATIVES',
     accent: '#22D3EE',
     description:
-      'Enter quarantined Sector 09, ration scarce ammo and herbs, and uncover the truth before Zero Hour.',
-    ctaLabel: 'OPEN OPERATIVE BRIEFING',
+      'Explore the locked lab, manage scarce ammo and herbs, and escape before Zero Hour.',
+    ctaLabel: 'SELECT OPERATIVE',
     testId: 'start-button',
     onSelect: () => {
       gameAudio.playConfirmSelect();
@@ -1056,12 +1056,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   if (onStartTraining) {
     titleModes.push({
       id: 'TRAINING',
-      eyebrow: 'COMBAT PROVING RANGE • TR 00',
+      eyebrow: 'FIRING RANGE',
       title: 'TRAINING AREA',
-      badge: 'SAFE DRILL SANDBOX',
+      badge: 'SAFE DRILLS',
       accent: '#22D3EE',
       description:
-        'Practice aiming, reloading, tactical dodging, and weapon recoil inside a live firing range.',
+        'Practice moving, aiming, reloading, dodging, and shooting targets with zero risk.',
       ctaLabel: 'ENTER TRAINING AREA',
       testId: 'training-area-button',
       onSelect: () => {
@@ -1072,12 +1072,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   }
   titleModes.push({
     id: 'ARCHIVES',
-    eyebrow: 'CLASSIFIED RECORDS • SECTOR 09',
-    title: cleanStr(t('menu.archivesRecordsBtn')),
-    badge: `${achievementsUnlockedCount}/30 MEDALS • ${unlockedEndings.length}/12 ENDINGS`,
+    eyebrow: 'RECORDS VAULT',
+    title: 'ARCHIVES AND RECORDS',
+    badge: `${achievementsUnlockedCount}/30 MEDALS`,
     accent: '#F59E0B',
     description:
-      'Inspect unlocked commendations, campaign standings, ending theater reels, and mastery vault rigs.',
+      'View your medals, top scores, unlocked endings, and bonus gear challenges.',
     ctaLabel: 'OPEN ARCHIVES AND RECORDS',
     testId: 'title-archives-btn',
     onSelect: () => {
@@ -1091,12 +1091,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
   });
   titleModes.push({
     id: 'SETTINGS',
-    eyebrow: 'SYSTEM CONFIGURATION • AUDIO AND RIG',
-    title: cleanStr(t('menu.settingsControlsBtn')),
-    badge: 'MIXER • DISPLAY • TOUCH HUD',
+    eyebrow: 'SYSTEM OPTIONS',
+    title: 'SETTINGS AND CONTROLS',
+    badge: 'AUDIO AND TOUCH',
     accent: '#94A3B8',
     description:
-      'Tune audio channels, CRT graphics filters, desktop keys, and mobile portrait touch controls.',
+      'Adjust sound volume, display options, keyboard keys, and mobile touch controls.',
     ctaLabel: 'OPEN SETTINGS AND CONTROLS',
     testId: 'title-settings-btn',
     onSelect: () => {
@@ -1167,7 +1167,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
         </div>
 
         {/* Main Hero Workspace (9:16 Portrait Centered, Safe Below 76px YouTube Header) */}
-        <main className="relative z-10 flex-1 min-h-0 flex flex-col justify-between gap-2.5 px-4 pt-[84px] pb-4 overflow-hidden">
+        <main className="relative z-10 flex-1 min-h-0 flex flex-col gap-3 px-4 pt-[84px] pb-4 overflow-hidden">
         {/* 1. Bold Title Lockup */}
         <div className="shrink-0 w-full max-w-[492px] mx-auto flex flex-col items-center text-center">
           <h1
@@ -1195,30 +1195,25 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
           />
         </div>
 
-        {/* 2. ONE FOCUSED MODE PREVIEW CARD AT A TIME (IMAGE 2 BLUEPRINT) */}
+        {/* 2. ONE FOCUSED MODE PREVIEW CARD AT A TIME */}
         {activeTitleMode && (
           <div className="flex-1 min-h-0 w-full max-w-[492px] mx-auto flex flex-col gap-2.5 overflow-hidden">
             <div
-              className="flex-1 min-h-0 rounded-xl border bg-[#06090F]/92 backdrop-blur-md p-3 flex flex-col justify-between gap-2 shadow-[0_0_32px_rgba(6,9,15,0.88)] overflow-hidden"
+              className="flex-1 min-h-0 rounded-xl border bg-[#06090F]/92 backdrop-blur-md p-3 flex flex-col gap-2.5 shadow-[0_0_32px_rgba(6,9,15,0.88)] overflow-hidden"
               style={{ borderColor: `${activeTitleMode.accent}88` }}>
-              {/* Eyebrow + Big Title + Badge */}
+              {/* Eyebrow + Side Badge + Title */}
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
-                <div
-                  className="text-[12px] font-bold tracking-[0.12em]"
-                  style={{
-                    fontFamily: FONT_TELEMETRY,
-                    color: activeTitleMode.accent,
-                  }}>
-                  {activeTitleMode.eyebrow}
-                </div>
-                <div
-                  className="text-[22px] font-bold text-[#F8FAFC] leading-tight"
-                  style={{ fontFamily: FONT_DISPLAY }}>
-                  {activeTitleMode.title}
-                </div>
-                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className="text-[14px] font-bold tracking-[0.08em]"
+                    style={{
+                      fontFamily: FONT_TELEMETRY,
+                      color: activeTitleMode.accent,
+                    }}>
+                    {activeTitleMode.eyebrow}
+                  </div>
                   <span
-                    className="px-2.5 py-1 rounded border text-[12px] font-bold bg-[#0C121C]"
+                    className="px-2.5 py-0.5 rounded border text-[14px] font-bold bg-[#0C121C] shrink-0"
                     style={{
                       fontFamily: FONT_TELEMETRY,
                       color: activeTitleMode.accent,
@@ -1227,10 +1222,15 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     {activeTitleMode.badge}
                   </span>
                 </div>
+                <div
+                  className="text-[22px] font-bold text-[#F8FAFC] leading-tight"
+                  style={{ fontFamily: FONT_DISPLAY }}>
+                  {activeTitleMode.title}
+                </div>
               </div>
 
-              {/* Full-Width Live Preview Stage */}
-              <div className="relative w-full flex-1 min-h-[120px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+              {/* Prominent Live Preview Stage */}
+              <div className="relative w-full flex-1 min-h-[240px] rounded-lg border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
                 {(activeTitleMode.id === 'CAMPAIGN' ||
                   activeTitleMode.id === 'CONTINUE') && (
                     <>
@@ -1243,7 +1243,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                         tier={previewTier}
                         operativeId={selectedOperative}
                         equippedWeapon={activeSpec.starterHolsters[0]!}
-                        figureSize={{ width: 196, height: 176 }}
+                        figureSize={{ width: 270, height: 255 }}
                       />
                       <div className="relative z-10 flex items-center justify-center pointer-events-none">
                         <OperativeLoadoutFigure
@@ -1259,7 +1259,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           compactDossier
                           transparentBackdrop
                           hideWeaponBadge
-                          dossierSize={{ width: 180, height: 172 }}
+                          dossierSize={{ width: 270, height: 255 }}
                           assets={assets}
                         />
                       </div>
@@ -1267,47 +1267,47 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   )}
 
                 {activeTitleMode.id === 'TRAINING' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.16),transparent_68%)]">
-                    <div className="w-24 h-24 rounded-full border-2 border-[#22D3EE]/70 bg-[#0C121C] flex items-center justify-center shadow-[0_0_24px_rgba(34,211,238,0.28)]">
-                      <Crosshair size={48} className="text-[#22D3EE]" />
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(34,211,238,0.22),transparent_72%)]">
+                    <div className="w-32 h-32 rounded-full border-2 border-[#22D3EE]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_32px_rgba(34,211,238,0.32)]">
+                      <Crosshair size={64} className="text-[#22D3EE]" />
                     </div>
                     <div
-                      className="text-[14px] font-bold tracking-[0.14em] text-[#22D3EE]"
+                      className="text-[15px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      LIVE FIRING RANGE • ZERO RISK
+                      LIVE FIRING RANGE
                     </div>
                   </div>
                 )}
 
                 {activeTitleMode.id === 'ARCHIVES' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.16),transparent_68%)]">
-                    <div className="w-24 h-24 rounded-full border-2 border-[#F59E0B]/70 bg-[#0C121C] flex items-center justify-center shadow-[0_0_24px_rgba(245,158,11,0.25)]">
-                      <BookOpen size={44} className="text-[#F59E0B]" />
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(245,158,11,0.22),transparent_72%)]">
+                    <div className="w-32 h-32 rounded-full border-2 border-[#F59E0B]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_32px_rgba(245,158,11,0.28)]">
+                      <BookOpen size={60} className="text-[#F59E0B]" />
                     </div>
                     <div
-                      className="text-[14px] font-bold tracking-[0.14em] text-[#F59E0B]"
+                      className="text-[15px] font-bold tracking-[0.12em] text-[#F59E0B]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      MASTERY {masterySummary.percent}% • VAULT ARCHIVE
+                      {`MASTERY ${masterySummary.percent}% COMPLETE`}
                     </div>
                   </div>
                 )}
 
                 {activeTitleMode.id === 'SETTINGS' && (
-                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(148,163,184,0.16),transparent_68%)]">
-                    <div className="w-24 h-24 rounded-full border-2 border-[#94A3B8]/70 bg-[#0C121C] flex items-center justify-center">
-                      <Settings size={44} className="text-[#E2E8F0]" />
+                  <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-4 bg-[radial-gradient(circle_at_center,rgba(148,163,184,0.22),transparent_72%)]">
+                    <div className="w-32 h-32 rounded-full border-2 border-[#94A3B8]/80 bg-[#0C121C] flex items-center justify-center shadow-[0_0_28px_rgba(148,163,184,0.25)]">
+                      <Settings size={60} className="text-[#E2E8F0]" />
                     </div>
                     <div
-                      className="text-[14px] font-bold tracking-[0.14em] text-[#CBD5E1]"
+                      className="text-[15px] font-bold tracking-[0.12em] text-[#CBD5E1]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      AUDIO MIXER • CRT OPTICS • TOUCH RIG
+                      SOUND, DISPLAY AND TOUCH
                     </div>
                   </div>
                 )}
               </div>
 
               {/* Description Box */}
-              <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 text-[14px] text-[#E2E8F0] leading-snug">
+              <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3.5 py-2.5 text-[15px] text-[#E2E8F0] leading-snug">
                 {activeTitleMode.description}
               </div>
 
@@ -1360,13 +1360,6 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
             </nav>
           </div>
         )}
-
-        {/* 3. Compact Portrait Creator Signature Below Menu */}
-        <div
-          className="shrink-0 w-full max-w-[492px] mx-auto rounded-lg border border-[#1E293B] bg-[#06090F]/88 px-3 py-2 text-center text-[14px] leading-snug text-slate-300"
-          style={{ fontFamily: FONT_TELEMETRY }}>
-          {cleanStr(t('menu.creditFooter'))}
-        </div>
         </main>
       </div>
 
@@ -1427,27 +1420,33 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
             <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
               {briefingPageIdx === 0 && (
                 <div
-                  className="flex-1 min-h-0 bg-[#06090F] border rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden"
+                  className="flex-1 min-h-0 bg-[#06090F] border rounded-lg p-3 flex flex-col gap-2.5 overflow-hidden"
                   style={{
                     borderColor: previewUnlocked ? '#22D3EE88' : '#F59E0B80',
                   }}>
-                  {/* Eyebrow + Title + Wrapped Badges */}
-                  <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
+                  {/* Eyebrow + Side Status Badge + Carousel Controls + Title */}
+                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                     <div className="flex items-center justify-between gap-2">
                       <div
-                        className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                        className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        {cleanStr(
-                          `LOADOUT TIER 0${previewTier.tierNumber} OF 05 • ${previewTier.tierCode}`,
-                        )}
+                        {cleanStr(`TIER ${previewTier.tierNumber} / 5`)}
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
+                        <span
+                          className={`px-2 py-0.5 rounded border text-[14px] font-bold ${previewUnlocked
+                            ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
+                            : 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
+                            }`}
+                          style={{ fontFamily: FONT_TELEMETRY }}>
+                          {previewUnlocked ? 'READY' : 'LOCKED'}
+                        </span>
                         <button
                           type="button"
                           data-testid="tier-carousel-prev"
                           onClick={() => stepCarouselTier(-1)}
                           style={{ fontFamily: FONT_TELEMETRY }}
-                          className="min-h-[34px] min-w-[34px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold">
+                          className="min-h-[40px] min-w-[40px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold">
                           &lt;
                         </button>
                         <button
@@ -1455,7 +1454,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           data-testid="tier-carousel-next"
                           onClick={() => stepCarouselTier(1)}
                           style={{ fontFamily: FONT_TELEMETRY }}
-                          className="min-h-[34px] min-w-[34px] px-2 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold">
+                          className="min-h-[40px] min-w-[40px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold">
                           &gt;
                         </button>
                       </div>
@@ -1466,28 +1465,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       style={{ fontFamily: FONT_DISPLAY }}>
                       {cleanStr(previewTier.tierTitle)}
                     </div>
-
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <span
-                        className={`px-2.5 py-0.5 rounded border text-[12px] font-bold ${previewUnlocked
-                          ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
-                          : 'bg-[#F59E0B]/15 border-[#F59E0B] text-[#F59E0B]'
-                          }`}
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        {previewUnlocked ? 'UNLOCKED' : 'SEALED'}
-                      </span>
-                      <span
-                        className="px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[12px] font-bold text-[#CBD5E1]"
-                        style={{ fontFamily: FONT_TELEMETRY }}>
-                        {activeSpec.callsign}
-                      </span>
-                    </div>
                   </div>
 
-                  {/* Full-Width Live Beam + Operative Preview Stage */}
+                  {/* Full-Width Live Beam + Enlarged Operative Preview Stage */}
                   <div
                     ref={previewStageRef}
-                    className="relative w-full flex-1 min-h-[170px] rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
+                    className="relative w-full flex-1 min-h-[225px] rounded-md border border-[#334155] bg-[#04070D] overflow-hidden flex items-center justify-center">
                     <TacticalBeamStagePreview
                       active={stage === 'BRIEFING' && briefingPageIdx === 0}
                       tier={previewTier}
@@ -1518,7 +1501,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   {/* Full-Width Optics & Gear Summary */}
                   <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2 space-y-1">
                     <div
-                      className="text-[12px] font-bold tracking-wider"
+                      className="text-[14px] font-bold tracking-wide"
                       style={{
                         fontFamily: FONT_TELEMETRY,
                         color:
@@ -1533,7 +1516,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                     </div>
                     <div className="text-[14px] text-[#E2E8F0] leading-snug">
                       {cleanStr(
-                        `${previewTier.startingGearName} • ${previewTier.utilityPerkLabel}`,
+                        `${previewTier.startingGearName}, ${previewTier.utilityPerkLabel}`,
                       )}
                     </div>
                   </div>
@@ -1541,7 +1524,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   {/* Requirement / Status Box */}
                   {!previewUnlocked && (
                     <div className="shrink-0 rounded-md border border-[#F59E0B]/70 bg-[#0C121C] px-3 py-2 flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-[#F59E0B] leading-snug">
+                      <span className="text-[14px] font-semibold text-[#F59E0B] leading-snug">
                         {cleanStr(previewTier.unlockChallenge)}
                       </span>
                       <button
@@ -1553,7 +1536,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                           onSelectOutfit?.(selectedOperative, 'standard_issue');
                         }}
                         style={{ fontFamily: FONT_TELEMETRY }}
-                        className="min-h-[38px] px-2.5 rounded border border-[#22D3EE] bg-[#06090F] text-[#22D3EE] text-[12px] font-bold shrink-0">
+                        className="min-h-[40px] px-3 rounded border border-[#22D3EE] bg-[#06090F] text-[#22D3EE] text-[14px] font-bold shrink-0">
                         TIER 01
                       </button>
                     </div>
@@ -1562,24 +1545,24 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               )}
 
               {briefingPageIdx === 1 && (
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
-                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
-                    <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      OPERATIVE DOSSIER • {activeSpec.callsign}
-                    </div>
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-3 overflow-hidden">
+                  <div className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                     <div
                       className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
                       style={{ fontFamily: FONT_DISPLAY }}>
                       {cleanStr(activeOpText.name)}
+                    </div>
+                    <div
+                      className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE] shrink-0"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      {activeSpec.callsign}
                     </div>
                   </div>
 
                   {/* 3 Key Stats */}
                   <div className="shrink-0 grid grid-cols-3 gap-2">
                     <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
-                      <div className="text-[12px] text-[#94A3B8]">MAX HP</div>
+                      <div className="text-[14px] text-[#94A3B8]">MAX HP</div>
                       <div
                         className="text-[16px] font-bold text-[#F8FAFC]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
@@ -1587,7 +1570,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       </div>
                     </div>
                     <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
-                      <div className="text-[12px] text-[#94A3B8]">PACK</div>
+                      <div className="text-[14px] text-[#94A3B8]">BAG</div>
                       <div
                         className="text-[16px] font-bold text-[#F8FAFC]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
@@ -1595,8 +1578,8 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       </div>
                     </div>
                     <div className="rounded-md border border-[#1E293B] bg-[#0C121C] p-2.5 text-center">
-                      <div className="text-[12px] text-[#94A3B8]">PERK</div>
-                      <div className="text-[13px] font-bold text-[#22D3EE] leading-tight">
+                      <div className="text-[14px] text-[#94A3B8]">BONUS</div>
+                      <div className="text-[14px] font-bold text-[#22D3EE] leading-tight">
                         {selectedOperative === 'elena' ? '+25% HERB' : '+15% GUN'}
                       </div>
                     </div>
@@ -1606,7 +1589,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2.5">
                     {stageBStatBars.map((bar) => (
                       <div key={bar.key}>
-                        <div className="flex items-center justify-between text-[13px] font-bold mb-1">
+                        <div className="flex items-center justify-between text-[14px] font-bold mb-1">
                           <span className="text-[#F8FAFC]">
                             {cleanStr(bar.label)}
                           </span>
@@ -1618,7 +1601,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             {bar.value}%
                           </span>
                         </div>
-                        <div className="w-full h-2 rounded-full bg-[#06090F] overflow-hidden">
+                        <div className="w-full h-2.5 rounded-full bg-[#06090F] overflow-hidden">
                           <div
                             className="h-full rounded-full"
                             style={{
@@ -1634,17 +1617,17 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   {/* Starting Loadout Chips */}
                   <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 flex flex-col justify-center gap-2">
                     <div
-                      className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                      className="text-[14px] font-bold tracking-wider text-[#94A3B8]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      STARTING EQUIPMENT
+                      STARTING GEAR
                     </div>
                     <div className="flex flex-wrap items-center gap-1.5">
                       {starterLoadoutChips.map((itemId) => (
                         <div
                           key={itemId}
                           className="px-2.5 py-1 rounded bg-[#06090F] border border-[#1E293B] flex items-center gap-1.5">
-                          <ItemIcon itemId={itemId} size={16} />
-                          <span className="text-[13px] font-semibold text-[#F8FAFC]">
+                          <ItemIcon itemId={itemId} size={18} />
+                          <span className="text-[14px] font-semibold text-[#F8FAFC]">
                             {cleanStr(getItemText(itemId).shortName)}
                           </span>
                         </div>
@@ -1655,17 +1638,17 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
               )}
 
               {briefingPageIdx === 2 && (
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
-                  <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
-                    <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      ZERO HOUR CLOCK • {activeStartClock} TO 00:00:00
-                    </div>
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-3 overflow-hidden">
+                  <div className="shrink-0 flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                     <div
                       className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
                       style={{ fontFamily: FONT_DISPLAY }}>
-                      SELECT MISSION DIFFICULTY
+                      SELECT DIFFICULTY
+                    </div>
+                    <div
+                      className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE] shrink-0"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      {activeStartClock}
                     </div>
                   </div>
 
@@ -1676,10 +1659,10 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                       const semCol = difficultySemanticColor(diffId);
                       const pillLabel =
                         diffId === 'standard'
-                          ? 'STANDARD SURVIVAL'
+                          ? 'STANDARD MODE'
                           : diffId === 'hardcore'
-                            ? 'HARDCORE PROTOCOL'
-                            : 'NIGHTMARE OUTBREAK';
+                            ? 'HARDCORE MODE'
+                            : 'NIGHTMARE MODE';
                       return (
                         <button
                           key={diffId}
@@ -1696,15 +1679,15 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                             color: isSel ? C.textPrimary : C.textMuted,
                             fontFamily: FONT_DISPLAY,
                           }}
-                          className="w-full min-h-[52px] px-4 py-2 rounded-md border text-[15px] font-bold tracking-wider flex items-center justify-between transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                          className="w-full min-h-[54px] px-4 py-2 rounded-md border text-[16px] font-bold tracking-wider flex items-center justify-between transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                           <span>{pillLabel}</span>
                           <span
-                            className="text-[13px] font-bold"
+                            className="text-[14px] font-bold"
                             style={{
                               fontFamily: FONT_TELEMETRY,
-                              color: isSel ? semCol : '#64748B',
+                              color: isSel ? semCol : '#94A3B8',
                             }}>
-                            {isSel ? 'SELECTED' : 'CHOOSE'}
+                            {isSel ? 'ACTIVE' : 'CHOOSE'}
                           </span>
                         </button>
                       );
@@ -1714,12 +1697,12 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                   {/* Active Difficulty Rule Card */}
                   <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3.5 flex flex-col justify-center gap-1.5">
                     <div
-                      className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                      className="text-[14px] font-bold tracking-wider text-[#94A3B8]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      ACTIVE RULESET
+                      MISSION RULES
                     </div>
                     <p
-                      className="text-[14px] font-semibold leading-snug"
+                      className="text-[15px] font-semibold leading-snug"
                       style={{
                         color:
                           selectedDifficulty === 'nightmare'
@@ -1795,7 +1778,7 @@ export const OperativeDossierModal: React.FC<OperativeDossierModalProps> = ({
                 style={{ fontFamily: FONT_TELEMETRY }}
                 className="shrink-0 w-full min-h-[54px] px-4 py-2 rounded-md bg-[#0C121C] border border-[#F59E0B]/60 text-[#F59E0B] font-bold text-[14px] tracking-[0.06em] flex items-center justify-center gap-2 opacity-90 cursor-not-allowed">
                 <Lock size={15} className="shrink-0" />
-                <span>SEALED RIG • SELECT TIER 01 TO DEPLOY</span>
+                <span>LOCKED GEAR: SELECT TIER 01 TO PLAY</span>
               </button>
             )}
           </div>

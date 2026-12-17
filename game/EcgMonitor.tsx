@@ -238,8 +238,8 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
           }
           className={`relative ${
             isMobile
-              ? 'w-[156px] h-[48px] min-h-[48px] touch-manipulation'
-              : 'w-[160px] h-[44px]'
+              ? 'w-[172px] h-[52px] min-h-[48px] touch-manipulation'
+              : 'w-[172px] h-[48px]'
           } rounded-[6px] overflow-hidden text-left transition-colors group cursor-pointer`}
           style={{
             backgroundColor: 'rgba(10, 14, 18, 0.90)',
@@ -249,14 +249,14 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
           }}>
           <canvas
             ref={canvasRef}
-            width={160}
-            height={44}
+            width={172}
+            height={48}
             className="w-full h-full block opacity-85"
           />
-          <div className="absolute inset-0 px-2 py-1 flex flex-col justify-between pointer-events-none">
+          <div className="absolute inset-0 px-2.5 py-1 flex flex-col justify-between pointer-events-none">
             <div className="flex items-center justify-between gap-1">
               <span
-                className={`text-[11px] font-bold tracking-[0.14em] leading-none ${
+                className={`text-[14px] font-bold tracking-[0.08em] leading-none ${
                   isDangerState ? 'animate-pulse' : ''
                 }`}
                 style={{
@@ -278,7 +278,7 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
                             ? 'ACID'
                             : 'INFECTED'
                     }
-                    className="w-2 h-2 rounded-full animate-pulse"
+                    className="w-2.5 h-2.5 rounded-full animate-pulse"
                     style={{
                       backgroundColor: frozen
                         ? '#22D3EE'
@@ -300,27 +300,18 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
                   />
                 )}
                 <span
-                  className="text-[9.5px] font-bold text-slate-300/90 leading-none"
+                  className="text-[14px] font-bold text-slate-200 leading-none"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
                   {Math.ceil(Math.max(0, hp))}
                 </span>
               </div>
             </div>
-            {isMobile && (
-              <div
-                className="text-[8.5px] font-bold tracking-[0.12em] text-[#22D3EE]/85 leading-none self-end"
-                style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                TAP HEAL
-              </div>
-            )}
           </div>
         </button>
 
-        {/* Thin 4px Stamina / Sprint Bar fading to 35% opacity when at 100% */}
+        {/* Thin Stamina Bar */}
         <div
-          className={`${
-            isMobile ? 'w-[156px]' : 'w-[160px]'
-          } h-[4px] rounded-full overflow-hidden transition-opacity duration-300`}
+          className="w-[172px] h-[5px] rounded-full overflow-hidden transition-opacity duration-300"
           style={{
             backgroundColor: 'rgba(10, 14, 18, 0.72)',
             border: '1px solid rgba(148, 163, 184, 0.18)',
@@ -346,33 +337,33 @@ export const EcgMonitor: React.FC<EcgMonitorProps> = ({
         height={26}
         className="rounded border border-slate-800/90 shrink-0"
       />
-      <div className="flex flex-col leading-none gap-1">
+        <div className="flex flex-col leading-none gap-1">
         <div className="flex items-center gap-1.5">
           <span
-            className="text-[11px] font-bold tracking-wider"
+            className="text-[14px] font-bold tracking-wider"
             style={{color: statusColor}}>
             {statusLabel}
           </span>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[14px] text-slate-300">
             {Math.ceil(Math.max(0, hp))}/{maxHp}
           </span>
           {infected && (
-            <span className="text-[10px] font-bold px-1 py-0.5 rounded bg-[#F4A261]/20 text-[#F4A261] border border-[#F4A261]/50 animate-pulse">
+            <span className="text-[14px] font-bold px-1.5 py-0.5 rounded bg-[#F4A261]/20 text-[#F4A261] border border-[#F4A261]/50 animate-pulse">
               INFECTED
             </span>
           )}
           {toxic && (
-            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#2E1065]/90 text-[#6EE7B7] border border-[#A855F7] shadow-[0_0_10px_rgba(168,85,247,0.55)] animate-pulse">
-              TOXIC DRAIN
+            <span className="text-[14px] font-bold px-1.5 py-0.5 rounded bg-[#2E1065]/90 text-[#6EE7B7] border border-[#A855F7] shadow-[0_0_10px_rgba(168,85,247,0.55)] animate-pulse">
+              TOXIC
             </span>
           )}
           {poisoned && !toxic && (
-            <span className="text-[10px] font-bold px-1 py-0.5 rounded bg-[#84CC16]/20 text-[#BEF264] border border-[#84CC16]/60 animate-pulse">
+            <span className="text-[14px] font-bold px-1.5 py-0.5 rounded bg-[#84CC16]/20 text-[#BEF264] border border-[#84CC16]/60 animate-pulse">
               ACID
             </span>
           )}
           {frozen && (
-            <span className="text-[10px] font-bold px-1 py-0.5 rounded bg-[#22D3EE]/20 text-[#22D3EE] border border-[#22D3EE]/60 animate-pulse">
+            <span className="text-[14px] font-bold px-1.5 py-0.5 rounded bg-[#22D3EE]/20 text-[#22D3EE] border border-[#22D3EE]/60 animate-pulse">
               FROZEN
             </span>
           )}

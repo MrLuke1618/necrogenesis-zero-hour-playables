@@ -1264,9 +1264,9 @@ export function buildEndingEpilogueContent(opts: {
           {
             speaker: 'ARCHITECT',
             voiceSpeaker: 'ARCHITECT',
-            banner: 'THANK YOU FOR PLAYING • @2026 Developed by MrLuke1618.',
+            banner: 'THANK YOU FOR PLAYING',
             script:
-              'Thank you for mastering every corridor, puzzle, and secret of Necrogenesis: Zero Hour! [beat] {cyan:@2026 Developed by MrLuke1618.}',
+              'Thank you for mastering every corridor, puzzle, and secret of Necrogenesis Zero Hour!',
           },
         ],
       });

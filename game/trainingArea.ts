@@ -110,181 +110,181 @@ export const TRAINING_STEPS: readonly TrainingStepSpec[] = [
   {
     id: 'MOVE_SPRINT',
     index: 0,
-    title: 'MOBILITY & SPRINT',
+    title: 'MOVE AND SPRINT',
     keyHint: 'WASD + SHIFT',
     instruction:
-      'Move with WASD and hold Shift to sprint onto the cyan Calibration Pad.',
+      'Hold Shift and move onto the cyan floor pad to calibrate your sprint speed.',
     voLine:
-      'Proving Range online. Move with W A S D and hold Shift to sprint to the cyan calibration pad.',
+      'Move with W A S D and hold Shift to sprint onto the cyan calibration pad.',
     operativeTipVance:
-      'Vance sprints with steady shoulder light projection. Watch stamina drain during long corridor dashes.',
+      'Sprinting drains stamina. Watch your green bar during long runs.',
     operativeTipElena:
-      'Elena has 85 Max HP. Sprinting burns stamina quickly, so conserve breath for evasion.',
+      'Elena moves quickly, but save stamina for dodging enemies.',
     waypoint: TRAINING_WAYPOINTS.sprintPad,
   },
   {
     id: 'OPTICS_CONES',
     index: 1,
-    title: 'OPERATIVE OPTICS',
-    keyHint: 'MOUSE + F',
+    title: 'LIGHT AND AIMING',
+    keyHint: 'F + AIM',
     instruction:
-      'Press F to toggle your light source and sweep your aim over the North Optical Sensor.',
+      'Press F to turn your light on and shine it toward the north sensor.',
     voLine:
-      'Press F to toggle your light and sweep your aim across the north optical sensor.',
+      'Press F to toggle your light and aim toward the north optical sensor.',
     operativeTipVance:
-      'Strength: Long range shoulder cone plus laser sight. Weakness: Rear flanks stay unlit behind your cone.',
+      'Vance uses a shoulder flashlight with a bright beam straight ahead.',
     operativeTipElena:
-      'Strength: 360 degree handheld lighter cuts visual detection by 25 percent with zero blind flanks.',
+      'Elena carries a small lighter that glows all around her quietly.',
     waypoint: TRAINING_WAYPOINTS.opticalSensor,
   },
   {
     id: 'STEALTH_CROUCH',
     index: 2,
-    title: 'STEALTH & QUIET STEP',
+    title: 'QUIET STEALTH',
     keyHint: 'C',
     instruction:
-      'Press C to enter Stealth Crouch and move quietly onto the violet Sound Sensor Pad.',
+      'Press C to crouch and walk quietly onto the purple sensor pad.',
     voLine:
-      'Press C to crouch in stealth mode and cross the south sound sensor pad quietly.',
+      'Press C to crouch and walk quietly onto the purple floor pad.',
     operativeTipVance:
-      'Crouching shrinks Vance footstep noise so Blind Crawlers stay dormant in dark sectors.',
+      'Crouching lowers your footstep noise near blind enemies.',
     operativeTipElena:
-      'Elena gains maximum stealth synergy while crouching with her lighter flame.',
+      'Crouching with your lighter makes you much harder to spot.',
     waypoint: TRAINING_WAYPOINTS.stealthPad,
   },
   {
     id: 'AIM_FOCUS_FIRE',
     index: 3,
-    title: 'AIM FOCUS & PRIMARY FIRE',
-    keyHint: 'RMB / SPACE + LMB',
+    title: 'FOCUS AND SHOOT',
+    keyHint: 'RMB + LMB',
     instruction:
-      'Hold Right Mouse or Space to tighten Aim Focus, then fire at the Ballistic Target.',
+      'Hold Right Mouse or Space to aim carefully, then shoot the target.',
     voLine:
-      'Hold Right Mouse or Space to focus your reticle, then shoot the ballistic target.',
+      'Hold Right Mouse or Space to steady your aim, then shoot the target.',
     operativeTipVance:
-      'Strength: High ballistic accuracy and tighter reticle spread for reliable critical shots.',
+      'Focusing tightens your shots for stronger damage.',
     operativeTipElena:
-      'Tradeoff: Minus 15 percent firearm damage, so always hold Focus before firing to conserve scarce rounds.',
+      'Steady your aim first so you never waste scarce bullets.',
     waypoint: TRAINING_WAYPOINTS.ballisticDummy,
   },
   {
     id: 'RELOAD_AMMO',
     index: 4,
-    title: 'RELOAD & AMMO CRATE',
+    title: 'RELOAD AND RESTOCK',
     keyHint: 'R + E',
     instruction:
-      'Press R to reload your firearm, then press E near the Unlimited Ammo Crate.',
+      'Press R to reload your gun, then walk up and press E at the Ammo Crate.',
     voLine:
-      'Press R to reload your magazine, then press E at the ammo crate to restock.',
+      'Press R to reload, then restock at the ammo crate.',
     operativeTipVance:
-      'Strength: Faster tactical reloads and deep reserve magazines for sustained firefights.',
+      'Vance reloads fast and carries plenty of extra bullets.',
     operativeTipElena:
-      'Weakness: Slower reload and roughly 50 percent reserve ammo. Never waste shots on unarmored husks.',
+      'Elena carries less reserve ammo, so watch every shot.',
     waypoint: TRAINING_WAYPOINTS.ammoCrate,
   },
   {
     id: 'VATS_PRECISION',
     index: 5,
-    title: 'V.A.T.S. TARGETING',
+    title: 'PRECISION TARGETING',
     keyHint: 'V',
     instruction:
-      'Press V near the Armored Target to enter V.A.T.S. slow time and execute a targeted shot.',
+      'Press V near the Armored Target to slow time, pick a body zone, and shoot.',
     voLine:
-      'Press V to activate Vats targeting, pick a body zone, and strike the armored target.',
+      'Press V to slow time, select a weak spot, and hit the armored target.',
     operativeTipVance:
-      'Use Vats Head or Torso locks to punch through armored wardens without wasting magazines.',
+      'Target head or chest shots to break heavy armor fast.',
     operativeTipElena:
-      'Use Vats Knee shots to stagger heavy husks, then follow up with your Stun Baton.',
+      'Aim for the legs to slow down tough enemies.',
     waypoint: TRAINING_WAYPOINTS.armoredDummy,
   },
   {
     id: 'MELEE_STUN',
     index: 6,
-    title: 'MELEE, STUN & FINISHER',
+    title: 'MELEE ATTACK',
     keyHint: 'Q + LMB',
     instruction:
-      'Press Q to draw melee and strike the Containment Husk dummy in the south cage.',
+      'Press Q to switch to melee and strike the dummy in the south cage.',
     voLine:
-      'Press Q to draw your melee weapon and strike the containment husk in the south cage.',
+      'Press Q for your melee weapon and hit the dummy in the south cage.',
     operativeTipVance:
-      'Vance uses a fast Combat Knife to save pistol ammo against weakened or staggered husks.',
+      'Use your knife to finish off weakened enemies and save ammo.',
     operativeTipElena:
-      'Strength: High Voltage Stun Baton inflicts 1.8 second shock overload and lethal stunned finishers.',
+      'Elena carries a stun baton that shocks enemies in place.',
     waypoint: TRAINING_WAYPOINTS.meleeDummy,
   },
   {
     id: 'THROWABLE_DECOY',
     index: 7,
-    title: 'THROWABLES & DECOY',
+    title: 'THROW ITEMS',
     keyHint: 'G',
     instruction:
-      'Aim toward the southeast hazard bay and press G to throw a Decoy or Grenade.',
+      'Aim into the yellow hazard bay and press G to throw a flashbang.',
     voLine:
-      'Aim toward the hazard bay and press G to deploy a tactical decoy or grenade.',
+      'Aim at the hazard bay and press G to throw your item.',
     operativeTipVance:
-      'Use Frag or Flashbangs to clear multi husk bottlenecks and stun pursuing bosses.',
+      'Flashbangs and grenades clear crowded hallways quickly.',
     operativeTipElena:
-      'Throw Decoys to lure Blind Crawlers away from keycard rooms while staying undetected.',
+      'Throwables distract dangerous monsters away from doors.',
     waypoint: TRAINING_WAYPOINTS.throwableZone,
   },
   {
     id: 'WEAPON_WHEEL',
     index: 8,
-    title: 'WEAPON WHEEL & SLOTS',
-    keyHint: 'TAB OR 1 2 3',
+    title: 'SWITCH WEAPONS',
+    keyHint: '1 2 3 OR TAB',
     instruction:
-      'Hold Tab to inspect the Weapon Wheel or press 1, 2, or 3 to swap equipment.',
+      'Press 1, 2, or 3 (or Tab) to switch between your carried weapons.',
     voLine:
-      'Press Tab to open the weapon wheel or use number keys to switch your active gear.',
+      'Press number keys or Tab to switch your active weapon.',
     operativeTipVance:
-      'Strength: 3 Quick Slots available from deployment for instant sidearm, heavy, and melee swaps.',
+      'Vance starts with three fast weapon slots ready.',
     operativeTipElena:
-      'Tradeoff: 2 Quick Slots until finding the Holster Strap, paired with an 8 slot backpack.',
+      'Elena starts with two weapon slots and a larger item bag.',
     waypoint: null,
   },
   {
     id: 'BIO_HEAL_RIG',
     index: 9,
-    title: 'BIO HEAL & RIG INVENTORY',
+    title: 'HEAL AND BAG',
     keyHint: 'H + I',
     instruction:
-      'Press H (or E at the Med Station) to heal, and press I to open your Rig Inventory.',
+      'Press H to use a green herb, and press I to inspect your Inventory Bag.',
     voLine:
-      'Vitality lowered for triage. Press H to apply a Bio Herb and press I to inspect your rig.',
+      'Press H to heal your health, then press I to open your bag.',
     operativeTipVance:
-      'Vance starts with 100 Max HP; combine Bio Herbs and Red Herbs in your Rig for full restores.',
+      'Combine green and red herbs inside your bag for a full heal.',
     operativeTipElena:
-      'Strength: Plus 25 percent Bio Herb and Bio Gel healing potency offsets your 85 Max HP.',
+      'Herbs heal Elena 25 percent more health than usual.',
     waypoint: TRAINING_WAYPOINTS.medStation,
   },
   {
     id: 'CONSOLE_CRT',
     index: 10,
-    title: 'CRT DIAGNOSTICS & SAVE',
+    title: 'SAVE TERMINAL',
     keyHint: 'E',
     instruction:
-      'Approach the northeast CRT Terminal and press E to log training readiness.',
+      'Walk up to the northeast computer desk and press E to finish training.',
     voLine:
-      'Final drill. Approach the northeast C R T terminal and press E to log containment readiness.',
+      'Final drill. Walk to the computer desk and press E to finish.',
     operativeTipVance:
-      'CRT Terminals record safe room checkpoints without resetting your tactical loadout.',
+      'Use save terminals inside safe rooms to keep your progress.',
     operativeTipElena:
-      'Always log CRT saves before entering cryo puzzle vaults or boss containment wings.',
+      'Always save at a terminal before entering boss rooms.',
     waypoint: TRAINING_WAYPOINTS.crtTerminal,
   },
   {
     id: 'COMPLETE',
     index: 11,
     title: 'TRAINING COMPLETE',
-    keyHint: 'CLEARED',
+    keyHint: 'DONE',
     instruction:
-      'All 11 drills verified. Switch operative to practice the other kit, replay, or deploy.',
+      'All 11 drills finished. Switch characters to test their gear or start the story.',
     voLine:
-      'All eleven proving drills verified. Switch operative to master the second kit or deploy now.',
+      'All eleven drills finished. Ready for your mission.',
     operativeTipVance:
-      'Marcus Vance certified. Ready for frontline containment deployment.',
+      'Marcus Vance is ready for deployment.',
     operativeTipElena:
-      'Doctor Elena Rostova certified. Ready for stealth and bio triage deployment.',
+      'Dr. Elena is ready for deployment.',
     waypoint: null,
   },
 ] as const;
@@ -365,8 +365,8 @@ export function createTrainingBallisticDummies(): BallisticDummyTarget[] {
 export const TRAINING_RANGE_ROOM: RoomDefinition = {
   id: 'training_range',
   floor: 'S00',
-  code: 'TR-00',
-  name: 'CONTAINMENT PROVING FACILITY',
+  code: 'TR 00',
+  name: 'PROVING RANGE',
   isSafeRoom: true,
   width: 2200,
   height: 1200,

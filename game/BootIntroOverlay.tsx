@@ -622,7 +622,7 @@ export const BootIntroOverlay: React.FC<BootIntroOverlayProps> = ({
           <span
             className="text-[11px] sm:text-[12px] font-bold tracking-[0.14em] text-[#22D3EE] whitespace-normal break-words leading-tight"
             style={{fontFamily: FONT_TELEMETRY}}>
-            SECTOR 09 — SUB-ZERO RESEARCH COMPLEX
+            SUB ZERO RESEARCH COMPLEX
           </span>
           {isSandboxReplay && (
             <span
@@ -663,8 +663,8 @@ export const BootIntroOverlay: React.FC<BootIntroOverlayProps> = ({
             className="px-3 py-1 rounded border border-[#22D3EE]/70 bg-[#0A0F18]/90 text-[#22D3EE] text-[11px] sm:text-[12px] font-bold tracking-[0.18em]"
             style={{fontFamily: FONT_TELEMETRY}}>
             {phase1RadarLocked
-              ? 'CONTAINMENT RADAR LOCKED • AEGIS SECTOR 09'
-              : 'INITIALIZING SUB-ZERO CONTAINMENT RADAR...'}
+              ? 'CONTAINMENT RADAR LOCKED'
+              : 'INITIALIZING SUB ZERO CONTAINMENT RADAR'}
           </div>
         </div>
 
@@ -834,21 +834,15 @@ export const BootIntroOverlay: React.FC<BootIntroOverlayProps> = ({
         </div>
       </main>
 
-      {/* BOTTOM BAR: SKIP HINT (ONLY AFTER 1.5s) + ATTRIBUTION WATERMARK */}
-      <footer className="relative z-10 w-full shrink-0 px-4 sm:px-8 py-3 border-t border-[#1E293B] bg-[#0A0F18]/85 flex items-center justify-between gap-4">
+      {/* BOTTOM BAR: SKIP HINT (ONLY AFTER 1.5s) */}
+      <footer className="relative z-10 w-full shrink-0 px-4 sm:px-8 py-3 border-t border-[#1E293B] bg-[#0A0F18]/85 flex items-center justify-center gap-4">
         <div
-          className="text-[11px] sm:text-[12px] font-semibold tracking-[0.14em] text-[#94A3B8] transition-opacity duration-300"
+          className="text-[14px] font-semibold tracking-[0.12em] text-[#94A3B8] transition-opacity duration-300"
           style={{
             fontFamily: FONT_TELEMETRY,
             opacity: skipHintVisible ? 1 : 0,
           }}>
           {skipHintVisible ? '[CLICK OR PRESS ANY KEY TO SKIP]' : '\u00A0'}
-        </div>
-
-        <div
-          className="text-[11px] sm:text-[12px] font-medium tracking-wider text-[#94A3B8] text-right"
-          style={{fontFamily: FONT_TELEMETRY}}>
-          @2026. Developed by MrLuke1618
         </div>
       </footer>
     </div>

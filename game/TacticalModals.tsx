@@ -2198,7 +2198,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           {activeTabInfo.icon}
           <span>{activeTabInfo.label}</span>
           {modal !== 'JOURNAL' && totalUnreadArchiveCount > 0 && (
-            <span className="px-1.5 py-0.5 rounded bg-[#06090F] border border-[#F59E0B] text-[#F59E0B] text-[11px] font-bold">
+            <span className="px-1.5 py-0.5 rounded bg-[#06090F] border border-[#F59E0B] text-[#F59E0B] text-[14px] font-bold">
               {t('tactical.newBadge')}
             </span>
           )}
@@ -2262,7 +2262,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         }}
         className="shrink-0"
       />
-      <div className="text-left text-[11px] font-semibold tracking-wider">
+      <div className="text-left text-[14px] font-semibold tracking-wider">
         <span>{zeroHourLive.clockText}</span>
         <span className="ml-1.5 text-[#94A3B8]">
           {t('tactical.liveBadge')}
@@ -2275,7 +2275,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     if (!slot) {
       return (
         <span
-          className="text-[11px] text-[#64748B] tracking-widest"
+          className="text-[14px] text-[#64748B] tracking-widest"
           style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
           EMPTY
         </span>
@@ -2297,13 +2297,13 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
       <div className="relative w-full h-full flex flex-col items-center justify-center p-1.5">
         <ProceduralItemIcon itemId={slot.itemId} size={34} />
         <span
-          className="mt-1 text-[11px] font-semibold tracking-tight text-center whitespace-normal break-words leading-snug w-full text-[#E2E8F0]"
+          className="mt-1 text-[14px] font-semibold tracking-tight text-center whitespace-normal break-words leading-snug w-full text-[#E2E8F0]"
           style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
           {slotShortLabel}
         </span>
         {(meta.stackable || isGun) && (
           <span
-            className="absolute top-1 right-1 px-1.5 py-0.5 text-[11px] leading-none font-bold bg-[#06090F]/95 border border-[#1E293B] rounded text-[#E2E8F0]"
+            className="absolute top-1 right-1 px-1.5 py-0.5 text-[14px] leading-none font-bold bg-[#06090F]/95 border border-[#1E293B] rounded text-[#E2E8F0]"
             style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
             {magBadge ?? `x${slot.quantity}`}
           </span>
@@ -2462,7 +2462,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     };
 
     const loadoutFooterLeft = (
-      <div className="flex flex-wrap items-center gap-2.5 whitespace-normal break-words leading-snug text-[11px] text-[#94A3B8]">
+      <div className="flex flex-wrap items-center gap-2.5 whitespace-normal break-words leading-snug text-[14px] text-[#94A3B8]">
         <span>
           TAC-LIGHT:{' '}
           <strong className="text-[#F8FAFC]">
@@ -2638,7 +2638,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       {`BACKPACK SLOT ${activeSlotIdx + 1} OF ${inventory.length} • ${occupiedCount} USED`}
                     </div>
@@ -2680,7 +2680,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
 
                   <div className="flex flex-wrap items-center gap-1.5">
                     <span
-                      className="px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[12px] font-bold text-[#94A3B8]"
+                      className="px-2.5 py-0.5 rounded border border-[#1E293B] bg-[#0C121C] text-[14px] font-bold text-[#94A3B8]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       {activeBagMeta ? activeBagMeta.category : 'VACANT'}
                     </span>
@@ -2690,7 +2690,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         (activeBagIsWeapon &&
                           isFirearmWeapon(activeBagSlot.itemId))) && (
                         <span
-                          className="px-2.5 py-0.5 rounded border border-[#22D3EE]/70 bg-[#22D3EE]/15 text-[12px] font-bold text-[#22D3EE]"
+                          className="px-2.5 py-0.5 rounded border border-[#22D3EE]/70 bg-[#22D3EE]/15 text-[14px] font-bold text-[#22D3EE]"
                           style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                           {activeBagIsWeapon &&
                           isFirearmWeapon(activeBagSlot.itemId)
@@ -2718,7 +2718,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 {combineSourceSlot !== null && combineSrcSlot ? (
                   <div className="shrink-0 rounded-md border border-[#22D3EE] bg-[#0C121C] p-3 space-y-2">
                     <div
-                      className="text-[12px] font-bold tracking-wider text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-wider text-[#22D3EE]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       {`COMBINE WITH ${cleanTxt(ITEM_REGISTRY[combineSrcSlot.itemId].name)}`}
                     </div>
@@ -2738,7 +2738,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                               setCombineSourceSlot(null);
                               setSelectedFocus({zone: 'backpack', index: ct.idx});
                             }}
-                            className="flex-1 min-h-[48px] px-3 py-1.5 rounded bg-[#22D3EE] text-[#06090F] font-bold text-[13px]">
+                            className="flex-1 min-h-[48px] px-3 py-1.5 rounded bg-[#22D3EE] text-[#06090F] font-bold text-[14px]">
                             {cleanTxt(
                               `${getItemText(ct.slot!.itemId).shortName} ${ct.preview ?? ''}`,
                             )}
@@ -2755,7 +2755,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         : 'Use the arrows above to inspect other slots in your tactical pack.'}
                     </p>
                     {statusFeedback && (
-                      <p className="text-[13px] font-bold text-[#22D3EE]">
+                      <p className="text-[14px] font-bold text-[#22D3EE]">
                         {cleanTxt(statusFeedback)}
                       </p>
                     )}
@@ -2831,7 +2831,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
                 <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                   <div
-                    className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                    className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                     {`STATUS: ${healthWord} (${Math.round(hp)}/${maxHp} HP) • LIGHT ${battRounded}%`}
                   </div>
@@ -2870,7 +2870,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="text-[12px] font-bold tracking-wider text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-wider text-[#22D3EE]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       {`HOLSTER ${safeHolsterIdx + 1} OF ${holsters.length}`}
                     </span>
@@ -2961,7 +2961,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     <div className="shrink-0 space-y-1.5 border-b border-[#1E293B] pb-2">
                       <div className="flex items-center justify-between gap-2">
                         <div
-                          className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                          className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                           style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                           {`RECIPE ${safeCraftIdx + 1} OF ${FIELD_CRAFT_RECIPES.length} • ${liveDur.toFixed(1)}s`}
                         </div>
@@ -3002,7 +3002,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                       </div>
 
                       <span
-                        className={`inline-block px-2.5 py-0.5 rounded border text-[12px] font-bold ${
+                        className={`inline-block px-2.5 py-0.5 rounded border text-[14px] font-bold ${
                           craftable
                             ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
                             : 'bg-[#0C121C] border-[#F59E0B]/60 text-[#F59E0B]'
@@ -3028,7 +3028,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                             <span
                               key={req.itemId}
                               style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                              className={`px-2.5 py-1 rounded border text-[12px] font-bold ${
+                              className={`px-2.5 py-1 rounded border text-[14px] font-bold ${
                                 ok
                                   ? 'bg-[#22D3EE]/15 border-[#22D3EE] text-[#22D3EE]'
                                   : 'bg-[#06090F] border-[#1E293B] text-[#94A3B8]'
@@ -3064,7 +3064,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                   <div className="flex items-center justify-between gap-2">
                     <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       {`94.8 MHZ RADIO LOG • ${commsLog.length > 0 ? `${safeCommsIdx + 1} / ${commsLog.length}` : '0 / 12'}`}
                     </div>
@@ -3106,7 +3106,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                   <>
                     <div className="flex-1 min-h-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-4 flex flex-col justify-center gap-2">
                       <div
-                        className="text-[12px] font-bold text-[#94A3B8]"
+                        className="text-[14px] font-bold text-[#94A3B8]"
                         style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                         {cleanTxt(`${activeCommsEntry.id} • ${activeCommsEntry.facilityClock}`)}
                       </div>
@@ -3253,7 +3253,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           onClose={onClose}
           footerLeft={
             <div
-              className="text-[12px] font-bold tracking-wider whitespace-nowrap"
+              className="text-[14px] font-bold tracking-wider whitespace-nowrap"
               style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
               <span className="text-[#F59E0B]">PROTOCOL: EXTRACTION — </span>
               <span className="text-[#F8FAFC]">{bp.name.toUpperCase()}</span>
@@ -3263,7 +3263,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             {mapViewIdx === 0 ? (
             <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
               <div
-                className="flex items-center justify-between gap-2 text-[11px] font-bold"
+                className="flex items-center justify-between gap-2 text-[14px] font-bold"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                 <span className="text-[#F59E0B] whitespace-nowrap">
                   {extHeaderTitle}
@@ -3659,7 +3659,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-3 overflow-hidden">
               <div className="space-y-2.5">
                 <div
-                  className="text-[11px] font-bold tracking-widest text-[#F59E0B]"
+                  className="text-[14px] font-bold tracking-widest text-[#F59E0B]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {bp.floorLabel}
                 </div>
@@ -3668,7 +3668,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                   style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
                   {extHeaderTitle}
                 </h3>
-                <div className="space-y-2 border-t border-[#1E293B] pt-2.5 text-[13px] text-[#CBD5E1]">
+                <div className="space-y-2 border-t border-[#1E293B] pt-2.5 text-[14px] text-[#CBD5E1]">
                   <div className="flex justify-between">
                     <span className="text-[#94A3B8]">OPERATIVE</span>
                     <span className="font-bold text-[#22D3EE]">
@@ -3712,7 +3712,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
 
                 {/* Tactical Legend */}
                 <div
-                  className="border-t border-[#1E293B] pt-2.5 space-y-1.5 text-[11px]"
+                  className="border-t border-[#1E293B] pt-2.5 space-y-1.5 text-[14px]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   <div className="font-bold text-[#94A3B8] tracking-wider">
                     RADAR KEY
@@ -3859,7 +3859,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           clockWidget={renderLiveClockPill()}
           onClose={onClose}
           footerLeft={
-            <div className="text-[12px] text-[#CBD5E1] truncate">
+            <div className="text-[14px] text-[#CBD5E1] truncate">
               <strong className="text-[#22D3EE]">
                 {activeDevDef.code} • {activeDevDef.name}
               </strong>{' '}
@@ -3870,7 +3870,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             {mapViewIdx === 0 ? (
             <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2 overflow-hidden">
               <div
-                className="flex items-center justify-between text-[11px] font-bold shrink-0"
+                className="flex items-center justify-between text-[14px] font-bold shrink-0"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                 <span className="text-[#22D3EE]">
                   AEGIS QA SANDBOX • 4-ROOM CLUSTER BLUEPRINT
@@ -4210,7 +4210,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
               <div className="space-y-1.5">
                 <div
-                  className="text-[11px] font-bold tracking-widest text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-widest text-[#22D3EE]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   DEV SANDBOX • 4-ROOM CLUSTER
                 </div>
@@ -4227,7 +4227,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                           : 'bg-[#06090F] border-[#1E293B]'
                       }`}>
                       <div
-                        className="flex items-center justify-between gap-2 text-[11px] font-bold"
+                        className="flex items-center justify-between gap-2 text-[14px] font-bold"
                         style={{
                           fontFamily: DESIGN_TOKENS.fonts.telemetry,
                           color: isAct ? '#22D3EE' : '#F8FAFC',
@@ -4237,7 +4237,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         </span>
                         {isAct && <span className="text-[#22D3EE]">ACTIVE</span>}
                       </div>
-                      <div className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                      <div className="text-[14px] text-[#94A3B8] mt-0.5 leading-snug">
                         {box.purpose}
                       </div>
                     </div>
@@ -4253,7 +4253,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         : 'border-[#EF4444]/60'
                   }`}>
                   <div
-                    className="flex items-center justify-between gap-2 text-[11px] font-bold"
+                    className="flex items-center justify-between gap-2 text-[14px] font-bold"
                     style={{
                       fontFamily: DESIGN_TOKENS.fonts.telemetry,
                       color: isInsideDev87
@@ -4271,7 +4271,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                           : `RELAYS ${clampedRelays}/3`}
                     </span>
                   </div>
-                  <div className="text-[11px] text-[#94A3B8] mt-0.5 leading-snug">
+                  <div className="text-[14px] text-[#94A3B8] mt-0.5 leading-snug">
                     {isSector87Open
                       ? 'UNLOCKED • 19.87 MHz Synth Stage North of DEV-01'
                       : `LOCKED (RELAYS ${clampedRelays}/3 • 19.87 MHz)`}
@@ -4280,7 +4280,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
 
               <div
-                className="text-[10.5px] text-[#94A3B8] border-t border-[#1E293B] pt-2 flex items-center justify-between gap-2"
+                className="text-[14px] text-[#94A3B8] border-t border-[#1E293B] pt-2 flex items-center justify-between gap-2"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                 <span className="flex items-center gap-1.5">
                   <span className="w-2.5 h-2.5 rounded-full bg-[#22D3EE] inline-block" />
@@ -4606,7 +4606,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     };
 
     const mapFooterLeft = (
-      <div className="text-[12px] text-[#CBD5E1] truncate">
+      <div className="text-[14px] text-[#CBD5E1] truncate">
         <strong className="text-[#22D3EE]">
           {FACILITY_ROOMS[currentRoomId]?.code ?? 'ARC'} •{' '}
           {getRoomName(currentRoomId)}
@@ -4656,7 +4656,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                           setMapPan({x: 0, y: 0});
                         }}
                         style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                        className={`min-h-[34px] px-2.5 py-1 rounded border text-[11px] font-bold tracking-wider flex items-center gap-1.5 transition-colors ${
+                        className={`min-h-[34px] px-2.5 py-1 rounded border text-[14px] font-bold tracking-wider flex items-center gap-1.5 transition-colors ${
                           active
                             ? 'bg-[#22D3EE]/15 text-[#F8FAFC] border-[#22D3EE]'
                             : 'bg-[#06090F] text-[#94A3B8] border-[#1E293B] hover:border-[#334155]'
@@ -4676,7 +4676,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </div>
 
                 <div
-                  className="px-2.5 py-1 rounded bg-[#06090F] border border-[#1E293B] text-[11px] font-bold text-[#22D3EE]"
+                  className="px-2.5 py-1 rounded bg-[#06090F] border border-[#1E293B] text-[14px] font-bold text-[#22D3EE]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {t('tactical.mapHeaderLiveFloor')}: {livePlayerFloor} •{' '}
                   {t('tactical.mapHeaderSwept')} {sweptFacilityCount}/
@@ -5225,7 +5225,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               {/* DEDICATED FLEX FOOTER BAR BELOW MAP CANVAS (LEGEND + ZOOM CONTROLS — ZERO OVERLAP) */}
               <div className="w-full shrink-0 bg-[#0B1018] border border-[#1E293B] rounded px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-2">
                 <div
-                  className="flex flex-wrap items-center gap-3 text-[11px]"
+                  className="flex flex-wrap items-center gap-3 text-[14px]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   <div className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-sm bg-[#D90429]/50 border border-[#D90429] inline-block" />
@@ -5247,7 +5247,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div
                   className="flex items-center gap-1 ml-auto"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                  <span className="px-1.5 text-[11px] font-bold text-[#22D3EE]">
+                  <span className="px-1.5 text-[14px] font-bold text-[#22D3EE]">
                     {t('tactical.mapZoomLabel')} {Math.round(mapZoom * 100)}%
                   </span>
                   <button
@@ -5274,7 +5274,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     type="button"
                     onClick={resetMapView}
                     title="Fit Entire Floor at 100%"
-                    className="min-h-[30px] px-2.5 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[11px] font-bold text-[#22D3EE]">
+                    className="min-h-[30px] px-2.5 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[14px] font-bold text-[#22D3EE]">
                     {t('tactical.mapResetView')}
                   </button>
                 </div>
@@ -5285,7 +5285,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <div className="flex-1 min-h-0 bg-[#0B1018] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
               <div>
                 <div
-                  className="text-[11px] font-bold tracking-widest text-[#22D3EE] mb-1"
+                  className="text-[14px] font-bold tracking-widest text-[#22D3EE] mb-1"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {t('tactical.mapSectorTelemetry', {floor: mapFloor})}
                 </div>
@@ -5298,7 +5298,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     : t('tactical.mapUnexplored')}
                 </h3>
                 <div
-                  className="text-[11px] mb-2.5"
+                  className="text-[14px] mb-2.5"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {currentRoomId === inspectedRoomId ? (
                     <span className="text-[#22D3EE] font-bold">
@@ -5324,7 +5324,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </div>
 
                 {isInspectedVisited ? (
-                  <div className="space-y-2 text-[13px] border-t border-[#1E293B] pt-2.5">
+                  <div className="space-y-2 text-[14px] border-t border-[#1E293B] pt-2.5">
                     <div className="flex justify-between gap-2">
                       <span className="text-[#94A3B8]">
                         {t('tactical.mapUnrecoveredLogs')}:
@@ -5372,14 +5372,14 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[13px] text-[#94A3B8] border-t border-[#1E293B] pt-2.5 leading-snug">
+                  <p className="text-[14px] text-[#94A3B8] border-t border-[#1E293B] pt-2.5 leading-snug">
                     {t('tactical.mapEnterToLog')}
                   </p>
                 )}
 
                 {/* SELECTED / HOVERED CORRIDOR DOOR-LOCK INSPECTOR */}
                 {inspectedCorridor?.lockBadge && (
-                  <div className="mt-3 p-2.5 rounded bg-[#06090F] border border-[#1E293B] text-[12px] space-y-1">
+                  <div className="mt-3 p-2.5 rounded bg-[#06090F] border border-[#1E293B] text-[14px] space-y-1">
                     <div className="flex items-center justify-between gap-1.5">
                       <span
                         className="font-bold text-[#F8FAFC] truncate"
@@ -5387,7 +5387,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         {inspectedCorridor.lockBadge.title}
                       </span>
                       <span
-                        className="font-bold shrink-0 text-[11px]"
+                        className="font-bold shrink-0 text-[14px]"
                         style={{
                           fontFamily: DESIGN_TOKENS.fonts.telemetry,
                           color: evaluateCorridorLock(
@@ -5400,7 +5400,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         }
                       </span>
                     </div>
-                    <p className="text-[#CBD5E1] text-[12px] leading-snug">
+                    <p className="text-[#CBD5E1] text-[14px] leading-snug">
                       {inspectedCorridor.lockBadge.requirement}
                     </p>
                   </div>
@@ -5468,7 +5468,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
 
                   return (
                     <div
-                      className="mt-3 pt-2.5 border-t border-[#1E293B] space-y-1.5 text-[11px]"
+                      className="mt-3 pt-2.5 border-t border-[#1E293B] space-y-1.5 text-[14px]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       <div className="font-bold text-[#CBD5E1] tracking-wider">
                         {t('tactical.mapLockOverridesHeader')}:
@@ -5747,7 +5747,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     };
 
     const journalFooterLeft = (
-      <div className="text-[11px] text-slate-300 truncate flex items-center gap-2">
+      <div className="text-[14px] text-slate-300 truncate flex items-center gap-2">
         <span>
           OVERLORD:{' '}
           <strong className="text-[#2EC4B6]">
@@ -5762,7 +5762,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           </span>
         </span>
         <span
-          className={`px-2 py-0.5 rounded border text-[10px] font-bold shrink-0 ${
+          className={`px-2 py-0.5 rounded border text-[14px] font-bold shrink-0 ${
             partnerState === 'UNINJURED'
               ? 'bg-[#2EC4B6]/15 border-[#2EC4B6]/70 text-[#2EC4B6]'
               : partnerState === 'WOUNDED'
@@ -5914,11 +5914,11 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     data-testid="journal-cat-prev"
                     onClick={() => switchCategory(-1)}
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold shrink-0">
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
                     &lt; CAT
                   </button>
                   <div
-                    className="flex-1 min-w-0 text-center text-[13px] font-bold tracking-wider text-[#22D3EE]"
+                    className="flex-1 min-w-0 text-center text-[14px] font-bold tracking-wider text-[#22D3EE]"
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                     {`${curCat.label} (${curCat.countText})`}
                   </div>
@@ -5927,7 +5927,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     data-testid="journal-cat-next"
                     onClick={() => switchCategory(1)}
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}
-                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[13px] font-bold shrink-0">
+                    className="min-h-[44px] min-w-[44px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] text-[14px] font-bold shrink-0">
                     CAT &gt;
                   </button>
                 </div>
@@ -5946,7 +5946,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                           {an ? (
                             <>
                               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
-                                <div className="text-[12px] font-bold text-[#C084FC]">
+                                <div className="text-[14px] font-bold text-[#C084FC]">
                                   {`${an.code} • ${an.locationBadge}`}
                                 </div>
                                 <div
@@ -6017,7 +6017,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                         <>
                           <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                             <div
-                              className="text-[12px] font-bold tracking-[0.12em] text-[#2EC4B6]"
+                              className="text-[14px] font-bold tracking-[0.12em] text-[#2EC4B6]"
                               style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                               {cleanTxt(
                                 `${currentRadioEntry.code} • ${currentRadioEntry.frequencyLabel}`,
@@ -6078,11 +6078,11 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                                           (p) => (p - 1 + chunks.length) % chunks.length,
                                         )
                                       }
-                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
                                       &lt; PART
                                     </button>
                                     <span
-                                      className="text-[12px] font-bold text-[#2EC4B6]"
+                                      className="text-[14px] font-bold text-[#2EC4B6]"
                                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                                       {`PART ${safeChunkIdx + 1} / ${chunks.length}`}
                                     </span>
@@ -6091,7 +6091,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                                       onClick={() =>
                                         setJournalBodyPage((p) => (p + 1) % chunks.length)
                                       }
-                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      className="min-h-[32px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
                                       PART &gt;
                                     </button>
                                   </div>
@@ -6174,7 +6174,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                             <>
                               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                                 <div
-                                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                                  className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                                   {cleanTxt(
                                     `${currentEntry.locationLabel} • ${currentEntry.dateCode}`,
@@ -6214,11 +6214,11 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                                           (p) => (p - 1 + totalParas) % totalParas,
                                         )
                                       }
-                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
                                       &lt; PAGE
                                     </button>
                                     <span
-                                      className="text-[12px] font-bold text-[#94A3B8]"
+                                      className="text-[14px] font-bold text-[#94A3B8]"
                                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                                       {`PAGE ${safeParaIdx + 1} / ${totalParas}`}
                                     </span>
@@ -6227,7 +6227,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                                       onClick={() =>
                                         setJournalBodyPage((p) => (p + 1) % totalParas)
                                       }
-                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[12px] font-bold">
+                                      className="min-h-[34px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] text-[#F8FAFC] text-[14px] font-bold">
                                       PAGE &gt;
                                     </button>
                                   </div>
@@ -6380,7 +6380,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </div>
 
                 <div className="shrink-0 flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-[11px] font-bold tracking-wider text-slate-400">
+                  <div className="text-[14px] font-bold tracking-wider text-slate-400">
                     {isRadioTab
                       ? currentRadioEntry?.frequencyLabel
                       : `${currentEntry?.author ?? ''} • ${currentEntry?.locationLabel ?? ''}`}
@@ -6668,7 +6668,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         footerLeft={<span>B2-13 REACTOR TERMINAL</span>}>
         <div className="h-full flex items-center justify-center">
           <div className="w-full max-w-2xl bg-[#06090F] border border-[#1E293B] rounded-lg p-6 space-y-4">
-            <div className="px-2.5 py-1 rounded bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] text-[11px] font-bold tracking-widest inline-block">
+            <div className="px-2.5 py-1 rounded bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] text-[14px] font-bold tracking-widest inline-block">
               SUB-LEVEL B2 • CENTRAL BIO-REACTOR CORE
             </div>
             <p className="text-[14px] text-slate-200 leading-relaxed">
@@ -6683,7 +6683,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 type="button"
                 autoFocus
                 onClick={onEngageAegisOverride}
-                className="w-full min-h-[48px] px-4 py-2.5 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 text-[#06090F] font-bold text-[13px] tracking-wider flex items-center justify-center gap-2">
+                className="w-full min-h-[48px] px-4 py-2.5 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 text-[#06090F] font-bold text-[14px] tracking-wider flex items-center justify-center gap-2">
                 <Sparkles size={16} />
                 <span>
                   {isElena
@@ -6716,7 +6716,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         footerLeft={<span>TACTICAL BIOMETRIC DIAGNOSTIC • B2-13</span>}>
         <div className="h-full flex items-center justify-center">
           <div className="w-full max-w-2xl bg-[#06090F] border border-[#1E293B] rounded-lg p-5 space-y-4">
-            <div className="text-[11px] font-bold tracking-widest text-[#EF4444]">
+            <div className="text-[14px] font-bold tracking-widest text-[#EF4444]">
               ● TACTICAL BIOMETRIC DIAGNOSTIC • B2-13 CORE TENDRILS
             </div>
             <svg
@@ -6758,7 +6758,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 STRIKE CRIMSON CYST NODE!
               </text>
             </svg>
-            <p className="text-[13.5px] text-slate-200 leading-relaxed">
+            <p className="text-[14px] text-slate-200 leading-relaxed">
               <strong className="text-[#F59E0B]">WEAKPOINT IDENTIFIED:</strong>{' '}
               Bio-Reactor core tendrils{' '}
               <strong className="text-[#EF4444]">
@@ -6898,8 +6898,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
           <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4">
-            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2 text-[13px]">
-              <div className="text-[12px] font-bold text-[#22D3EE] tracking-widest border-b border-[#1E293B] pb-1.5">
+            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2 text-[14px]">
+              <div className="text-[14px] font-bold text-[#22D3EE] tracking-widest border-b border-[#1E293B] pb-1.5">
                 EXTRACTION READINESS BRIEFING
               </div>
               <p className="text-slate-300 leading-relaxed">
@@ -6922,8 +6922,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               </div>
             </div>
 
-            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2 text-[13px]">
-              <div className="text-[12px] font-bold text-[#94A3B8] tracking-widest border-b border-[#1E293B] pb-1.5">
+            <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-2 text-[14px]">
+              <div className="text-[14px] font-bold text-[#94A3B8] tracking-widest border-b border-[#1E293B] pb-1.5">
                 RUN VERIFICATION TELEMETRY
               </div>
               <div className="flex justify-between">
@@ -7029,7 +7029,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               <>
                 <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                   <div
-                    className="text-[12px] font-bold tracking-[0.12em] text-[#F59E0B]"
+                    className="text-[14px] font-bold tracking-[0.12em] text-[#F59E0B]"
                     style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                     {storageTab === 'DEPOSIT' ? 'BACKPACK ITEM' : 'VAULT ITEM'}
                   </div>
@@ -7045,7 +7045,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 text-[14px] text-[#CBD5E1]">
                   {getItemText(curItem.slot.itemId).description}
                   {statusFeedback && (
-                    <div className="mt-1 text-[13px] font-bold text-[#22D3EE]">
+                    <div className="mt-1 text-[14px] font-bold text-[#22D3EE]">
                       {statusFeedback}
                     </div>
                   )}
@@ -7136,7 +7136,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-3 overflow-hidden">
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
-                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {`${activeProfile.callsign} • ${diffLoc.shortBadge}`}
                 </div>
@@ -7199,7 +7199,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
             <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 flex flex-col justify-between gap-2.5 overflow-hidden">
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
-                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-[0.12em] text-[#22D3EE]"
                   style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                   {`${opText.name} • ${zeroHourLive.clockText}`}
                 </div>
@@ -7333,7 +7333,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         closeLabel="CLOSE"
         headerRight={renderLiveClockPill()}
         footerLeft={
-          <div className="flex flex-wrap items-center gap-4 text-[11px]">
+          <div className="flex flex-wrap items-center gap-4 text-[14px]">
             <span className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#FF2442] inline-block" />
               <span>RED/LIME PULSE: Hostile Bio-Signature</span>
@@ -7503,8 +7503,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
               )}
             </div>
 
-            <div className="md:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3 text-[13px]">
-              <div className="text-[12px] font-bold tracking-widest text-[#F59E0B] border-b border-[#1E293B] pb-1.5">
+            <div className="md:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3 text-[14px]">
+              <div className="text-[14px] font-bold tracking-widest text-[#F59E0B] border-b border-[#1E293B] pb-1.5">
                 CIPHER TELEMETRY &amp; FIELD CLUE
               </div>
               {isDirSafe ? (
@@ -7601,7 +7601,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         }>
         <div className="h-full overflow-y-auto pr-2 dark-scroll touch-auto flex items-center justify-center">
           <div className="w-full max-w-[492px] grid grid-cols-1 grid-cols-1 gap-4">
-            <div className="md:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3 text-[13px]">
+            <div className="md:col-span-5 bg-[#06090F] border border-[#1E293B] rounded-lg p-4 space-y-3 text-[14px]">
               <div className="flex items-center justify-between font-bold">
                 <span className="text-slate-300">CHAMBER OXYGEN GAUGE</span>
                 <span
@@ -7645,7 +7645,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <span className="text-xs font-bold text-[#22D3EE]">
                   OPTION A: SOCKET 400A INDUSTRIAL FUSE [INSTANT CLEAN RESCUE]
                 </span>
-                <span className="text-[12px] text-slate-300">
+                <span className="text-[14px] text-slate-300">
                   {has400aFuse
                     ? '400A Fuse Ready — Vents purge gas immediately with zero combat!'
                     : 'Locate the 400A Industrial Fuse inside B1-07 Main Power & Generator Hall!'}
@@ -7665,7 +7665,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <span className="text-xs font-bold text-[#FFF3B0]">
                   OPTION B: SLOT 1x LITHIUM BATTERY [{diffSpec.airlockWaveSec}s MANUAL OVERRIDE WAVE]
                 </span>
-                <span className="text-[12px] text-slate-300">
+                <span className="text-[14px] text-slate-300">
                   {lithiumCarried > 0
                     ? `Carried: ${lithiumCarried}x Lithium Cell • Chamber O2 stabilizes while you survive a ${diffSpec.airlockWaveSec}s breach!`
                     : 'Grab the guaranteed Lithium Battery right next door in B1 02 Utility Duct!'}
@@ -7755,7 +7755,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         }>
         <div className="h-full flex items-center justify-center">
           <div className="w-full max-w-xl bg-[#06090F] border border-[#C084FC]/60 rounded-lg p-6 space-y-4">
-            <p className="text-[13px] text-slate-300 leading-relaxed">
+            <p className="text-[14px] text-slate-300 leading-relaxed">
               Dial the 4-switch combination from Commentary Tapes #01–#04 (
               {SECTOR00_COMMENTARY_TAPES.slice(0, 4)
                 .map((t) => `#${t.tapeNumber}`)
@@ -7777,7 +7777,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     });
                   }}
                   className="min-h-[76px] rounded-lg border-2 border-[#C084FC] bg-[#0C121C] flex flex-col items-center justify-center">
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[14px] text-slate-400">
                     SW {sIdx + 1}
                   </span>
                   <span className="text-2xl font-bold text-[#FFF3B0]">
@@ -7912,7 +7912,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className="text-[11px] font-bold tracking-[0.14em]"
+                      className="text-[14px] font-bold tracking-[0.14em]"
                       style={{
                         fontFamily: DESIGN_TOKENS.fonts.telemetry,
                         color: card.accent,
@@ -7920,7 +7920,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                       {card.tag}
                     </span>
                     <span
-                      className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[10.5px] font-bold text-[#94A3B8]"
+                      className="px-2 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[14px] font-bold text-[#94A3B8]"
                       style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
                       0{idx + 1}
                     </span>
@@ -7939,7 +7939,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     </h3>
                   </div>
 
-                  <ul className="space-y-2 pt-2 border-t border-[#1E293B] text-[13px] text-[#CBD5E1] leading-snug">
+                  <ul className="space-y-2 pt-2 border-t border-[#1E293B] text-[14px] text-[#CBD5E1] leading-snug">
                     {card.bullets.map((b) => (
                       <li key={b} className="flex items-start gap-2">
                         <span
@@ -7953,7 +7953,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </div>
 
                 <div
-                  className="w-full min-h-[44px] rounded border flex items-center justify-center font-bold text-[13px] tracking-wider"
+                  className="w-full min-h-[44px] rounded border flex items-center justify-center font-bold text-[14px] tracking-wider"
                   style={{
                     fontFamily: DESIGN_TOKENS.fonts.display,
                     backgroundColor: `${card.accent}22`,

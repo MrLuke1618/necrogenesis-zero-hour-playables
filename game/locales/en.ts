@@ -4,7 +4,7 @@
  */
 export const EN_PACK = {
   // --- LANGUAGE SELECTOR ZONE ---
-  'lang.header': 'AEGIS SECTOR 09 // SELECT TERMINAL LANGUAGE',
+  'lang.header': 'AEGIS SELECT TERMINAL LANGUAGE',
   'lang.subheader': 'MULTI-SCRIPT TACTICAL INTERFACE CALIBRATION',
   'lang.primaryBadge': 'PRIMARY',
   'lang.secondaryBadge': 'GLOBAL',
@@ -73,7 +73,7 @@ export const EN_PACK = {
   'menu.extractionBtn': 'PROTOCOL: EXTRACTION [3 ARENAS]',
   'menu.sector00Btn': 'LAUNCH SECTOR 00 [PROVING GROUND]',
   'menu.deploymentLabel': 'DEPLOYMENT:',
-  'menu.credits': '@2026 Developed by MrLuke1618.',
+  'menu.credits': '',
 
   // --- OPERATIVES ---
   'op.vance.fullName': 'MARCUS VANCE',
@@ -432,7 +432,7 @@ export const EN_PACK = {
   'item.aegis_whistleblower_drive.short': 'WHISTLE. DRIVE',
 
   // --- 5 ACHIEVEMENT CATEGORIES & 30 ACHIEVEMENTS ---
-  'ach.matrixTitle': 'ACHIEVEMENT MATRIX // SECTOR 09',
+  'ach.matrixTitle': 'ACHIEVEMENT MATRIX',
   'ach.unlockedCount': '{count} / 30 UNLOCKED ({pct}%)',
   'ach.allFilter': 'ALL ({count}/30)',
   'ach.unlocked_prefix': 'ACHIEVEMENT UNLOCKED',
@@ -514,7 +514,7 @@ export const EN_PACK = {
   'ach.ach_extraction_legend.desc': 'Achieve an S Rank score in any Protocol: Extraction arena.',
 
   // --- LEADERBOARDS & PROTOCOL: EXTRACTION ---
-  'lb.title': 'SECTOR 09 // MISSION & EXTRACTION LEADERBOARDS',
+  'lb.title': 'MISSION & EXTRACTION LEADERBOARDS',
   'lb.campaignTab': 'CAMPAIGN S/A/B/C (TOP 10)',
   'lb.extractionTab': 'PROTOCOL: EXTRACTION (TOP 10)',
   'lb.allScenarios': 'ALL SCENARIOS',

@@ -2113,8 +2113,7 @@ export const InteractiveKeycapSchematic: React.FC<{
           : opts?.wide
             ? 'min-w-[52px] px-2'
             : 'min-w-[34px] px-1.5'
-          } ${isMobile ? 'min-h-[48px] min-w-[48px]' : 'h-[31px]'
-          } rounded border text-[11px] font-bold tracking-wider flex items-center justify-center transition-all select-none focus:outline-none`}>
+          } min-h-[42px] min-w-[48px] rounded border text-[14px] font-bold tracking-wider flex items-center justify-center transition-all select-none focus:outline-none`}>
         {meta.capLabel}
       </button>
     );
@@ -2134,9 +2133,9 @@ export const InteractiveKeycapSchematic: React.FC<{
         {/* Eyebrow + Big Title */}
         <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
           <div
-            className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+            className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
             style={{ fontFamily: FONT_TELEMETRY }}>
-            DESKTOP CONTROLS • TAP OR PRESS KEY TO PREVIEW
+            DESKTOP CONTROLS
           </div>
           <div
             className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
@@ -2193,9 +2192,9 @@ export const InteractiveKeycapSchematic: React.FC<{
                 {renderKeycap('J', { wide: true })}
               </div>
               <div
-                className="text-[13px] text-[#CBD5E1] text-center"
+                className="text-[14px] text-[#CBD5E1] text-center"
                 style={{ fontFamily: FONT_TELEMETRY }}>
-                [1 TO 4] WEAPONS · [U] HUD · [ESC] PAUSE
+                [1 TO 4] WEAPONS | [U] HUD | [ESC] PAUSE
               </div>
             </div>
           )}
@@ -2212,7 +2211,7 @@ export const InteractiveKeycapSchematic: React.FC<{
           style={{ borderColor: `${activeMeta.accent}77` }}>
           <div className="flex items-center gap-2">
             <span
-              className="px-2 py-0.5 rounded border text-[12px] font-bold shrink-0"
+              className="px-2 py-0.5 rounded border text-[14px] font-bold shrink-0"
               style={{
                 fontFamily: FONT_TELEMETRY,
                 backgroundColor: `${activeMeta.accent}22`,
@@ -2269,10 +2268,10 @@ interface CarouselSlideDef {
 }
 
 const CAROUSEL_SLIDES: readonly CarouselSlideDef[] = [
-  { id: 0, code: '01', label: '01 AUDIO MIXER' },
-  { id: 1, code: '02', label: '02 DISPLAY & GRAPHICS' },
-  { id: 2, code: '03', label: '03 DESKTOP KEYCAPS' },
-  { id: 3, code: '04', label: '04 TOUCH CONTROLS' },
+  { id: 0, code: '01', label: 'AUDIO MIXER' },
+  { id: 1, code: '02', label: 'DISPLAY AND GRAPHICS' },
+  { id: 2, code: '03', label: 'DESKTOP KEYS' },
+  { id: 3, code: '04', label: 'TOUCH CONTROLS' },
 ];
 
 interface AudioSliderChannel {
@@ -2329,12 +2328,12 @@ const ToggleSwitchRow: React.FC<ToggleSwitchRowProps> = ({
       } px-3 py-1.5 rounded bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
     <div className="min-w-0 flex-1">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-[13px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
+        <span className="text-[14px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
           {label}
         </span>
         {accentBadge && (
           <span
-            className="text-[10.5px] font-semibold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] shrink-0"
+            className="text-[14px] font-semibold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] shrink-0"
             style={{
               fontFamily: FONT_TELEMETRY,
               color: checked ? C.cyan : C.textMuted,
@@ -2343,7 +2342,7 @@ const ToggleSwitchRow: React.FC<ToggleSwitchRowProps> = ({
           </span>
         )}
       </div>
-      <p className="text-[12px] text-[#94A3B8] whitespace-normal break-words leading-snug">
+      <p className="text-[14px] text-[#94A3B8] whitespace-normal break-words leading-snug">
         {caption}
       </p>
     </div>
@@ -2525,7 +2524,7 @@ export const SettingsAndControlsModal: React.FC<
             : safeSubPage === 1
               ? 'GRAPHICS QUALITY'
               : safeSubPage === 2
-                ? 'SECTOR 09 VIEWPORT'
+                ? 'GAME VIEWPORT'
                 : 'GPU DIAGNOSTIC'
           : activeSlide === 2
             ? safeSubPage === 0
@@ -2536,8 +2535,8 @@ export const SettingsAndControlsModal: React.FC<
                   ? 'TACTICAL BELT'
                   : 'FIELD RIG KEYS'
             : safeSubPage === 0
-              ? 'TOUCH RIG ZONES'
-              : 'TOUCH SIMULATOR';
+              ? 'TOUCH DIAGRAM'
+              : 'TOUCH GUIDE';
 
     // Keyboard ArrowLeft / ArrowRight carousel navigation while Settings is open
     useEffect(() => {
@@ -2717,20 +2716,20 @@ export const SettingsAndControlsModal: React.FC<
                 className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
                 {/* Sub-page 1: 4 Sliders + Test Buttons */}
                 {safeSubPage === 0 ? (
-                <div className="lg:col-span-6 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                <div className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                     <div className="flex items-center gap-2">
                       <Activity size={16} className="text-[#22D3EE]" />
                       <span
-                        className="text-[14px] font-bold tracking-wider text-[#22D3EE]"
+                        className="text-[15px] font-bold tracking-wider text-[#22D3EE]"
                         style={{ fontFamily: FONT_DISPLAY }}>
-                        01. AUDIO &amp; TELEMETRY MIXER
+                        AUDIO MIXER
                       </span>
                     </div>
                     <span
-                      className="text-[11px] text-[#94A3B8]"
+                      className="text-[14px] text-[#94A3B8]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      4-BUS GAIN
+                      4 CHANNELS
                     </span>
                   </div>
 
@@ -2752,25 +2751,21 @@ export const SettingsAndControlsModal: React.FC<
                               ch.onToggleMute();
                               triggerVisualPulse();
                             }}
-                            className={`${isMobile ? 'w-12 h-12 min-w-[48px] min-h-[48px]' : 'w-8 h-8'
-                              } rounded border flex items-center justify-center shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] ${isEffectiveMuted
-                                ? 'bg-[#EF4444]/15 border-[#EF4444] text-[#EF4444]'
-                                : 'bg-[#06090F] border-[#1E293B] text-[#22D3EE] hover:border-[#22D3EE]'
-                              }`}>
+                            className="w-12 h-12 min-w-[48px] min-h-[48px] rounded border flex items-center justify-center shrink-0 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE] bg-[#06090F] border-[#1E293B] text-[#22D3EE] hover:border-[#22D3EE]">
                             {isEffectiveMuted ? (
-                              <VolumeX size={15} />
+                              <VolumeX size={16} className="text-[#EF4444]" />
                             ) : (
-                              <Volume2 size={15} />
+                              <Volume2 size={16} />
                             )}
                           </button>
 
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center justify-between gap-2 mb-1">
-                              <span className="text-[13px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
+                              <span className="text-[14px] font-semibold text-[#F8FAFC] whitespace-normal break-words leading-snug">
                                 {ch.label}
                               </span>
                               <span
-                                className="text-[12px] font-bold"
+                                className="text-[14px] font-bold"
                                 style={{
                                   fontFamily: FONT_TELEMETRY,
                                   color: isEffectiveMuted ? C.crimson : C.cyan,
@@ -2806,17 +2801,17 @@ export const SettingsAndControlsModal: React.FC<
                         fontFamily: FONT_TELEMETRY,
                         borderColor: C.amber,
                       }}
-                      className="min-h-[42px] px-3 py-1.5 rounded bg-[#0C121C] hover:bg-[#F59E0B]/15 border text-[#F59E0B] text-[11.5px] font-bold tracking-wider flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
-                      <Radio size={13} />
-                      <span>[TEST 94.8 MHZ PING]</span>
+                      className="min-h-[48px] px-3 py-1.5 rounded bg-[#0C121C] hover:bg-[#F59E0B]/15 border text-[#F59E0B] text-[14px] font-bold tracking-wider flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                      <Radio size={15} />
+                      <span>TEST RADIO PING</span>
                     </button>
                     <button
                       type="button"
                       onClick={handleTestVoiceDucking}
                       style={{ fontFamily: FONT_TELEMETRY }}
-                      className="min-h-[42px] px-3 py-1.5 rounded bg-[#0C121C] hover:bg-[#22D3EE]/15 border border-[#22D3EE] text-[#22D3EE] text-[11.5px] font-bold tracking-wider flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
-                      <Volume2 size={13} />
-                      <span>[TEST VOICE DUCKING]</span>
+                      className="min-h-[48px] px-3 py-1.5 rounded bg-[#0C121C] hover:bg-[#22D3EE]/15 border border-[#22D3EE] text-[#22D3EE] text-[14px] font-bold tracking-wider flex items-center justify-center gap-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                      <Volume2 size={15} />
+                      <span>TEST VOICE LEVEL</span>
                     </button>
                   </div>
                 </div>
@@ -2825,14 +2820,14 @@ export const SettingsAndControlsModal: React.FC<
                 <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 shrink-0">
                     <span
-                      className="text-[13.5px] font-bold tracking-wider text-[#F8FAFC]"
+                      className="text-[15px] font-bold tracking-wider text-[#F8FAFC]"
                       style={{ fontFamily: FONT_DISPLAY }}>
-                      LIVE TELEMETRY — 94.8 MHZ VISUALIZER
+                      LIVE AUDIO WAVEFORM
                     </span>
                     <span
-                      className="text-[11px] font-semibold text-[#F59E0B]"
+                      className="text-[14px] font-semibold text-[#F59E0B]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      -6 dB DUCKING BUS
+                      ACTIVE
                     </span>
                   </div>
                   <div className="flex-1 min-h-0">
@@ -2855,17 +2850,17 @@ export const SettingsAndControlsModal: React.FC<
               <section
                 className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
                 {safeSubPage === 0 && (
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                     <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      INTERFACE OPTIONS • INPUT AND HUD
+                      INTERFACE OPTIONS
                     </div>
                     <div
                       className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
                       style={{ fontFamily: FONT_DISPLAY }}>
-                      TOUCH HUD AND DISPLAY OPTIONS
+                      TOUCH HUD AND DISPLAY
                     </div>
                   </div>
 
@@ -2876,11 +2871,9 @@ export const SettingsAndControlsModal: React.FC<
                         TOUCH HUD MODE
                       </span>
                       <span
-                        className="text-[12px] font-bold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#22D3EE]"
+                        className="text-[14px] font-bold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#22D3EE]"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        {inputModePreference === 'AUTO'
-                          ? `AUTO • ${activeInputScheme}`
-                          : activeInputScheme}
+                        {activeInputScheme}
                       </span>
                     </div>
                     <div
@@ -2913,7 +2906,7 @@ export const SettingsAndControlsModal: React.FC<
                                 color: active ? C.canvas : C.textMuted,
                                 borderColor: active ? C.cyan : 'transparent',
                               }}
-                              className="min-h-[44px] px-2 py-1 rounded border text-[13px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                              className="min-h-[48px] px-2 py-1 rounded border text-[14px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                               {label}
                             </button>
                           );
@@ -2935,14 +2928,14 @@ export const SettingsAndControlsModal: React.FC<
                         <div className="text-[14px] font-bold text-[#F8FAFC]">
                           {t('menu.terminalLanguageBtn')}
                         </div>
-                        <p className="text-[12px] text-[#94A3B8]">
-                          10 Locales · HUD, Archives and Voice
+                        <p className="text-[14px] text-[#94A3B8]">
+                          Change interface language
                         </p>
                       </div>
                       <span
-                        className="px-2.5 py-1 rounded bg-[#06090F] border border-[#22D3EE]/60 text-[#22D3EE] text-[13px] font-bold flex items-center gap-1 shrink-0"
+                        className="px-2.5 py-1 rounded bg-[#06090F] border border-[#22D3EE]/60 text-[#22D3EE] text-[14px] font-bold flex items-center gap-1 shrink-0"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        <Globe size={13} />
+                        <Globe size={14} />
                         <span>{locale}</span>
                       </span>
                     </button>
@@ -2962,7 +2955,7 @@ export const SettingsAndControlsModal: React.FC<
                         {t('menu.speedrunTimerLabel')}
                       </span>
                       <span
-                        className="text-[13px] font-bold shrink-0"
+                        className="text-[14px] font-bold shrink-0"
                         style={{
                           fontFamily: FONT_TELEMETRY,
                           color: showSpeedrunTimer ? C.cyan : C.textMuted,
@@ -2981,10 +2974,10 @@ export const SettingsAndControlsModal: React.FC<
                       }}
                       className="w-full min-h-[48px] px-3 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] text-left flex items-center justify-between gap-2 transition-colors">
                       <span className="text-[14px] font-semibold text-[#F8FAFC]">
-                        HUD Minimalist [U]
+                        Minimal HUD [U]
                       </span>
                       <span
-                        className="text-[13px] font-bold shrink-0"
+                        className="text-[14px] font-bold shrink-0"
                         style={{
                           fontFamily: FONT_TELEMETRY,
                           color: isHudMinimalist ? C.cyan : C.textMuted,
@@ -2996,7 +2989,7 @@ export const SettingsAndControlsModal: React.FC<
 
                   <ToggleSwitchRow
                     label={t('menu.ngPlusSubBand')}
-                    caption="Activate 99.9 MHz anomaly radio spikes across runs."
+                    caption="Enable bonus anomaly radio signals."
                     checked={ngPlusActive}
                     onToggle={onToggleNgPlus}
                     isMobile={isMobile}
@@ -3008,17 +3001,17 @@ export const SettingsAndControlsModal: React.FC<
                 /* Sub-page 2: GRAPHICS QUALITY & PERFORMANCE */
                 <div
                   data-testid="graphics-performance-group"
-                  className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-3 overflow-hidden">
+                  className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-3 overflow-hidden">
                   <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                     <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      RENDER PIPELINE • ACTIVE: {activeGraphicsProfile.label}
+                      {`QUALITY: ${activeGraphicsProfile.label}`}
                     </div>
                     <div
                       className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
                       style={{ fontFamily: FONT_DISPLAY }}>
-                      GRAPHICS QUALITY AND EFFECTS
+                      GRAPHICS AND EFFECTS
                     </div>
                   </div>
 
@@ -3051,7 +3044,7 @@ export const SettingsAndControlsModal: React.FC<
                                   ? C.cyan
                                   : 'transparent',
                               }}
-                              className="min-h-[48px] px-2 py-1 rounded border text-[13px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                              className="min-h-[48px] px-2 py-1 rounded border text-[14px] font-bold tracking-wider transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                               {prof.label}
                             </button>
                           );
@@ -3075,7 +3068,7 @@ export const SettingsAndControlsModal: React.FC<
                       onClick={handleToggleFpsCounter}
                       style={{ fontFamily: FONT_TELEMETRY }}
                       className="w-full min-h-[52px] px-3.5 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-2 text-[14px] font-bold transition-colors">
-                      <span className="text-[#F8FAFC]">FPS COUNTER [F9]</span>
+                      <span className="text-[#F8FAFC]">SHOW FPS [F9]</span>
                       <span
                         style={{
                           color: activeGfx.showFpsCounter ? C.cyan : C.textMuted,
@@ -3092,7 +3085,7 @@ export const SettingsAndControlsModal: React.FC<
                       onClick={handleToggleAtmosParticles}
                       style={{ fontFamily: FONT_TELEMETRY }}
                       className="w-full min-h-[52px] px-3.5 py-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] flex items-center justify-between gap-2 text-[14px] font-bold transition-colors">
-                      <span className="text-[#F8FAFC]">ATMOS PARTICLES</span>
+                      <span className="text-[#F8FAFC]">DUST PARTICLES</span>
                       <span
                         style={{
                           color: activeGfx.atmosphericParticles
@@ -3126,19 +3119,18 @@ export const SettingsAndControlsModal: React.FC<
                 )}
 
                 {safeSubPage === 2 && (
-                /* Sub-page 3: Live Sector-09 Tactical Viewport Preview */
+                /* Sub-page 3: Live Viewport Preview */
                 <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                     <div
-                      className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                      className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                       style={{ fontFamily: FONT_TELEMETRY }}>
-                      LIVE TELEMETRY • {activeInputScheme}{' '}
-                      {isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}
+                      {`${activeInputScheme} ${isHudMinimalist ? 'MINIMAL' : 'FULL HUD'}`}
                     </div>
                     <div
                       className="text-[19px] font-bold text-[#F8FAFC] leading-tight"
                       style={{ fontFamily: FONT_DISPLAY }}>
-                      SECTOR 09 VIEWPORT PREVIEW
+                      GAME SCREEN PREVIEW
                     </div>
                   </div>
                   <div className="flex-1 min-h-0">
@@ -3156,17 +3148,17 @@ export const SettingsAndControlsModal: React.FC<
                 )}
 
                 {safeSubPage === 3 && (
-                  /* Sub-page 3: GPU & WEBGPU BOOST DIAGNOSTIC */
+                  /* Sub-page 3: GPU DIAGNOSTIC */
                   <div
                     data-testid="gpu-webgpu-hints-panel"
-                    className="flex-1 min-h-0 bg-[#0B1016] border border-slate-700/80 rounded-lg p-3 text-[14px] flex flex-col gap-2 overflow-hidden">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-1.5">
-                      <div className="flex items-center gap-1.5 min-w-0">
-                        <Cpu size={13} className="text-[#2EC4B6] shrink-0" />
+                    className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 text-[14px] flex flex-col gap-2.5 overflow-hidden">
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Cpu size={16} className="text-[#22D3EE] shrink-0" />
                         <span
-                          className="text-[11.5px] font-bold tracking-wider text-[#F8FAFC]"
+                          className="text-[16px] font-bold tracking-wider text-[#F8FAFC]"
                           style={{ fontFamily: FONT_DISPLAY }}>
-                          GPU &amp; WEBGPU DIAGNOSTIC
+                          DEVICE PERFORMANCE
                         </span>
                       </div>
                       <div className="flex items-center gap-1.5">
@@ -3183,9 +3175,8 @@ export const SettingsAndControlsModal: React.FC<
                               );
                             }}
                             style={{ fontFamily: FONT_TELEMETRY }}
-                            className={`${isMobile ? 'min-h-[48px] px-3' : 'min-h-[26px] px-2'
-                              } rounded border border-[#2EC4B6]/70 bg-[#2EC4B6]/10 hover:bg-[#2EC4B6]/20 text-[#2EC4B6] text-[10px] font-bold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                            AUTO-TUNE PRESET
+                            className="min-h-[40px] px-2.5 rounded border border-[#22D3EE]/70 bg-[#22D3EE]/10 hover:bg-[#22D3EE]/20 text-[#22D3EE] text-[14px] font-bold tracking-wider transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
+                            AUTO TUNE
                           </button>
                         )}
                         <button
@@ -3205,32 +3196,29 @@ export const SettingsAndControlsModal: React.FC<
                               });
                           }}
                           style={{ fontFamily: FONT_TELEMETRY }}
-                          className={`${isMobile
-                            ? 'min-h-[48px] min-w-[48px] px-3'
-                            : 'min-h-[26px] px-2'
-                            } rounded border border-slate-700 bg-[#06090F] hover:border-[#22D3EE] text-[#F8FAFC] hover:text-[#22D3EE] text-[10px] font-bold tracking-wider flex items-center gap-1 transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
+                          className="min-h-[40px] px-2.5 rounded border border-[#1E293B] bg-[#0C121C] hover:border-[#22D3EE] text-[#F8FAFC] hover:text-[#22D3EE] text-[14px] font-bold tracking-wider flex items-center gap-1 transition-colors disabled:opacity-60 focus:outline-none focus:ring-2 focus:ring-[#22D3EE]">
                           <RotateCw
-                            size={11}
+                            size={14}
                             className={gpuChecking ? 'animate-spin' : ''}
                           />
-                          <span>{gpuChecking ? 'SCANNING' : 'RE-CHECK'}</span>
+                          <span>{gpuChecking ? 'SCAN' : 'CHECK'}</span>
                         </button>
                       </div>
                     </div>
 
                     {!gpuDiag ? (
                       <div
-                        className="text-[11px] text-[#94A3B8] py-1"
+                        className="text-[14px] text-[#CBD5E1] py-2"
                         style={{ fontFamily: FONT_TELEMETRY }}>
-                        Probing browser WebGPU &amp; GPU adapter capabilities...
+                        Checking browser graphics speed...
                       </div>
                     ) : (
                       <>
                         {/* Live Status Pills */}
-                        <div className="flex flex-col gap-1.5">
-                          <div className="flex flex-wrap items-center gap-1.5">
+                        <div className="flex flex-col gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span
-                              className="px-2 py-0.5 rounded border text-[10px] font-bold tracking-wider inline-flex items-center gap-1.5"
+                              className="px-2.5 py-1 rounded border text-[14px] font-bold tracking-wide inline-flex items-center gap-1.5"
                               style={{
                                 fontFamily: FONT_TELEMETRY,
                                 borderColor:
@@ -3257,13 +3245,13 @@ export const SettingsAndControlsModal: React.FC<
                                 {gpuDiag.webgpuStatus === 'detected'
                                   ? 'ACTIVE'
                                   : gpuDiag.webgpuStatus === 'fallback_only'
-                                    ? 'FALLBACK ONLY'
-                                    : 'UNAVAILABLE'}
+                                    ? 'FALLBACK'
+                                    : 'OFF'}
                               </span>
                             </span>
 
                             <span
-                              className="px-2 py-0.5 rounded border text-[10px] font-bold tracking-wider inline-flex items-center gap-1.5 max-w-full"
+                              className="px-2.5 py-1 rounded border text-[14px] font-bold tracking-wide inline-flex items-center gap-1.5 max-w-full"
                               style={{
                                 fontFamily: FONT_TELEMETRY,
                                 borderColor:
@@ -3292,37 +3280,30 @@ export const SettingsAndControlsModal: React.FC<
                                         : '#CBD5E1',
                               }}>
                               <span>
-                                ADAPTER:{' '}
+                                GPU:{' '}
                                 {gpuDiag.gpuTier === 'discrete'
-                                  ? 'DEDICATED GPU'
+                                  ? 'DEDICATED'
                                   : gpuDiag.gpuTier === 'integrated'
-                                    ? 'INTEGRATED CHIP'
+                                    ? 'INTEGRATED'
                                     : gpuDiag.gpuTier === 'software'
-                                      ? 'SOFTWARE RENDERER'
-                                      : 'UNKNOWN'}
+                                      ? 'SOFTWARE'
+                                      : 'STANDARD'}
                               </span>
-                              {gpuDiag.rendererName && (
-                                <span
-                                  title={gpuDiag.rendererName}
-                                  className="text-[#CBD5E1] font-normal truncate max-w-[165px]">
-                                  · {gpuDiag.rendererName}
-                                </span>
-                              )}
                             </span>
                           </div>
 
                           {gpuDiag.webgpuStatus !== 'detected' && (
                             <div
-                              className="px-2 py-1 rounded bg-[#06090F] border border-[#D90429]/50 text-[#FCA5A5] text-[10.5px] font-semibold leading-snug"
+                              className="px-3 py-2 rounded bg-[#0C121C] border border-[#F59E0B]/50 text-[#FDE68A] text-[14px] font-semibold leading-snug"
                               style={{ fontFamily: FONT_TELEMETRY }}>
-                              {gpuDiag.webgpuMessage}
+                              Hardware 2D canvas active. Gameplay runs smoothly on mobile and desktop.
                             </div>
                           )}
                         </div>
 
                         {/* Actionable FPS Boost Hints */}
-                        <div className="flex flex-col gap-1.5">
-                          {gpuDiag.hints.map((hint, idx) => {
+                        <div className="flex flex-col gap-2">
+                          {gpuDiag.hints.slice(0, 2).map((hint, idx) => {
                             const canCopy = Boolean(
                               hint.actionPath &&
                               (hint.actionPath.startsWith('chrome://') ||
@@ -3333,70 +3314,52 @@ export const SettingsAndControlsModal: React.FC<
                             return (
                               <div
                                 key={hint.id}
-                                className="rounded bg-[#06090F] border border-slate-800 px-2 py-1.5 flex flex-col gap-1">
-                                <div className="flex items-start justify-between gap-2">
-                                  <span className="font-bold text-[#F8FAFC] text-[11px] leading-snug">
+                                className="rounded bg-[#0C121C] border border-[#1E293B] px-3 py-2 flex flex-col gap-1">
+                                <div className="flex items-center justify-between gap-2">
+                                  <span className="font-bold text-[#F8FAFC] text-[14px] leading-snug">
                                     {gpuDiag.needsBoostHint
                                       ? `${idx + 1}. ${hint.title}`
                                       : hint.title}
                                   </span>
-                                  {hint.actionPath && (
-                                    <div className="flex items-center gap-1 shrink-0">
-                                      <code
-                                        className="px-1.5 py-0.5 rounded bg-[#0C121C] border border-[#22D3EE]/40 text-[#22D3EE] text-[9.5px] font-semibold max-w-[190px] truncate"
-                                        title={hint.actionPath}
-                                        style={{ fontFamily: FONT_TELEMETRY }}>
-                                        {hint.actionPath}
-                                      </code>
-                                      {canCopy && (
-                                        <button
-                                          type="button"
-                                          aria-label={`Copy ${hint.actionPath}`}
-                                          onClick={() => {
-                                            gameAudio.playCrispClick();
-                                            try {
-                                              if (
-                                                typeof navigator !==
-                                                'undefined' &&
-                                                navigator.clipboard?.writeText
-                                              ) {
-                                                void navigator.clipboard.writeText(
-                                                  hint.actionPath!,
-                                                );
-                                              }
-                                            } catch {
-                                              // Ignore clipboard permission errors
-                                            }
-                                            setCopiedHintId(hint.id);
-                                            window.setTimeout(() => {
-                                              setCopiedHintId((cur) =>
-                                                cur === hint.id ? null : cur,
-                                              );
-                                            }, 1800);
-                                          }}
-                                          style={{ fontFamily: FONT_TELEMETRY }}
-                                          className={`${isMobile
-                                            ? 'min-h-[48px] min-w-[48px] px-2.5'
-                                            : 'min-h-[22px] px-1.5'
-                                            } rounded border border-slate-700 bg-[#0C121C] hover:border-[#22D3EE] text-[#CBD5E1] hover:text-[#22D3EE] text-[9.5px] font-bold flex items-center gap-1 transition-colors focus:outline-none focus:ring-2 focus:ring-[#22D3EE]`}>
-                                          {isCopied ? (
-                                            <Check
-                                              size={10}
-                                              className="text-[#2EC4B6]"
-                                            />
-                                          ) : (
-                                            <Copy size={10} />
-                                          )}
-                                          <span>
-                                            {isCopied ? 'COPIED' : 'COPY'}
-                                          </span>
-                                        </button>
+                                  {canCopy && hint.actionPath && (
+                                    <button
+                                      type="button"
+                                      aria-label={`Copy ${hint.actionPath}`}
+                                      onClick={() => {
+                                        gameAudio.playCrispClick();
+                                        try {
+                                          if (
+                                            typeof navigator !==
+                                            'undefined' &&
+                                            navigator.clipboard?.writeText
+                                          ) {
+                                            void navigator.clipboard.writeText(
+                                              hint.actionPath!,
+                                            );
+                                          }
+                                        } catch {
+                                          // Ignore clipboard permission errors
+                                        }
+                                        setCopiedHintId(hint.id);
+                                        window.setTimeout(() => {
+                                          setCopiedHintId((cur) =>
+                                            cur === hint.id ? null : cur,
+                                          );
+                                        }, 1800);
+                                      }}
+                                      style={{ fontFamily: FONT_TELEMETRY }}
+                                      className="min-h-[36px] px-2.5 rounded border border-[#1E293B] bg-[#06090F] hover:border-[#22D3EE] text-[#CBD5E1] hover:text-[#22D3EE] text-[14px] font-bold flex items-center gap-1 transition-colors shrink-0">
+                                      {isCopied ? (
+                                        <Check size={14} className="text-[#2EC4B6]" />
+                                      ) : (
+                                        <Copy size={14} />
                                       )}
-                                    </div>
+                                      <span>{isCopied ? 'COPIED' : 'COPY'}</span>
+                                    </button>
                                   )}
                                 </div>
-                                <p className="text-[10.5px] text-[#94A3B8] leading-snug whitespace-normal break-words">
-                                  {hint.detail}
+                                <p className="text-[14px] text-[#CBD5E1] leading-snug whitespace-normal break-words">
+                                  {hint.detail.replace(/[—–-]/g, ' ')}
                                 </p>
                               </div>
                             );
@@ -3423,125 +3386,131 @@ export const SettingsAndControlsModal: React.FC<
             )}
 
             {/* ===============================================================
-                SLIDE 4: 04 MOBILE 3 ZONE TOUCH RIG
+                SLIDE 4: MOBILE TOUCH CONTROLS (VISUAL DIAGRAM FIRST)
             =============================================================== */}
             {activeSlide === 3 && (
               <section
                 className="w-full flex-1 min-h-0 overflow-hidden flex flex-col">
                 {safeSubPage === 0 ? (
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2 overflow-hidden">
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2 shrink-0">
                     <div className="flex items-center gap-2">
-                      <Smartphone size={16} className="text-[#22D3EE]" />
+                      <Smartphone size={18} className="text-[#22D3EE]" />
                       <span
-                        className="text-[15px] font-bold tracking-wider text-[#22D3EE]"
+                        className="text-[16px] font-bold tracking-wider text-[#22D3EE]"
                         style={{ fontFamily: FONT_DISPLAY }}>
-                        MOBILE 3 ZONE TOUCH RIG
+                        TOUCH CONTROLS DIAGRAM
                       </span>
                     </div>
-                    <span
-                      className="text-[12px] font-bold text-[#94A3B8]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      TAP TO FOCUS
-                    </span>
+                    <button
+                      type="button"
+                      data-testid="touch-zone-cycle-btn"
+                      onClick={() => {
+                        gameAudio.playCrispClick();
+                        const phases: ReadonlyArray<TouchDemoPhase | null> = [
+                          null,
+                          'STICK',
+                          'FIRE_ARC',
+                          'UTILITY_DRAG',
+                        ];
+                        const next = phases[(phases.indexOf(focusedTouchDemo) + 1) % phases.length] ?? null;
+                        setFocusedTouchDemo(next);
+                      }}
+                      style={{ fontFamily: FONT_TELEMETRY }}
+                      className="min-h-[38px] px-2.5 rounded border border-[#22D3EE]/70 bg-[#0C121C] text-[#22D3EE] text-[14px] font-bold shrink-0">
+                      {focusedTouchDemo === 'STICK'
+                        ? 'STICK >'
+                        : focusedTouchDemo === 'FIRE_ARC'
+                          ? 'FIRE >'
+                          : focusedTouchDemo === 'UTILITY_DRAG'
+                            ? 'ITEMS >'
+                            : 'ALL ZONES >'}
+                    </button>
                   </div>
 
-                  <div className="flex-1 min-h-0 flex flex-col justify-evenly gap-2">
-                    {(
-                      [
-                        {
-                          phase: 'STICK',
-                          badge: 'ZONE 01',
-                          title: 'THUMBSTICK AND STEALTH TOGGLE',
-                          desc: 'Tap Stealth icon for quiet steps or drag past the Amber ring to sprint.',
-                          accent: C.amber,
-                        },
-                        {
-                          phase: 'FIRE_ARC' as const,
-                          badge: 'ZONE 02',
-                          title: 'TWIN STICK FIRE AND ACTION ARC',
-                          desc: 'Drag aim pad to fire while thumb buttons trigger Interact, Light, and Reload.',
-                          accent: C.crimson,
-                        },
-                        {
-                          phase: 'UTILITY_DRAG' as const,
-                          badge: 'ZONE 03',
-                          title: 'HOLD TO DRAG UTILITIES',
-                          desc: 'Hold Bottle, Grenade, or Snare and drag onto a floor target.',
-                          accent: C.cyan,
-                        },
-                        {
-                          phase: 'GUARD',
-                          badge: 'PORTRAIT',
-                          title: '9:16 PORTRAIT TOUCH READY',
-                          desc: 'Built for one handed mobile play with safe spacing below the top bar.',
-                          accent: C.cyan,
-                        },
-                      ] as readonly TouchZoneCardItem[]
-                    ).map((item: TouchZoneCardItem) => {
-                      const isSel = focusedTouchDemo === item.phase;
-                      return (
-                        <button
-                          key={item.phase}
-                          type="button"
-                          onMouseEnter={() => setFocusedTouchDemo(item.phase)}
-                          onMouseLeave={() => setFocusedTouchDemo(null)}
-                          onClick={() => {
-                            gameAudio.playCrispClick();
-                            setFocusedTouchDemo((prev) =>
-                              prev === item.phase ? null : item.phase,
-                            );
-                          }}
-                          className="w-full px-3 py-2 rounded bg-[#0C121C] border text-left transition-all focus:outline-none focus:ring-2 focus:ring-[#22D3EE]"
-                          style={{
-                            borderColor: isSel ? item.accent : C.border,
-                            boxShadow: isSel ? `0 0 12px ${item.accent}33` : undefined,
-                          }}>
-                          <div className="flex items-center justify-between gap-2">
-                            <span
-                              className="text-[12.5px] font-bold text-[#F8FAFC] tracking-wide"
-                              style={{ fontFamily: FONT_DISPLAY }}>
-                              {item.title}
-                            </span>
-                            <span
-                              className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] shrink-0"
-                              style={{
-                                fontFamily: FONT_TELEMETRY,
-                                color: item.accent,
-                              }}>
-                              {item.badge}
-                            </span>
-                          </div>
-                          <p className="text-[12px] text-[#94A3B8] leading-snug mt-0.5">
-                            {item.desc}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-                ) : (
-                /* Sub-page 2: Live Touch Gesture Simulator */
-                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
-                  <div className="flex items-center justify-between gap-2 shrink-0">
-                    <span
-                      className="text-[13.5px] font-bold tracking-wider text-[#F8FAFC]"
-                      style={{ fontFamily: FONT_DISPLAY }}>
-                      LIVE TOUCH GESTURE SIMULATOR
-                    </span>
-                    <span
-                      className="text-[11px] font-semibold text-[#22D3EE]"
-                      style={{ fontFamily: FONT_TELEMETRY }}>
-                      {focusedTouchDemo
-                        ? `LOCKED: ${focusedTouchDemo}`
-                        : 'CYCLING ALL 3 ZONES'}
-                    </span>
-                  </div>
-                  <div className="flex-1 min-h-0">
+                  {/* Dominant Visual Diagram */}
+                  <div className="flex-1 min-h-[245px] rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden">
                     <MobileTouchSimulatorCanvas
                       active={isOpen && activeSlide === 3}
                       focusedDemo={focusedTouchDemo}
                     />
+                  </div>
+
+                  {/* Crisp 1-Line B2 Explanation */}
+                  <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] px-3 py-2.5 text-[15px] text-[#E2E8F0] leading-snug">
+                    {focusedTouchDemo === 'STICK'
+                      ? 'Left thumbstick moves. Drag past the outer ring to sprint. Tap Stealth to walk quietly.'
+                      : focusedTouchDemo === 'FIRE_ARC'
+                        ? 'Right pad aims and shoots. Surrounding buttons interact, toggle flashlight, and reload.'
+                        : focusedTouchDemo === 'UTILITY_DRAG'
+                          ? 'Hold a throwable icon and drag it onto the floor to aim and throw.'
+                          : 'Drag anywhere in the middle to turn. Use the bottom sticks to move, aim, and shoot.'}
+                  </div>
+                </div>
+                ) : (
+                /* Sub-page 2: Detailed Touch Zones Summary */
+                <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
+                  <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2 shrink-0">
+                    <span
+                      className="text-[16px] font-bold tracking-wider text-[#F8FAFC]"
+                      style={{ fontFamily: FONT_DISPLAY }}>
+                      TOUCH ZONE GUIDE
+                    </span>
+                    <span
+                      className="text-[14px] font-semibold text-[#22D3EE]"
+                      style={{ fontFamily: FONT_TELEMETRY }}>
+                      3 ZONES
+                    </span>
+                  </div>
+                  <div className="flex-1 min-h-0 flex flex-col justify-center gap-2.5">
+                    {(
+                      [
+                        {
+                          phase: 'STICK',
+                          badge: 'LEFT',
+                          title: 'MOVE STICK AND STEALTH',
+                          desc: 'Drag lightly to walk. Drag to the amber outer ring to sprint.',
+                          accent: C.amber,
+                        },
+                        {
+                          phase: 'FIRE_ARC' as const,
+                          badge: 'RIGHT',
+                          title: 'FIRE PAD AND ACTION RING',
+                          desc: 'Hold to shoot. Tap side buttons to interact, use light, or reload.',
+                          accent: C.crimson,
+                        },
+                        {
+                          phase: 'UTILITY_DRAG' as const,
+                          badge: 'TOP RIGHT',
+                          title: 'ITEMS AND TACTICAL MENU',
+                          desc: 'Drag items onto the floor to throw, or tap Menu to open your bag.',
+                          accent: C.cyan,
+                        },
+                      ] as readonly TouchZoneCardItem[]
+                    ).map((item: TouchZoneCardItem) => (
+                      <div
+                        key={item.phase}
+                        className="w-full px-3 py-2.5 rounded bg-[#0C121C] border border-[#1E293B] text-left">
+                        <div className="flex items-center justify-between gap-2">
+                          <span
+                            className="text-[15px] font-bold text-[#F8FAFC] tracking-wide"
+                            style={{ fontFamily: FONT_DISPLAY }}>
+                            {item.title}
+                          </span>
+                          <span
+                            className="text-[14px] font-bold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] shrink-0"
+                            style={{
+                              fontFamily: FONT_TELEMETRY,
+                              color: item.accent,
+                            }}>
+                            {item.badge}
+                          </span>
+                        </div>
+                        <p className="text-[14px] text-[#CBD5E1] leading-snug mt-1">
+                          {item.desc}
+                        </p>
+                      </div>
+                    ))}
                   </div>
                 </div>
                 )}

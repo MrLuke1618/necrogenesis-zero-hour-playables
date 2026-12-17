@@ -1421,7 +1421,7 @@ export const JA_NARRATIVE_PACK: LocaleNarrativePack = {
           chronicleParagraphs: [
             'セクター 00 内の光る赤い解除ボタンを押すとクレイドルのコンクリート壁が溶け去り、カメラは温かい CRT モニターを抜けて雨降る深夜のハノイの木製デスクへとズームアウトしていく。',
             'キーボードの傍らではステンレス製のベトナム式コーヒーフィルターが練乳の上へ濃いローストコーヒーをゆっくり落とし、雨粒のついた窓辺に街灯の琥珀色が揺れている。',
-            '舞台裏のキャスト控え室では、バイオウォーデンもバイオハスクたちもネームタグを外し、マーカス ヴァンスやエレナ ロストワ博士とマグカップを掲げて乾杯していた。ネクロジェネシス：ゼロアワーのすべての秘密を解き明かしてくれてありがとう！(@2026 Developed by MrLuke1618.)',
+            '舞台裏のキャスト控え室では、バイオウォーデンもバイオハスクたちもネームタグを外し、マーカス ヴァンスやエレナ ロストワ博士とマグカップを掲げて乾杯していた。ネクロジェネシス：ゼロアワーのすべての秘密を解き明かしてくれてありがとう！()',
           ],
           voicedSteps: [
             {
@@ -1442,9 +1442,9 @@ export const JA_NARRATIVE_PACK: LocaleNarrativePack = {
             {
               speaker: 'ARCHITECT',
               voiceSpeaker: 'ARCHITECT',
-              banner: 'THANK YOU FOR PLAYING // @2026 Developed by MrLuke1618.',
+              banner: 'THANK YOU FOR PLAYING // ',
               script:
-                'ネクロジェネシス：ゼロアワーのすべての回廊、謎、そして秘密を制覇してくれてありがとう！[beat] {cyan:@2026 Developed by MrLuke1618.}',
+                'ネクロジェネシス：ゼロアワーのすべての回廊、謎、そして秘密を制覇してくれてありがとう！[beat] {cyan:}',
             },
           ],
         };

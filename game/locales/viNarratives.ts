@@ -744,7 +744,7 @@ export function buildViEndingChronicleAndSteps(opts: {
         chronicleParagraphs: [
           'Nhấn nút Đỏ Ghi Đè Bức Tường Thứ Tư bên trong Khu Vực 00 khiến những bức tường bê tông của The Cradle tan biến, ống kính thu nhỏ dần qua màn hình CRT ấm áp về một chiếc bàn gỗ giữa đêm mưa Hà Nội.',
           'Bên cạnh bàn phím, chiếc phin cà phê inox Việt Nam chậm rãi nhỏ từng giọt nâu đậm xuống lớp sữa đặc trong khi ánh đèn đường vàng ấm hắt qua những hạt mưa trên khung cửa sổ.',
-          'Trong phòng nghỉ hậu trường, Bio Warden và lũ Bio Husk treo thẻ nhân viên lên giá rồi cùng nâng ly cà phê với Marcus Vance và TS. Elena Rostova. Cảm ơn bạn đã khám phá trọn vẹn mọi bí mật của Necrogenesis: Zero Hour! (@2026 Phát triển bởi MrLuke1618.)',
+          'Trong phòng nghỉ hậu trường, Bio Warden và lũ Bio Husk treo thẻ nhân viên lên giá rồi cùng nâng ly cà phê với Marcus Vance và TS. Elena Rostova. Cảm ơn bạn đã khám phá trọn vẹn mọi bí mật của Necrogenesis: Zero Hour! ()',
         ],
         voicedSteps: [
           {
@@ -765,9 +765,9 @@ export function buildViEndingChronicleAndSteps(opts: {
           {
             speaker: 'ARCHITECT',
             voiceSpeaker: 'ARCHITECT',
-            banner: 'CẢM ƠN BẠN ĐÃ CHƠI // @2026 Phát triển bởi MrLuke1618.',
+            banner: 'CẢM ƠN BẠN ĐÃ CHƠI // ',
             script:
-              'Cảm ơn bạn đã chinh phục mọi hành lang, câu đố và bí mật của Necrogenesis: Zero Hour! [beat] {cyan:@2026 Phát triển bởi MrLuke1618.}',
+              'Cảm ơn bạn đã chinh phục mọi hành lang, câu đố và bí mật của Necrogenesis: Zero Hour! [beat] {cyan:}',
           },
         ],
       };

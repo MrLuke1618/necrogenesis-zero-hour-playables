@@ -2031,19 +2031,19 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
     useCryoBeltSlot
       ? {
           slotKey: 'X',
-          keyBadge: '[X] CRYO',
+          keyBadge: '[X]',
           aimKind: 'GRENADE_V',
           count: resolvedCryoCount,
           accent: '#22D3EE',
-          title: 'Liquid Cryo-Canister [Hold X to Aim 162px Freeze]',
+          title: 'Cryo Canister [Hold X to Aim]',
         }
       : {
           slotKey: 'X',
-          keyBadge: '[X] FRAG',
+          keyBadge: '[X]',
           aimKind: 'GRENADE_V',
           count: fragCount,
           accent: '#EF4444',
-          title: 'Frag Grenade [Hold X to Aim 150px Blast]',
+          title: 'Frag Grenade [Hold X to Aim]',
         },
     {
       slotKey: 'T',
@@ -2131,12 +2131,15 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       {/* 1. TOP-LEFT CORNER: FACILITY CLOCK, ROOM TELEMETRY, MOBILE ECG TAP ZONE & CONTEXTUAL RADIO WAVEFORM */}
       <div
         className={`absolute ${
-          isMobile ? 'top-[80px] left-3' : 'top-[80px] left-3'
+          currentRoomId === 'training_range'
+            ? 'top-[218px] left-3'
+            : 'top-[80px] left-3'
         } z-20 flex flex-col items-start gap-1.5 ${
           isExtractionActive || isDev87Room
             ? 'max-w-none'
             : 'max-w-[280px]'
         } transition-all duration-300 ${cornerVisibilityClass}`}>
+        {currentRoomId !== 'training_range' && (
         <div
           className={`${isMobile ? 'px-2.5 py-1.5' : 'px-3 py-2'} shadow-lg`}
           style={cornerShellStyle}>
@@ -2234,13 +2237,13 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                 {zeroHour.clockText}
               </button>
               <span
-                className="text-[9.5px] font-bold tracking-[0.14em] text-slate-400 uppercase"
+                className="text-[14px] font-bold tracking-[0.06em] text-slate-300 uppercase"
                 style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                PURGE 00:00:00
+                ZERO HOUR
               </span>
               {showSpeedrunTimer && (
                 <span
-                  className="text-[10px] font-bold text-[#67E8F9] pl-1 border-l border-slate-700"
+                  className="text-[14px] font-bold text-[#67E8F9] pl-1 border-l border-slate-700"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
                   {formatSpeedrunTimerMs(elapsedSeconds)}
                 </span>
@@ -2251,30 +2254,30 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {isExtractionActive ? (
             <div
               data-testid="extraction-arena-header"
-              className={`mt-1.5 text-[10.5px] sm:text-[12px] font-bold uppercase tracking-[0.1em] leading-tight transition-opacity duration-700 whitespace-nowrap ${
+              className={`mt-1.5 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-nowrap ${
                 roomHeaderBright ? 'opacity-100' : 'opacity-75'
               }`}
               style={{
                 fontFamily: DESIGN_TOKENS.fonts.display,
                 color: '#F8FAFC',
               }}>
-              <span style={{color: '#F59E0B'}}>PROTOCOL: EXTRACTION — </span>
+              <span style={{color: '#F59E0B'}}>EXTRACTION </span>
               <span>{activeArenaBlueprint.name.toUpperCase()}</span>
             </div>
           ) : (
             <div
-              className={`mt-1 text-[12px] font-bold uppercase tracking-[0.12em] leading-tight transition-opacity duration-700 whitespace-normal break-words ${
+              className={`mt-1 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-normal break-words ${
                 isDev87Room ? 'max-w-[420px]' : 'max-w-[250px]'
-              } ${roomHeaderBright ? 'opacity-100' : 'opacity-65'}`}
+              } ${roomHeaderBright ? 'opacity-100' : 'opacity-75'}`}
               style={{
                 fontFamily: "'Chakra Petch', 'Rajdhani', sans-serif",
                 color: isDev87Room ? '#22D3EE' : '#E2E8F0',
               }}>
               {isDev87Room
-                ? `DEV-87 • ${activeDev87Track.fullLabel}`
+                ? `DEV 87 ${activeDev87Track.fullLabel}`
                 : isDevSandboxRoom(currentRoomId)
-                  ? `${activeRoom?.code ?? 'DEV'} • ${activeRoom?.name ?? getRoomName(currentRoomId)}`
-                  : `${activeRoom?.code ?? 'SEC'} — ${getRoomName(currentRoomId)}`}
+                  ? `${activeRoom?.code ?? 'DEV'} ${activeRoom?.name ?? getRoomName(currentRoomId)}`
+                  : `${activeRoom?.code ?? 'SEC'} ${getRoomName(currentRoomId)}`}
             </div>
           )}
 
@@ -2354,6 +2357,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           )}
         </div>
+        )}
 
         {/* Mobile Top-Left Direct Tap Zone: ECG Monitor (Quick-Heal) + Partner Badge */}
         {isMobile && (
@@ -2409,15 +2413,15 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   }}>
                   <div className="w-full flex items-center justify-between gap-2">
                     <span
-                      className={`text-[9.5px] font-bold tracking-[0.08em] whitespace-normal break-words leading-tight ${
+                      className={`text-[14px] font-bold whitespace-normal break-words leading-tight ${
                         vatsActive ? 'text-[#22D3EE]' : 'text-[#CBD5E1]'
                       }`}>
                       {vatsActive
-                        ? '0.20x LOCK ACTIVE • TAP LIMB • FIRE'
-                        : 'V.A.T.S. READY'}
+                        ? 'VATS LOCK ON'
+                        : 'VATS READY'}
                     </span>
                     <span
-                      className="text-[9px] font-bold shrink-0"
+                      className="text-[14px] font-bold shrink-0"
                       style={{color: vatsActive ? '#22D3EE' : '#94A3B8'}}>
                       {clampedVatsFocus}%
                     </span>
@@ -2863,12 +2867,15 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           )}
         </div>
+        )}
       )}
 
-      {/* 2. TOP-RIGHT CORNER: MERCENARIES TELEMETRY WIDGET + COMPACT ROOM RADAR & MENU PILL */}
+      {/* 2. TOP-RIGHT CORNER: COMPACT ROOM RADAR & MENU PILL (BELOW TRAINING BANNER IN TR 00) */}
       <div
         className={`absolute ${
-          isMobile ? 'top-[80px] right-3' : 'top-[80px] right-3'
+          currentRoomId === 'training_range'
+            ? 'top-[218px] right-3'
+            : 'top-[80px] right-3'
         } z-20 flex items-start gap-2 transition-all duration-300 ${cornerVisibilityClass}`}>
         {extractionHud !== null && (
           <div
@@ -2995,10 +3002,10 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               onOpenPauseMenu();
             }}
             className={`${
-              isMobile ? 'min-w-[48px] min-h-[48px] px-3' : 'h-[32px] px-2.5'
-            } flex items-center gap-1.5 text-[11px] font-bold tracking-[0.12em] text-slate-100 hover:text-[#22D3EE] transition-colors shadow-lg touch-none`}
+              isMobile ? 'min-w-[48px] min-h-[48px] px-3' : 'h-[36px] px-3'
+            } flex items-center gap-1.5 text-[14px] font-bold tracking-[0.08em] text-slate-100 hover:text-[#22D3EE] transition-colors shadow-lg touch-none`}
             style={cornerShellStyle}>
-            <Menu size={13} className="text-[#22D3EE]" />
+            <Menu size={14} className="text-[#22D3EE]" />
             <span>
               {isMobile ? t('hud.menuBtn') : `[ESC] ${t('hud.menuBtn')}`}
             </span>
@@ -3006,13 +3013,13 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
 
           {isSafeRoom && (
             <div
-              className="px-2 py-1 flex items-center gap-1 text-[10px] font-bold tracking-[0.1em] text-[#22D3EE]"
+              className="px-2.5 py-1 flex items-center gap-1 text-[14px] font-bold tracking-[0.08em] text-[#22D3EE]"
               style={{
                 ...cornerShellStyle,
                 borderColor: 'rgba(34, 211, 238, 0.55)',
               }}
               title="Safe Room Sanctuary">
-              <Shield size={11} />
+              <Shield size={14} />
               <span>SAFE ROOM</span>
             </div>
           )}
@@ -3020,7 +3027,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {activeTierOptics.hasCommendationBadge && (
             <div
               data-testid="hud-commendation-badge"
-              className="px-2 py-1 flex items-center gap-1 text-[9.5px] font-bold tracking-[0.08em] text-[#FEF08A]"
+              className="px-2.5 py-1 flex items-center gap-1 text-[14px] font-bold tracking-[0.06em] text-[#FEF08A]"
               style={{
                 ...cornerShellStyle,
                 borderColor: 'rgba(245, 158, 11, 0.78)',
@@ -3035,7 +3042,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {showFpsCounter && fpsStats && (
             <div
               data-testid="hud-fps-counter"
-              className="px-2 py-1 flex items-center text-[10px] font-bold tracking-[0.06em] whitespace-nowrap shadow-md"
+              className="px-2.5 py-1 flex items-center text-[14px] font-bold whitespace-nowrap shadow-md"
               style={{
                 backgroundColor: 'rgba(7, 11, 18, 0.90)',
                 border: `1px solid ${fpsColor}88`,
@@ -3043,8 +3050,8 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                 color: fpsColor,
                 fontFamily: "'JetBrains Mono', monospace",
               }}
-              title="Live Render Performance [F9]">
-              {fpsStats.fps} FPS • {fpsStats.frameMs.toFixed(1)}ms
+              title="Render Speed [F9]">
+              {fpsStats.fps} FPS
             </div>
           )}
         </div>
@@ -3057,8 +3064,8 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           }}
           title={
             isMobile
-              ? 'Tap to open Tactical Rig and 40-Room Map'
-              : 'Room Radar — Click or press [M] to expand 40-Room Sector Map'
+              ? 'Tap to open Map'
+              : 'Click or press [M] to open Map'
           }
           className={`relative overflow-hidden shadow-lg hover:border-[#22D3EE]/70 transition-colors touch-none ${
             isMobile ? 'w-[84px] h-[84px]' : 'w-[128px] h-[128px]'
@@ -3071,9 +3078,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             className="w-full h-full block"
           />
           <span
-            className="absolute bottom-1 right-1.5 px-1 rounded bg-[#06090F]/80 text-[8.5px] font-bold text-[#22D3EE] pointer-events-none"
+            className="absolute bottom-1 right-1.5 px-1.5 rounded bg-[#06090F]/85 text-[14px] font-bold text-[#22D3EE] pointer-events-none"
             style={{fontFamily: "'JetBrains Mono', monospace"}}>
-            {isMobile ? 'MAP/RIG' : '[M]'}
+            {isMobile ? 'MAP' : '[M]'}
           </span>
         </button>
       </div>
@@ -3082,12 +3089,12 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       {!isMobile && (
         <div
           className={`absolute bottom-4 left-4 z-20 flex flex-col items-start gap-1.5 transition-all duration-300 ${cornerVisibilityClass}`}>
-          <div className="flex items-end gap-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-end gap-2">
             <div className="flex flex-col items-start gap-1.5">
               {isStealthActive && !isDev87Room && (
                 <div
                   data-testid="stealth-active-badge"
-                  className="px-2.5 py-1 flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.12em] text-[#22D3EE] shadow-md"
+                  className="px-2.5 py-1 flex items-center gap-1.5 text-[14px] font-bold tracking-[0.06em] text-[#22D3EE] shadow-md"
                   style={{
                     ...cornerShellStyle,
                     backgroundColor: 'rgba(12, 18, 28, 0.9)',
@@ -3096,7 +3103,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     fontFamily: "'JetBrains Mono', monospace",
                   }}>
                   <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse shrink-0" />
-                  <span>[C] STEALTH ACTIVE</span>
+                  <span>[C] STEALTH</span>
                 </div>
               )}
 
@@ -3127,12 +3134,12 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   fontFamily: "'JetBrains Mono', monospace",
                 }}>
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse shrink-0" />
-                <span className="text-[10px] font-bold tracking-[0.08em] text-white whitespace-nowrap">
-                  {activeDev87Track.title} • {activeDev87Track.bpm} BPM (WEAPONS LOCKED)
+                <span className="text-[14px] font-bold text-white whitespace-nowrap">
+                  {activeDev87Track.title} (SAFE)
                 </span>
               </div>
             ) : (
-              /* V.A.T.S. Tactical Focus Bar & Prompt beside [C] Stealth / Stamina Strip */
+              /* V.A.T.S. Tactical Focus Bar Stacked Cleanly Above ECG on Portrait Screens */
               <button
                 type="button"
                 data-testid="hud-vats-focus-strip"
@@ -3141,29 +3148,27 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   gameAudio.playCrispClick();
                   onToggleVats?.();
                 }}
-                title="Toggle V.A.T.S. Limb Targeting [V / RMB]"
-                className="px-2.5 py-1.5 rounded flex flex-col justify-between gap-1 text-left shadow-md transition-colors hover:border-[#22D3EE]"
+                title="Toggle Targeting [V / RMB]"
+                className="w-[172px] px-2.5 py-1.5 rounded flex flex-col justify-between gap-1 text-left shadow-md transition-colors hover:border-[#22D3EE]"
                 style={{
                   ...cornerShellStyle,
                   backgroundColor: vatsActive
                     ? 'rgba(12, 18, 28, 0.94)'
-                    : 'rgba(10, 14, 18, 0.78)',
+                    : 'rgba(10, 14, 18, 0.84)',
                   borderColor: vatsActive
                     ? '#22D3EE'
                     : 'rgba(34, 211, 238, 0.34)',
                   fontFamily: "'JetBrains Mono', monospace",
                 }}>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <span
-                    className={`text-[9.5px] font-bold tracking-[0.06em] whitespace-normal break-words leading-tight ${
+                    className={`text-[14px] font-bold leading-tight ${
                       vatsActive ? 'text-[#22D3EE]' : 'text-[#CBD5E1]'
                     }`}>
-                    {vatsActive
-                      ? '0.20x LOCK ACTIVE [W/S • CLICK • LMB FIRE]'
-                      : '[V / RMB] V.A.T.S. READY'}
+                    {vatsActive ? 'VATS LOCK' : '[V] TARGET'}
                   </span>
                   <span
-                    className="text-[9px] font-bold shrink-0"
+                    className="text-[14px] font-bold shrink-0"
                     style={{color: vatsActive ? '#22D3EE' : '#94A3B8'}}>
                     {clampedVatsFocus}%
                   </span>
@@ -3216,7 +3221,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
       <div
         className={`absolute ${
           isMobile
-            ? 'bottom-[176px] right-8 sm:bottom-4 sm:right-[192px]'
+            ? 'bottom-[178px] right-3 sm:bottom-4 sm:right-[192px]'
             : 'bottom-4 right-4'
         } z-20 flex flex-col items-end gap-1.5 transition-all duration-300 ${cornerVisibilityClass}`}>
         {isDev87Room ? (
@@ -3359,7 +3364,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           </div>
         ) : (
         <div
-          className={`w-[252px] px-2.5 py-2 shadow-lg flex flex-col gap-1.5 transition-colors ${
+          className={`w-[244px] sm:w-[264px] px-2.5 py-2 shadow-lg flex flex-col gap-1.5 transition-colors ${
             dryFireFlashActive
               ? 'border-[#EF4444]'
               : isReloading
@@ -3408,7 +3413,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                 )}
                 <div className="min-w-0">
                   <div
-                    className={`text-[11px] font-bold uppercase tracking-wider whitespace-normal break-words leading-tight ${
+                    className={`text-[14px] font-bold uppercase tracking-wide whitespace-normal break-words leading-tight ${
                       dryFireFlashActive || (isGun && curMag <= 0)
                         ? 'text-[#EF4444]'
                         : 'text-[#22D3EE]'
@@ -3417,9 +3422,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     {wShort}
                   </div>
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[9.5px] font-bold tracking-wider text-[#94A3B8] flex items-center gap-1">
+                    <span className="text-[14px] font-bold text-[#CBD5E1] flex items-center gap-1">
                       <span
-                        className="w-1.5 h-1.5 rounded-full inline-block"
+                        className="w-2 h-2 rounded-full inline-block"
                         style={{
                           backgroundColor:
                             flashlightState === 'OFF'
@@ -3432,14 +3437,14 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                         }}
                       />
                       <span>
-                        LIGHT {Math.round(flashlightBattery)}%
+                        {Math.round(flashlightBattery)}%
                         {flashlightLensCracked ? ' !' : ''}
                       </span>
                     </span>
                     <span
-                      className="px-1.5 py-0.5 text-[9.5px] font-bold tracking-wider text-[#22D3EE]/90 rounded border border-[#1E293B] bg-[#06090F]"
+                      className="px-1.5 py-0.5 text-[14px] font-bold text-[#22D3EE] rounded border border-[#1E293B] bg-[#06090F]"
                       style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                      RIG
+                      BAG
                     </span>
                   </div>
                 </div>
@@ -3452,34 +3457,34 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     }`}
                     style={{fontFamily: "'JetBrains Mono', monospace"}}>
                     <span>{curMag}</span>
-                    <span className="text-[11px] text-[#94A3B8] font-medium">
+                    <span className="text-[14px] text-[#CBD5E1] font-medium">
                       {' '}
-                      / {curReserve}
+                      /{curReserve}
                     </span>
                   </div>
                 ) : isBatonEquipped ? (
                   <div
-                    className="text-[10px] font-bold tracking-wider"
+                    className="text-[14px] font-bold"
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       color: isBatonCharged ? '#22D3EE' : '#F59E0B',
                     }}>
                     {isBatonCharged
-                      ? 'STUN READY • 100%'
+                      ? 'READY'
                       : `${clampedCapacitor}%`}
                   </div>
                 ) : isBladeEquipped ? (
                   <div
-                    className="text-[10px] font-bold tracking-wider"
+                    className="text-[14px] font-bold"
                     style={{
                       fontFamily: "'JetBrains Mono', monospace",
                       color: isMeleeRecovering ? '#F59E0B' : '#22D3EE',
                     }}>
-                    {isMeleeRecovering ? 'RECOVERY' : 'EDGE READY • BLEED'}
+                    {isMeleeRecovering ? 'WAIT' : 'READY'}
                   </div>
                 ) : (
                   <div
-                    className="text-[11px] font-bold text-[#22D3EE] tracking-wider"
+                    className="text-[14px] font-bold text-[#22D3EE]"
                     style={{fontFamily: "'JetBrains Mono', monospace"}}>
                     {t('hud.meleeReady')}
                   </div>
@@ -3507,7 +3512,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               )}
               <div className="min-w-0">
                 <div
-                  className={`text-[11px] font-bold uppercase tracking-wider whitespace-normal break-words leading-tight ${
+                  className={`text-[14px] font-bold uppercase tracking-wide whitespace-normal break-words leading-tight ${
                     dryFireFlashActive || (isGun && curMag <= 0)
                       ? 'text-[#EF4444]'
                       : 'text-[#22D3EE]'
@@ -3519,10 +3524,10 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   <button
                     type="button"
                     onClick={onToggleFlashlight}
-                    title="Toggle Flashlight [F]"
-                    className="text-[9.5px] font-bold tracking-wider text-[#94A3B8] hover:text-[#F8FAFC] flex items-center gap-1 touch-none">
+                    title="Toggle Light [F]"
+                    className="text-[14px] font-bold text-[#CBD5E1] hover:text-[#F8FAFC] flex items-center gap-1 touch-none">
                     <span
-                      className="w-1.5 h-1.5 rounded-full inline-block"
+                      className="w-2 h-2 rounded-full inline-block"
                       style={{
                         backgroundColor:
                           flashlightState === 'OFF'
@@ -3535,17 +3540,17 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                       }}
                     />
                     <span>
-                      [F] {Math.round(flashlightBattery)}%
+                      {Math.round(flashlightBattery)}%
                       {flashlightLensCracked ? ' !' : ''}
                     </span>
                   </button>
                   <button
                     type="button"
                     onClick={onOpenRig}
-                    title="Open Loadout & Field Crafting [I / Tab]"
-                    className="px-1 text-[9px] font-bold tracking-wider text-[#22D3EE]/90 hover:text-[#22D3EE] rounded border border-[#1E293B] bg-[#06090F] touch-none"
+                    title="Open Bag [I]"
+                    className="px-1.5 text-[14px] font-bold text-[#22D3EE] rounded border border-[#1E293B] bg-[#06090F] touch-none"
                     style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                    [I] RIG
+                    [I] BAG
                   </button>
                 </div>
               </div>
@@ -3563,34 +3568,34 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   }`}
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
                   <span>{curMag}</span>
-                  <span className="text-[11px] text-[#94A3B8] font-medium">
+                  <span className="text-[14px] text-[#CBD5E1] font-medium">
                     {' '}
-                    / {curReserve}
+                    /{curReserve}
                   </span>
                 </div>
               ) : isBatonEquipped ? (
                 <div
-                  className="text-[10px] font-bold tracking-wider"
+                  className="text-[14px] font-bold"
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     color: isBatonCharged ? '#22D3EE' : '#F59E0B',
                   }}>
                   {isBatonCharged
-                    ? 'STUN READY • 100%'
+                    ? 'READY'
                     : `${clampedCapacitor}%`}
                 </div>
               ) : isBladeEquipped ? (
                 <div
-                  className="text-[10px] font-bold tracking-wider"
+                  className="text-[14px] font-bold"
                   style={{
                     fontFamily: "'JetBrains Mono', monospace",
                     color: isMeleeRecovering ? '#F59E0B' : '#22D3EE',
                   }}>
-                  {isMeleeRecovering ? 'RECOVERY' : 'EDGE READY • BLEED'}
+                  {isMeleeRecovering ? 'WAIT' : 'READY'}
                 </div>
               ) : (
                 <div
-                  className="text-[11px] font-bold text-[#22D3EE] tracking-wider"
+                  className="text-[14px] font-bold text-[#22D3EE]"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
                   {t('hud.meleeReady')}
                 </div>
@@ -3602,11 +3607,11 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {/* ACTIVE WEAPON STAT PROFILE PILL (ZERO TRUNCATION) */}
           <div
             data-testid="hud-weapon-stat-pill"
-            className="w-full px-1.5 py-1 rounded bg-[#06090F] border border-[#1E293B] flex flex-wrap items-center gap-1.5 whitespace-normal break-words leading-tight"
+            className="w-full px-2 py-1 rounded bg-[#06090F] border border-[#1E293B] flex flex-wrap items-center gap-1.5 whitespace-normal break-words leading-tight"
             style={{fontFamily: "'JetBrains Mono', monospace"}}>
             <span
               data-testid="hud-weapon-damage-class-badge"
-              className="px-1.5 py-[1px] rounded border text-[8.5px] font-bold tracking-wider shrink-0"
+              className="px-1.5 py-0.5 rounded border text-[14px] font-bold shrink-0"
               style={{
                 color: hudDamageClassColor,
                 borderColor: `${hudDamageClassColor}88`,
@@ -3614,7 +3619,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               }}>
               {activeDamageClass}
             </span>
-            <span className="text-[9px] font-bold tracking-wider text-[#CBD5E1] min-w-0 whitespace-normal break-words">
+            <span className="text-[14px] font-bold text-[#CBD5E1] min-w-0 whitespace-normal break-words">
               {hudTraitDisplay}
             </span>
           </div>
@@ -3624,9 +3629,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             <div className="w-full flex flex-col gap-1">
               {dryFireFlashActive && (
                 <div
-                  className="w-full px-1.5 py-0.5 rounded bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] text-[10px] font-bold tracking-widest text-center animate-pulse"
+                  className="w-full px-1.5 py-0.5 rounded bg-[#EF4444]/15 border border-[#EF4444] text-[#EF4444] text-[14px] font-bold tracking-wider text-center animate-pulse"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                  {isMobile ? 'EMPTY • RELOAD' : 'EMPTY • [R]'}
+                  {isMobile ? 'EMPTY RELOAD' : 'EMPTY [R]'}
                 </div>
               )}
               <WeaponRoundPipsRow
@@ -3640,12 +3645,12 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           ) : isBatonEquipped ? (
             <div className="w-full flex flex-col gap-1">
               <div
-                className="flex items-center justify-between text-[9px] font-bold tracking-wider"
+                className="flex items-center justify-between text-[14px] font-bold"
                 style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                <span style={{color: isBatonCharged ? '#22D3EE' : '#94A3B8'}}>
+                <span style={{color: isBatonCharged ? '#22D3EE' : '#CBD5E1'}}>
                   {isBatonCharged
-                    ? 'STUN READY • 100%'
-                    : `RECHARGING (${batonRechargeSec.toFixed(1)}s)`}
+                    ? 'STUN READY'
+                    : `CHARGE ${batonRechargeSec.toFixed(1)}s`}
                 </span>
                 <span style={{color: isBatonCharged ? '#22D3EE' : '#F59E0B'}}>
                   {clampedCapacitor}%
@@ -3668,10 +3673,10 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           ) : isBladeEquipped ? (
             <div
-              className="w-full flex items-center justify-between px-1.5 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[9px] font-bold tracking-wider"
+              className="w-full flex items-center justify-between px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[14px] font-bold"
               style={{fontFamily: "'JetBrains Mono', monospace"}}>
-              <span className="text-[#22D3EE]">EDGE READY • BLEED</span>
-              <span className="text-[#94A3B8]">
+              <span className="text-[#22D3EE]">READY</span>
+              <span className="text-[#CBD5E1]">
                 {isMeleeRecovering ? `${Math.ceil(meleeRecoveryMs)}ms` : '320ms'}
               </span>
             </div>
@@ -3728,7 +3733,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                         onReleaseUtilityAim(belt.aimKind);
                       }
                     }}
-                    className={`h-[40px] px-1 py-1 rounded border flex flex-col items-center justify-between transition-all touch-none select-none ${
+                    className={`h-[46px] px-1 py-1 rounded border flex flex-col items-center justify-between transition-all touch-none select-none ${
                       isPulsing ? 'animate-pulse' : ''
                     }`}
                     style={{
@@ -3747,7 +3752,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     }}>
                     <div className="w-full flex items-center justify-between px-0.5 leading-none">
                       <span
-                        className="text-[8.5px] font-bold"
+                        className="text-[14px] font-bold"
                         style={{
                           color: activeHighlight
                             ? belt.accent
@@ -3758,7 +3763,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                         {belt.keyBadge}
                       </span>
                       <span
-                        className="text-[9px] font-bold"
+                        className="text-[14px] font-bold"
                         style={{
                           color: activeHighlight
                             ? belt.accent
@@ -3766,7 +3771,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                               ? '#F8FAFC'
                               : '#64748B',
                         }}>
-                        x{belt.count}
+                        {belt.count}
                       </span>
                     </div>
                     <TacticalBeltSlotIcon

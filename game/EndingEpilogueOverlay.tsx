@@ -607,12 +607,8 @@ export const EndingEpilogueOverlay: React.FC<EndingEpilogueOverlayProps> = ({
       closeLabel="CLOSE"
       bodyClassName="p-2.5 md:p-3 flex flex-col gap-2 overflow-hidden"
       footerLeft={
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]">
-          <span className="font-bold text-[#F8FAFC]">
-            @2026. Developed by MrLuke1618
-          </span>
-          <span>•</span>
-          <span className="text-[#22D3EE] font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-[#22D3EE] font-semibold">
+          <span>
             ENDINGS {unlockedSet.size} / 12
           </span>
         </div>

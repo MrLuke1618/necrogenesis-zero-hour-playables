@@ -1415,7 +1415,7 @@ export const ZH_NARRATIVE_PACK: LocaleNarrativePack = {
           chronicleParagraphs: [
             '按下 00 区内那枚发光的红色超控按钮后，摇篮基地的混凝土墙壁逐渐消融，镜头顺着温暖的 CRT 显示器缓缓拉远，回到河内雨夜的一张木桌前。',
             '键盘旁边，一只越南不锈钢滴漏壶正往炼乳里慢悠悠滴着浓香黑咖啡，暖黄的路灯透过满是雨滴的玻璃窗温柔闪烁。',
-            '幕后演员休息室里，生物典狱长和生物躯壳们摘下工牌挂上衣架，和马库斯 范斯、艾琳娜 罗斯托娃碰杯喝着夜宵咖啡。感谢你发掘了死灵创世纪：零时行动的全部秘密！(@2026 由 MrLuke1618 开发。)',
+            '幕后演员休息室里，生物典狱长和生物躯壳们摘下工牌挂上衣架，和马库斯 范斯、艾琳娜 罗斯托娃碰杯喝着夜宵咖啡。感谢你发掘了死灵创世纪：零时行动的全部秘密！()',
           ],
           voicedSteps: [
             {
@@ -1436,9 +1436,9 @@ export const ZH_NARRATIVE_PACK: LocaleNarrativePack = {
             {
               speaker: 'ARCHITECT',
               voiceSpeaker: 'ARCHITECT',
-              banner: '感谢游玩 // @2026 由 MrLuke1618 开发。',
+              banner: '感谢游玩 // ',
               script:
-                '感谢你攻克死灵创世纪：零时行动的每一条走廊、每一道谜题与全部秘密！[beat] {cyan:@2026 由 MrLuke1618 开发。}',
+                '感谢你攻克死灵创世纪：零时行动的每一条走廊、每一道谜题与全部秘密！[beat] {cyan:}',
             },
           ],
         };

@@ -7,7 +7,7 @@ import type {TranslationKey} from './en';
  */
 export const VI_PACK: Record<TranslationKey, string> = {
   // --- LANGUAGE SELECTOR ZONE ---
-  'lang.header': 'AEGIS SECTOR 09 // CHỌN NGÔN NGỮ THIẾT BỊ ĐẦU CUỐI',
+  'lang.header': 'AEGIS CHỌN NGÔN NGỮ THIẾT BỊ ĐẦU CUỐI',
   'lang.subheader': 'HIỆU CHUẨN GIAO DIỆN TÁC CHIẾN ĐA NGÔN NGỮ',
   'lang.primaryBadge': 'CHÍNH',
   'lang.secondaryBadge': 'QUỐC TẾ',
@@ -76,7 +76,7 @@ export const VI_PACK: Record<TranslationKey, string> = {
   'menu.extractionBtn': 'GIAO THỨC: CHIẾT XUẤT [3 ĐẤU TRƯỜNG]',
   'menu.sector00Btn': 'KHỞI CHẠY KHU VỰC 00 [BÃI THỬ NGHIỆM]',
   'menu.deploymentLabel': 'TRIỂN KHAI:',
-  'menu.credits': '@2026 Phát triển bởi MrLuke1618.',
+  'menu.credits': '',
 
   // --- OPERATIVES ---
   'op.vance.fullName': 'MARCUS VANCE',
@@ -435,7 +435,7 @@ export const VI_PACK: Record<TranslationKey, string> = {
   'item.aegis_whistleblower_drive.short': 'Ổ ĐĨA TỐ CÁO',
 
   // --- 5 ACHIEVEMENT CATEGORIES & 30 ACHIEVEMENTS ---
-  'ach.matrixTitle': 'BẢNG THÀNH TỰU // SECTOR 09',
+  'ach.matrixTitle': 'BẢNG THÀNH TỰU',
   'ach.unlockedCount': 'ĐÃ MỞ {count} / 30 ({pct}%)',
   'ach.allFilter': 'TẤT CẢ ({count}/30)',
   'ach.unlocked_prefix': 'MỞ KHÓA THÀNH TỰU',
@@ -517,7 +517,7 @@ export const VI_PACK: Record<TranslationKey, string> = {
   'ach.ach_extraction_legend.desc': 'Đạt điểm Hạng S ở bất kỳ đấu trường Giao Thức: Chiết Xuất nào.',
 
   // --- LEADERBOARDS & PROTOCOL: EXTRACTION ---
-  'lb.title': 'SECTOR 09 // BẢNG XẾP HẠNG CHIẾN DỊCH & CHIẾT XUẤT',
+  'lb.title': 'BẢNG XẾP HẠNG CHIẾN DỊCH & CHIẾT XUẤT',
   'lb.campaignTab': 'CHIẾN DỊCH S/A/B/C (TOP 10)',
   'lb.extractionTab': 'GIAO THỨC: CHIẾT XUẤT (TOP 10)',
   'lb.allScenarios': 'MỌI KỊCH BẢN',

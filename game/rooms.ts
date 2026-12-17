@@ -8462,10 +8462,10 @@ export const FACILITY_ROOMS: Record<RoomId, RoomDefinition> = {
         y: 145,
         radius: 64,
         interactiveKind: 's00_tape_5',
-        title: "PLAY DIRECTOR'S COMMENTARY TAPE #05 [TRIBUTE]",
+        title: "PLAY DIRECTOR'S COMMENTARY TAPE 05",
         speaker: 'SYSTEM',
         logText:
-          'Commentary #05: Red Override Button Warning & Creator Tribute (@2026 Developed by MrLuke1618.).',
+          'Commentary 05: Red Override Button Warning and Final Archive Note.',
       },
     ],
     lights: [

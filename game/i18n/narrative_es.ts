@@ -1430,7 +1430,7 @@ export const ES_NARRATIVE_PACK: LocaleNarrativePack = {
           chronicleParagraphs: [
             'Al pulsar el Botón Rojo brillante dentro del Sector 00, los muros de hormigón de The Cradle se disuelven y la cámara retrocede a través de un cálido monitor CRT hasta un escritorio de madera bajo la lluvia nocturna de Hanói.',
             'Junto al teclado, un filtro phin vietnamita de acero gotea lentamente café oscuro sobre leche condensada mientras farolas ámbar brillan tras las gotas de la ventana.',
-            'En la sala de descanso del elenco, el Bio Warden y los Bio Husks cuelgan sus credenciales y brindan con tazas de café junto a Marcus Vance y la Dra. Elena Rostova. Gracias por descubrir cada secreto de Necrogenesis: Hora Cero! (@2026 Developed by MrLuke1618.)',
+            'En la sala de descanso del elenco, el Bio Warden y los Bio Husks cuelgan sus credenciales y brindan con tazas de café junto a Marcus Vance y la Dra. Elena Rostova. Gracias por descubrir cada secreto de Necrogenesis: Hora Cero! ()',
           ],
           voicedSteps: [
             {
@@ -1451,9 +1451,9 @@ export const ES_NARRATIVE_PACK: LocaleNarrativePack = {
             {
               speaker: 'ARCHITECT',
               voiceSpeaker: 'ARCHITECT',
-              banner: 'GRACIAS POR JUGAR // @2026 Developed by MrLuke1618.',
+              banner: 'GRACIAS POR JUGAR // ',
               script:
-                'Gracias por dominar cada pasillo, acertijo y secreto de Necrogenesis: Hora Cero! [beat] {cyan:@2026 Developed by MrLuke1618.}',
+                'Gracias por dominar cada pasillo, acertijo y secreto de Necrogenesis: Hora Cero! [beat] {cyan:}',
             },
           ],
         };

@@ -166,17 +166,17 @@ export const PauseModal: React.FC<PauseModalProps> = ({
         {/* SINGLE FOCUSED PAUSE CARD (ZERO SCROLLBARS) */}
         <div className="flex-1 min-h-0 flex flex-col overflow-hidden">
           {pausePageIdx === 0 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-3 overflow-hidden">
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
-                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  OPERATIVE PAUSED • {zeroHour.clockText}
+                  GAME PAUSED {zeroHour.clockText}
                 </div>
                 <div
                   className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
                   style={{fontFamily: FONT_DISPLAY}}>
-                  MISSION COMMANDS
+                  PAUSE MENU
                 </div>
               </div>
 
@@ -259,21 +259,21 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           )}
 
           {pausePageIdx === 1 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
-                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  THE CRADLE • ACTIVE RUN STATUS
+                  ACTIVE RUN STATUS
                 </div>
                 <div className="flex items-center justify-between gap-2">
                   <span
                     className="text-[20px] font-bold text-[#F8FAFC]"
                     style={{fontFamily: FONT_DISPLAY}}>
-                    LIVE TELEMETRY
+                    MISSION PROGRESS
                   </span>
                   <span
-                    className="px-2.5 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[12px] font-bold"
+                    className="px-2.5 py-0.5 rounded bg-[#0C121C] border border-[#1E293B] text-[14px] font-bold"
                     style={{fontFamily: FONT_TELEMETRY, color: diffColor}}>
                     {diffText.shortBadge}
                   </span>
@@ -283,9 +283,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               <div className="grid grid-cols-2 gap-2 shrink-0">
                 <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3">
                   <div
-                    className="text-[12px] text-[#94A3B8]"
+                    className="text-[14px] text-[#94A3B8]"
                     style={{fontFamily: FONT_TELEMETRY}}>
-                    CHRONOMETER
+                    TIME LEFT
                   </div>
                   <div
                     className="text-[18px] font-bold text-[#F8FAFC] mt-0.5"
@@ -295,9 +295,9 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 </div>
                 <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3">
                   <div
-                    className="text-[12px] text-[#94A3B8]"
+                    className="text-[14px] text-[#94A3B8]"
                     style={{fontFamily: FONT_TELEMETRY}}>
-                    OPERATIVE
+                    CHARACTER
                   </div>
                   <div
                     className="text-[15px] font-bold text-[#F8FAFC] mt-1 leading-tight"
@@ -346,16 +346,16 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                 )}
               </div>
 
-              <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3 flex flex-col justify-between gap-2">
+              <div className="bg-[#0C121C] border border-[#1E293B] rounded-md p-3 flex flex-col gap-2">
                 <div
-                  className="text-[12px] font-bold tracking-wider text-[#94A3B8]"
+                  className="text-[14px] font-bold tracking-wider text-[#94A3B8]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  CRT SAVE RECOVERY
+                  LAST SAVE POINT
                 </div>
                 <p className="text-[14px] text-[#CBD5E1] leading-snug">
                   {savedSnapshot && !isExtractionMode
                     ? `Latest save: ${savedOpShort} at ${savedClock} (${FACILITY_ROOMS[savedSnapshot.currentRoom]?.code ?? '1F'}).`
-                    : 'No manual CRT save recorded yet. Visit any Safe Room CRT Terminal.'}
+                    : 'No save recorded yet. Use any computer desk inside a Safe Room.'}
                 </p>
                 {savedSnapshot && !isExtractionMode && (
                   <button
@@ -374,17 +374,17 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           )}
 
           {pausePageIdx === 2 && (
-            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col justify-between gap-2.5 overflow-hidden">
+            <div className="flex-1 min-h-0 bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5 overflow-hidden">
               <div className="shrink-0 space-y-1 border-b border-[#1E293B] pb-2">
                 <div
-                  className="text-[12px] font-bold tracking-[0.12em] text-[#22D3EE]"
+                  className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
-                  QUICK MIXER AND ARCHIVES
+                  QUICK SETTINGS
                 </div>
                 <div
                   className="text-[20px] font-bold text-[#F8FAFC] leading-tight"
                   style={{fontFamily: FONT_DISPLAY}}>
-                  AUDIO AND RECORDS
+                  SOUND AND RECORDS
                 </div>
               </div>
 
@@ -395,7 +395,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     onUpdateAudioSettings({bgmMuted: !audioSettings.bgmMuted});
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[13px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
                   {isMusicMuted ? (
                     <VolumeX size={15} className="text-[#EF4444]" />
                   ) : (
@@ -409,7 +409,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     onUpdateAudioSettings({sfxMuted: !audioSettings.sfxMuted});
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[13px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
                   {isSfxMuted ? (
                     <VolumeX size={15} className="text-[#EF4444]" />
                   ) : (
@@ -425,7 +425,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
                     });
                     gameAudio.playCrispClick();
                   }}
-                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[13px] text-[#F8FAFC] flex items-center justify-center gap-1">
+                  className="min-h-[52px] py-2 px-2 rounded-md bg-[#0C121C] hover:border-[#22D3EE] border border-[#1E293B] font-bold text-[14px] text-[#F8FAFC] flex items-center justify-center gap-1">
                   <span>VOX {isVoiceEnabled ? 'ON' : 'OFF'}</span>
                 </button>
               </div>

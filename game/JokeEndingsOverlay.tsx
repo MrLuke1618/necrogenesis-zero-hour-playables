@@ -250,9 +250,9 @@ export const JokeEndingsOverlay: React.FC<JokeEndingsOverlayProps> = ({
               {
                 speaker: 'ARCHITECT',
                 voiceSpeaker: 'ARCHITECT',
-                banner: 'THANK YOU FOR PLAYING • @2026 Developed by MrLuke1618',
+                banner: 'THANK YOU FOR PLAYING',
                 script:
-                  'Thank you so much for exploring every dark corridor, puzzle, and secret of Necrogenesis Zero Hour! [beat] {cyan:@2026 Developed by MrLuke1618}',
+                  'Thank you for exploring every dark corridor, puzzle, and secret of Necrogenesis Zero Hour!',
               },
             ],
     [endingId, isElena, opSpeaker],
@@ -547,12 +547,8 @@ export const JokeEndingsOverlay: React.FC<JokeEndingsOverlayProps> = ({
       closeLabel="CLOSE"
       bodyClassName="p-2.5 md:p-3 flex flex-col gap-2 overflow-hidden"
       footerLeft={
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#94A3B8]">
-          <span className="font-bold text-[#F8FAFC]">
-            @2026. Developed by MrLuke1618
-          </span>
-          <span>•</span>
-          <span className="text-[#22D3EE] font-semibold">
+        <div className="flex flex-wrap items-center gap-2 text-[14px] text-[#22D3EE] font-semibold">
+          <span>
             ENDINGS {unlockedSet.size} / 12
           </span>
         </div>

@@ -23414,6 +23414,178 @@ function NecrogenesisGame() {
       activeModalRef.current === 'RECON_SUMMARY' ||
       s.bossRuntime.apex.mode === 'OBLITERATED';
 
+    // TR-00 Interactive Training Area Real-Time Drill Evaluation
+    if (
+      inTrainingNow &&
+      !inDevSandboxNow &&
+      !s.isDying &&
+      !isGameMenuOpenRef.current &&
+      !isHowToPlayOpenRef.current &&
+      !isAnyCutsceneActive
+    ) {
+      if (s.hp < 25) s.hp = 25;
+      s.infected = false;
+      const tr = trainingStateRef.current;
+      if (tr.active) {
+        const curWeapon = s.equippedWeapon;
+        const curMag =
+          curWeapon !== 'unarmed' && isFirearmWeapon(curWeapon)
+            ? (weaponMagsRef.current[curWeapon as keyof WeaponMagazineState] ?? 0)
+            : 0;
+        if (s.flashlightOn !== tr.prevFlashlightOn) {
+          tr.toggledFlashlight = true;
+        }
+
+        if (tr.stepIndex === 0) {
+          if (s.isSprinting && s.moveSpeedRatio > 0.12) {
+            tr.sprintTimerSec += worldDt;
+          }
+          const distPad = Math.hypot(
+            s.playerX - TRAINING_WAYPOINTS.sprintPad.x,
+            s.playerY - TRAINING_WAYPOINTS.sprintPad.y,
+          );
+          if (distPad < 120 && (s.isSprinting || tr.sprintTimerSec >= 0.12)) {
+            tr.reachedPad = true;
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(1);
+          }
+        } else if (tr.stepIndex === 1) {
+          if (s.flashlightOn) {
+            const dx = TRAINING_WAYPOINTS.opticalSensor.x - s.playerX;
+            const dy = TRAINING_WAYPOINTS.opticalSensor.y - s.playerY;
+            const dist = Math.hypot(dx, dy);
+            const targetAngle = Math.atan2(dy, dx);
+            let diff = targetAngle - s.playerAngle;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+            while (diff < -Math.PI) diff += Math.PI * 2;
+            if (Math.abs(diff) < 0.72 && dist < 520) {
+              tr.aimedAtSensorSec += worldDt;
+            }
+          }
+          if (
+            tr.aimedAtSensorSec >= 0.25 &&
+            (tr.toggledFlashlight || tr.aimedAtSensorSec >= 0.55)
+          ) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(2);
+          }
+        } else if (tr.stepIndex === 2) {
+          if (s.isStealthActive) {
+            tr.crouchedStealth = true;
+          }
+          const distStealth = Math.hypot(
+            s.playerX - TRAINING_WAYPOINTS.stealthPad.x,
+            s.playerY - TRAINING_WAYPOINTS.stealthPad.y,
+          );
+          if (distStealth < 120 && (s.isStealthActive || tr.crouchedStealth)) {
+            tr.reachedStealthPad = true;
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(3);
+          }
+        } else if (tr.stepIndex === 3) {
+          const bDummy = s.ballisticDummies.find(
+            (d) => d.id === 'training_ballistic_dummy',
+          );
+          if (bDummy && bDummy.totalDamageTaken > 0 && s.isFocusing) {
+            tr.focusedAndHitTarget = true;
+          } else if (bDummy && bDummy.totalDamageTaken > 20) {
+            tr.focusedAndHitTarget = true;
+          }
+          if (tr.focusedAndHitTarget) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(4);
+          }
+        } else if (tr.stepIndex === 4) {
+          if (s.reloadTimer > 0 || curMag > tr.prevMag) {
+            tr.reloadedWeapon = true;
+          }
+          const distAmmo = Math.hypot(
+            s.playerX - TRAINING_WAYPOINTS.ammoCrate.x,
+            s.playerY - TRAINING_WAYPOINTS.ammoCrate.y,
+          );
+          if (distAmmo < 115) {
+            tr.usedAmmoCrate = true;
+          }
+          if (tr.reloadedWeapon && tr.usedAmmoCrate) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(5);
+          }
+        } else if (tr.stepIndex === 5) {
+          const aDummy = s.ballisticDummies.find(
+            (d) => d.id === 'training_armored_dummy',
+          );
+          if (
+            vatsRef.current.active ||
+            (aDummy && aDummy.totalDamageTaken > 0)
+          ) {
+            if (aDummy && aDummy.totalDamageTaken > 0) {
+              tr.usedVatsShot = true;
+            }
+          }
+          if (tr.usedVatsShot) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(6);
+          }
+        } else if (tr.stepIndex === 6) {
+          if (!isFirearmWeapon(curWeapon)) {
+            tr.swappedToMelee = true;
+          }
+          const mDummy = s.husks.find(
+            (h) => h.id === 'training_husk_melee',
+          );
+          if (
+            mDummy &&
+            (mDummy.hp < mDummy.maxHp ||
+              mDummy.state === 'DEAD' ||
+              mDummy.state === 'STUNNED')
+          ) {
+            tr.hitMeleeDummy = true;
+          }
+          if (tr.swappedToMelee && tr.hitMeleeDummy) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(7);
+          }
+        } else if (tr.stepIndex === 7) {
+          if (s.armedGrenades.length > 0) {
+            tr.threwThrowable = true;
+          }
+          if (tr.threwThrowable) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(8);
+          }
+        } else if (tr.stepIndex === 8) {
+          if (curWeapon !== tr.prevWeapon) {
+            tr.openedWeaponWheelOrSwapped = true;
+          }
+          if (tr.openedWeaponWheelOrSwapped) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(9);
+          }
+        } else if (tr.stepIndex === 9) {
+          if (s.hp > tr.prevHp + 2) {
+            tr.healedSelf = true;
+          }
+          if (activeModalRef.current === 'INVENTORY') {
+            tr.openedRigInventory = true;
+          }
+          if (tr.healedSelf && tr.openedRigInventory) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(10);
+          }
+        } else if (tr.stepIndex === 10) {
+          if (tr.usedCrtTerminal) {
+            gameAudio.playPowerupChime();
+            advanceTrainingStep(11);
+          }
+        }
+
+        tr.prevHp = s.hp;
+        tr.prevMag = curMag;
+        tr.prevWeapon = curWeapon;
+        tr.prevFlashlightOn = s.flashlightOn;
+      }
+    }
+
     if (!isZeroHourClockPaused) {
       if (!isExtractionMode) {
         s.remainingSeconds = Math.max(0, s.remainingSeconds - worldDt);
@@ -23431,158 +23603,6 @@ function NecrogenesisGame() {
         }
       }
       s.elapsedSeconds += worldDt;
-
-      // TR-00 Interactive Training Area Real-Time Drill Evaluation
-      if (inTrainingNow) {
-        if (s.hp < 25) s.hp = 25;
-        s.infected = false;
-        const tr = trainingStateRef.current;
-        if (tr.active) {
-          const curWeapon = s.equippedWeapon;
-          const curMag =
-            curWeapon !== 'unarmed' && isFirearmWeapon(curWeapon)
-              ? (weaponMagsRef.current[curWeapon as keyof WeaponMagazineState] ?? 0)
-              : 0;
-          if (s.flashlightOn !== tr.prevFlashlightOn) {
-            tr.toggledFlashlight = true;
-          }
-
-          if (tr.stepIndex === 0) {
-            if (s.isSprinting && s.moveSpeedRatio > 0.15) {
-              tr.sprintTimerSec += worldDt;
-            }
-            const distPad = Math.hypot(
-              s.playerX - TRAINING_WAYPOINTS.sprintPad.x,
-              s.playerY - TRAINING_WAYPOINTS.sprintPad.y,
-            );
-            if (distPad < 105 && tr.sprintTimerSec >= 0.25) {
-              tr.reachedPad = true;
-              advanceTrainingStep(1);
-            }
-          } else if (tr.stepIndex === 1) {
-            if (s.flashlightOn) {
-              const dx = TRAINING_WAYPOINTS.opticalSensor.x - s.playerX;
-              const dy = TRAINING_WAYPOINTS.opticalSensor.y - s.playerY;
-              const dist = Math.hypot(dx, dy);
-              const targetAngle = Math.atan2(dy, dx);
-              let diff = targetAngle - s.playerAngle;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              if (Math.abs(diff) < 0.5 && dist < 440) {
-                tr.aimedAtSensorSec += worldDt;
-              }
-            }
-            if (
-              tr.aimedAtSensorSec >= 0.35 &&
-              (tr.toggledFlashlight || tr.aimedAtSensorSec >= 0.8)
-            ) {
-              advanceTrainingStep(2);
-            }
-          } else if (tr.stepIndex === 2) {
-            if (s.isStealthActive) {
-              tr.crouchedStealth = true;
-            }
-            const distStealth = Math.hypot(
-              s.playerX - TRAINING_WAYPOINTS.stealthPad.x,
-              s.playerY - TRAINING_WAYPOINTS.stealthPad.y,
-            );
-            if (distStealth < 110 && tr.crouchedStealth) {
-              tr.reachedStealthPad = true;
-              advanceTrainingStep(3);
-            }
-          } else if (tr.stepIndex === 3) {
-            const bDummy = s.ballisticDummies.find(
-              (d) => d.id === 'training_ballistic_dummy',
-            );
-            if (bDummy && bDummy.totalDamageTaken > 0 && s.isFocusing) {
-              tr.focusedAndHitTarget = true;
-            } else if (bDummy && bDummy.totalDamageTaken > 25) {
-              tr.focusedAndHitTarget = true;
-            }
-            if (tr.focusedAndHitTarget) {
-              advanceTrainingStep(4);
-            }
-          } else if (tr.stepIndex === 4) {
-            if (s.reloadTimer > 0 || curMag > tr.prevMag) {
-              tr.reloadedWeapon = true;
-            }
-            const distAmmo = Math.hypot(
-              s.playerX - TRAINING_WAYPOINTS.ammoCrate.x,
-              s.playerY - TRAINING_WAYPOINTS.ammoCrate.y,
-            );
-            if (distAmmo < 105 && tr.reloadedWeapon) {
-              tr.usedAmmoCrate = true;
-            }
-            if (tr.reloadedWeapon && tr.usedAmmoCrate) {
-              advanceTrainingStep(5);
-            }
-          } else if (tr.stepIndex === 5) {
-            const aDummy = s.ballisticDummies.find(
-              (d) => d.id === 'training_armored_dummy',
-            );
-            if (
-              vatsRef.current.active ||
-              (aDummy && aDummy.totalDamageTaken > 0)
-            ) {
-              if (aDummy && aDummy.totalDamageTaken > 0) {
-                tr.usedVatsShot = true;
-              }
-            }
-            if (tr.usedVatsShot) {
-              advanceTrainingStep(6);
-            }
-          } else if (tr.stepIndex === 6) {
-            if (!isFirearmWeapon(curWeapon)) {
-              tr.swappedToMelee = true;
-            }
-            const mDummy = s.husks.find(
-              (h) => h.id === 'training_husk_melee',
-            );
-            if (
-              mDummy &&
-              (mDummy.hp < mDummy.maxHp || mDummy.state === 'DEAD')
-            ) {
-              tr.hitMeleeDummy = true;
-            }
-            if (tr.swappedToMelee && tr.hitMeleeDummy) {
-              advanceTrainingStep(7);
-            }
-          } else if (tr.stepIndex === 7) {
-            if (s.armedGrenades.length > 0) {
-              tr.threwThrowable = true;
-            }
-            if (tr.threwThrowable) {
-              advanceTrainingStep(8);
-            }
-          } else if (tr.stepIndex === 8) {
-            if (curWeapon !== tr.prevWeapon) {
-              tr.openedWeaponWheelOrSwapped = true;
-            }
-            if (tr.openedWeaponWheelOrSwapped) {
-              advanceTrainingStep(9);
-            }
-          } else if (tr.stepIndex === 9) {
-            if (s.hp > tr.prevHp + 5) {
-              tr.healedSelf = true;
-            }
-            if (activeModalRef.current === 'INVENTORY') {
-              tr.openedRigInventory = true;
-            }
-            if (tr.healedSelf && tr.openedRigInventory) {
-              advanceTrainingStep(10);
-            }
-          } else if (tr.stepIndex === 10) {
-            if (tr.usedCrtTerminal) {
-              advanceTrainingStep(11);
-            }
-          }
-
-          tr.prevHp = s.hp;
-          tr.prevMag = curMag;
-          tr.prevWeapon = curWeapon;
-          tr.prevFlashlightOn = s.flashlightOn;
-        }
-      }
 
       // Live Background Hardcore Objective Timers (Tick during exploration AND Vault / Loadout organization!)
       if (!inDevSandboxNow && s.b1FilmDevelopPhase === 'DEVELOPING') {

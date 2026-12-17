@@ -1590,7 +1590,7 @@ export function getViEndingContent(opts: {
         chronicleParagraphs: [
           'Nhấn Nút Đỏ Vượt Quyền phát sáng bên trong Khu Vực 00 làm những bức tường bê tông của The Cradle tan biến, đưa ống kính lùi mượt mà qua màn hình CRT ấm áp về một chiếc bàn gỗ giữa đêm mưa Hà Nội.',
           'Bên cạnh bàn phím, chiếc phin inox Việt Nam chậm rãi nhỏ từng giọt cà phê rang đậm xuống lớp sữa đặc trong lúc ánh đèn đường vàng ấm lung linh qua làn mưa trên ô cửa kính.',
-          'Trong Phòng Nghỉ Hậu Trường, Bio Warden và đám Bio Husk tháo thẻ tên ra và cụng ly cà phê với Marcus Vance cùng Tiến sĩ Elena Rostova. Cảm ơn bạn đã khám phá mọi bí mật của Necrogenesis: Giờ G! (@2026 Phát triển bởi MrLuke1618.)',
+          'Trong Phòng Nghỉ Hậu Trường, Bio Warden và đám Bio Husk tháo thẻ tên ra và cụng ly cà phê với Marcus Vance cùng Tiến sĩ Elena Rostova. Cảm ơn bạn đã khám phá mọi bí mật của Necrogenesis: Giờ G! ()',
         ],
         voicedSteps: [
           {
@@ -1611,9 +1611,9 @@ export function getViEndingContent(opts: {
           {
             speaker: 'ARCHITECT',
             voiceSpeaker: 'ARCHITECT',
-            banner: 'CẢM ƠN BẠN ĐÃ CHƠI // @2026 Phát triển bởi MrLuke1618.',
+            banner: 'CẢM ƠN BẠN ĐÃ CHƠI // ',
             script:
-              'Cảm ơn bạn đã chinh phục mọi hành lang, câu đố và bí mật của Necrogenesis: Giờ G! [beat] {cyan:@2026 Phát triển bởi MrLuke1618.}',
+              'Cảm ơn bạn đã chinh phục mọi hành lang, câu đố và bí mật của Necrogenesis: Giờ G! [beat] {cyan:}',
           },
         ],
       };

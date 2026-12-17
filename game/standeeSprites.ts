@@ -2751,7 +2751,7 @@ export function renderDevArchitectPortrait(
     w,
     h,
     borderCol = '#22D3EE',
-    subLabel = '@2026 MRLUKE1618',
+    subLabel = 'SYSTEM ARCHITECT',
     timeSec = 0,
     assets: externalAssets,
   } = opts;

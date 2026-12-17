@@ -1430,7 +1430,7 @@ export const FR_NARRATIVE_PACK: LocaleNarrativePack = {
           chronicleParagraphs: [
             'Appuyer sur le Bouton Rouge lumineux dans le Secteur 00 dissout les murs de béton de The Cradle, reculant doucement à travers un écran cathodique chaleureux jusqu’à un bureau en bois par une nuit pluvieuse à Hanoï.',
             'À côté du clavier, un filtre phin vietnamien en inox égoutte lentement du café noir sur du lait concentré tandis que les réverbères ambrés scintillent à travers les gouttes sur la vitre.',
-            'En coulisses dans la salle de pause des acteurs, le Bio Warden et les Bio Husks raccrochent leurs badges et trinquent avec des tasses de café aux côtés de Marcus Vance et du Dr Elena Rostova. Merci d’avoir percé tous les secrets de Necrogenesis: Heure Zéro! (@2026 Developed by MrLuke1618.)',
+            'En coulisses dans la salle de pause des acteurs, le Bio Warden et les Bio Husks raccrochent leurs badges et trinquent avec des tasses de café aux côtés de Marcus Vance et du Dr Elena Rostova. Merci d’avoir percé tous les secrets de Necrogenesis: Heure Zéro! ()',
           ],
           voicedSteps: [
             {
@@ -1451,9 +1451,9 @@ export const FR_NARRATIVE_PACK: LocaleNarrativePack = {
             {
               speaker: 'ARCHITECT',
               voiceSpeaker: 'ARCHITECT',
-              banner: 'MERCI D’AVOIR JOUÉ // @2026 Developed by MrLuke1618.',
+              banner: 'MERCI D’AVOIR JOUÉ // ',
               script:
-                'Merci d’avoir maîtrisé chaque couloir, énigme et secret de Necrogenesis: Heure Zéro! [beat] {cyan:@2026 Developed by MrLuke1618.}',
+                'Merci d’avoir maîtrisé chaque couloir, énigme et secret de Necrogenesis: Heure Zéro! [beat] {cyan:}',
             },
           ],
         };

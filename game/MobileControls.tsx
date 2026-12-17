@@ -322,8 +322,8 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
 
   return (
     <div className="absolute inset-0 pointer-events-none touch-none z-20">
-      {/* ZONE 3: TOP-RIGHT COMPACT UTILITY ROW (44x44px icon-only slots, gap-3 = 12px) */}
-      <div className="absolute top-[108px] right-8 flex items-center gap-3 pointer-events-none touch-none">
+      {/* ZONE 3: UTILITY ROW ABOVE LEFT THUMBSTICK (ZERO OVERLAP WITH TOP RADAR OR WEAPON CARD) */}
+      <div className="absolute bottom-[178px] left-4 flex items-center gap-2 pointer-events-none touch-none">
         {utilitySlots.map((slot) => {
           const active = heldUtility === slot.kind || activeUtilityAim === slot.kind;
           const hasStock = slot.count > 0;
@@ -354,13 +354,13 @@ export const MobileControls: React.FC<MobileControlsProps> = ({
                 color={active ? '#F8FAFC' : hasStock ? slot.accent : '#64748B'}
               />
               <span
-                className="absolute -bottom-1 -right-1 px-1 min-w-[18px] h-[15px] rounded bg-[#0B1018] border text-[9px] font-bold flex items-center justify-center leading-none"
+                className="absolute -bottom-1 -right-1 px-1.5 min-w-[20px] h-[18px] rounded bg-[#0B1018] border text-[14px] font-bold flex items-center justify-center leading-none"
                 style={{
                   fontFamily: "'JetBrains Mono', monospace",
                   borderColor: hasStock ? slot.accent : '#1E293B',
                   color: hasStock ? '#F8FAFC' : '#64748B',
                 }}>
-                x{slot.count}
+                {slot.count}
               </span>
             </button>
           );

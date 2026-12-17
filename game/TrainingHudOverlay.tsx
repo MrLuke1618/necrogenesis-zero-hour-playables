@@ -53,13 +53,14 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
   const opProfile = OPERATIVE_TRAINING_PROFILE[operativeId];
   const isComplete = step.id === 'COMPLETE';
   const totalDrills = TRAINING_STEPS.length - 1; // 11 drills
+  const [isCollapsed, setIsCollapsed] = React.useState(false);
 
   return (
     <div
       data-testid="training-hud-overlay"
       className="absolute top-[82px] left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[min(492px,calc(100vw-24px))]">
       <div
-        className="rounded-lg border px-3.5 py-2.5 shadow-2xl backdrop-blur-md flex flex-col gap-2"
+        className="rounded-lg border px-3 py-2 shadow-2xl backdrop-blur-md flex flex-col gap-1.5"
         style={{
           backgroundColor: 'rgba(10, 15, 24, 0.92)',
           borderColor: isComplete
@@ -69,26 +70,27 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
             ? '0 0 24px rgba(16, 185, 129, 0.22)'
             : '0 0 22px rgba(34, 211, 238, 0.16)',
         }}>
-        {/* Top Row: Sector Tag + Step Counter + Controls */}
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-2 min-w-0">
+        {/* Top Row: Step Counter + Compact Controls */}
+        <div className="flex items-center justify-between gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0">
             <span
-              className="text-[14px] font-bold tracking-[0.1em] uppercase"
+              className="text-[14px] font-bold tracking-[0.06em] uppercase shrink-0"
               style={{
                 fontFamily: DESIGN_TOKENS.fonts.telemetry,
                 color: isComplete ? '#34D399' : DESIGN_TOKENS.colors.cyan,
               }}>
-              PROVING RANGE
+              {isComplete ? `${totalDrills}/${totalDrills}` : `STEP ${clampedIdx + 1}/${totalDrills}`}
             </span>
-            <span
-              className="text-[14px] font-semibold px-2 py-0.5 rounded bg-[#06090F] border border-[#1E293B] text-[#CBD5E1] shrink-0"
-              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-              {isComplete ? `${totalDrills} / ${totalDrills} CLEARED` : `STEP ${clampedIdx + 1} / ${totalDrills}`}
-            </span>
+            {!isCollapsed && (
+              <span
+                className="text-[14px] font-bold text-[#F8FAFC] truncate"
+                style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                {sanitizeDialogueAndHudText(step.title)}
+              </span>
+            )}
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
-            {/* Operative Switcher Pills */}
+          <div className="flex items-center gap-1 shrink-0 flex-wrap justify-end">
             <div className="flex items-center rounded bg-[#06090F] border border-[#1E293B] p-0.5">
               {(['vance', 'elena'] as const).map(op => {
                 const active = operativeId === op;
@@ -102,8 +104,7 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
                         onSwitchOperative(op);
                       }
                     }}
-                    title={`Switch to ${op === 'vance' ? 'Marcus Vance' : 'Dr. Elena Rostova'}`}
-                    className={`min-h-[24px] px-2 py-0.5 rounded text-[11px] font-bold tracking-[0.06em] uppercase transition-colors ${
+                    className={`min-h-[36px] px-2 rounded text-[14px] font-bold uppercase transition-colors ${
                       active
                         ? op === 'vance'
                           ? 'bg-[#22D3EE] text-[#06090F]'
@@ -117,39 +118,6 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
               })}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                gameAudio.playCrispClick();
-                onToggleVoice();
-              }}
-              aria-label={isVoiceEnabled ? 'Mute AI Voice Over' : 'Enable AI Voice Over'}
-              className="min-h-[28px] px-2 py-0.5 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[11px] font-semibold flex items-center gap-1 transition-colors"
-              style={{
-                fontFamily: DESIGN_TOKENS.fonts.telemetry,
-                color: isVoiceEnabled
-                  ? DESIGN_TOKENS.colors.cyan
-                  : DESIGN_TOKENS.colors.textMuted,
-              }}>
-              {isVoiceEnabled ? <Volume2 size={12} /> : <VolumeX size={12} />}
-              <span>{isVoiceEnabled ? 'VO: ON' : 'VO: OFF'}</span>
-            </button>
-
-            {isVoiceEnabled && (
-              <button
-                type="button"
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  onReplayVo();
-                }}
-                title="Replay AI voice cue"
-                className="min-h-[28px] px-2 py-0.5 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[#CBD5E1] hover:text-[#22D3EE] text-[11px] font-semibold flex items-center gap-1 transition-colors"
-                style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                <RotateCcw size={11} />
-                <span>CUE</span>
-              </button>
-            )}
-
             {!isComplete && (
               <button
                 type="button"
@@ -157,13 +125,24 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
                   gameAudio.playCrispClick();
                   onSkipStep();
                 }}
-                title="Skip current training step"
-                className="min-h-[28px] px-2 py-0.5 rounded bg-[#06090F] hover:border-[#F59E0B] border border-[#1E293B] text-[#CBD5E1] hover:text-[#F59E0B] text-[11px] font-semibold flex items-center gap-1 transition-colors"
+                className="min-h-[36px] px-2 rounded bg-[#06090F] hover:border-[#F59E0B] border border-[#1E293B] text-[#CBD5E1] hover:text-[#F59E0B] text-[14px] font-semibold flex items-center gap-1 transition-colors"
                 style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-                <SkipForward size={12} />
+                <SkipForward size={14} />
                 <span>SKIP</span>
               </button>
             )}
+
+            <button
+              type="button"
+              data-testid="training-collapse-btn"
+              onClick={() => {
+                gameAudio.playCrispClick();
+                setIsCollapsed(prev => !prev);
+              }}
+              className="min-h-[36px] px-2 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[#22D3EE] text-[14px] font-semibold transition-colors"
+              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+              {isCollapsed ? 'OPEN' : 'HIDE'}
+            </button>
 
             <button
               type="button"
@@ -171,116 +150,122 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
                 gameAudio.playCrispClick();
                 onExitToTitle();
               }}
-              title="Return to Title Screen"
-              className="min-h-[28px] px-2 py-0.5 rounded bg-[#06090F] hover:border-[#EF4444] border border-[#1E293B] text-[#CBD5E1] hover:text-[#EF4444] text-[11px] font-semibold flex items-center gap-1 transition-colors"
+              className="min-h-[36px] px-2 rounded bg-[#06090F] hover:border-[#EF4444] border border-[#1E293B] text-[#CBD5E1] hover:text-[#EF4444] text-[14px] font-semibold flex items-center gap-1 transition-colors"
               style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-              <LogOut size={12} />
+              <LogOut size={14} />
               <span>EXIT</span>
             </button>
           </div>
         </div>
 
-        {/* Middle Row: Step Title + Keycap + Crisp Instruction */}
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              {isComplete && (
-                <CheckCircle2 size={15} className="text-emerald-400 shrink-0" />
-              )}
-              <h2
-                className="text-[14px] font-bold tracking-[0.08em] uppercase text-[#F8FAFC] leading-tight"
-                style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-                {sanitizeDialogueAndHudText(step.title)}
-              </h2>
-            </div>
-            <p
-              className="text-[13px] text-[#CBD5E1] leading-snug mt-0.5"
-              style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
-              {sanitizeDialogueAndHudText(step.instruction)}
-            </p>
-            <div className="mt-1.5 px-2.5 py-1 rounded bg-[#06090F]/80 border border-[#1E293B] flex items-start gap-2">
-              <UserCheck
-                size={13}
-                className="shrink-0 mt-0.5"
-                style={{color: operativeId === 'elena' ? '#F59E0B' : '#22D3EE'}}
-              />
+        {/* Expanded Instruction + Voice Controls (Collapsible so North Corridor stays clear!) */}
+        {!isCollapsed && (
+          <>
+            <div className="flex items-center justify-between gap-2">
               <p
-                className="text-[11px] leading-snug text-[#94A3B8]"
+                className="text-[14px] text-[#E2E8F0] leading-snug min-w-0 flex-1"
                 style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
+                {sanitizeDialogueAndHudText(step.instruction)}
+              </p>
+
+              <div className="flex items-center gap-1 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    onToggleVoice();
+                  }}
+                  aria-label={isVoiceEnabled ? 'Mute Voice Over' : 'Enable Voice Over'}
+                  className="min-h-[36px] px-2 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[14px] font-semibold flex items-center gap-1 transition-colors"
+                  style={{
+                    fontFamily: DESIGN_TOKENS.fonts.telemetry,
+                    color: isVoiceEnabled
+                      ? DESIGN_TOKENS.colors.cyan
+                      : DESIGN_TOKENS.colors.textMuted,
+                  }}>
+                  {isVoiceEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
+                </button>
+                {isVoiceEnabled && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      onReplayVo();
+                    }}
+                    className="min-h-[36px] px-2 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[#CBD5E1] hover:text-[#22D3EE] text-[14px] font-semibold transition-colors"
+                    style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                    VO
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {!isComplete && (
+              <div className="flex items-center justify-between gap-2 text-[14px]">
                 <span
-                  className="font-bold uppercase mr-1.5"
+                  className="font-bold"
                   style={{
                     fontFamily: DESIGN_TOKENS.fonts.telemetry,
                     color: operativeId === 'elena' ? '#F59E0B' : '#22D3EE',
                   }}>
-                  {opProfile.callsign}:
+                  {`KEY: ${step.keyHint}`}
                 </span>
-                {sanitizeDialogueAndHudText(step.activeOperativeTip)}
-              </p>
-            </div>
-          </div>
+                <span className="text-[#94A3B8] truncate" style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
+                  {sanitizeDialogueAndHudText(opProfile.callsign)}
+                </span>
+              </div>
+            )}
 
-          <span
-            className="ng-keycap shrink-0 self-center"
-            style={{
-              borderColor: isComplete
-                ? 'rgba(52, 211, 153, 0.5)'
-                : 'rgba(34, 211, 238, 0.45)',
-              color: isComplete ? '#34D399' : DESIGN_TOKENS.colors.cyan,
-            }}>
-            {step.keyHint}
-          </span>
-        </div>
-
-        {/* Bottom Row: 6-Step Progress Dots OR Completion Actions */}
-        {isComplete ? (
-          <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#1E293B]">
-            <button
-              type="button"
-              onClick={() => {
-                gameAudio.playCrispClick();
-                onReplayDrill();
-              }}
-              className="min-h-[32px] px-3 py-1 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[#CBD5E1] hover:text-[#F8FAFC] text-[11px] font-bold tracking-[0.08em] uppercase flex items-center gap-1.5 transition-colors"
-              style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
-              <RotateCcw size={12} />
-              <span>REPLAY DRILL</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                gameAudio.playConfirmSelect();
-                onDeployCampaign();
-              }}
-              className="min-h-[32px] px-3.5 py-1 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] text-[12px] font-bold tracking-[0.08em] uppercase flex items-center gap-1.5 transition-colors"
-              style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
-              <Play size={13} className="fill-current" />
-              <span>DEPLOY CAMPAIGN</span>
-            </button>
-          </div>
-        ) : (
-          <div className="flex items-center gap-1.5 pt-0.5">
-            {TRAINING_STEPS.slice(0, totalDrills).map((s, idx) => {
-              const done = idx < clampedIdx;
-              const current = idx === clampedIdx;
-              return (
-                <div
-                  key={s.id}
-                  className="h-1.5 flex-1 rounded-full transition-all"
-                  style={{
-                    backgroundColor: done
-                      ? '#34D399'
-                      : current
-                        ? DESIGN_TOKENS.colors.cyan
-                        : '#1E293B',
-                    boxShadow: current
-                      ? '0 0 8px rgba(34, 211, 238, 0.55)'
-                      : 'none',
+            {isComplete ? (
+              <div className="flex items-center justify-end gap-2 pt-1 border-t border-[#1E293B]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    onReplayDrill();
                   }}
-                />
-              );
-            })}
-          </div>
+                  className="min-h-[40px] px-3 py-1 rounded bg-[#06090F] hover:border-[#22D3EE] border border-[#1E293B] text-[#CBD5E1] hover:text-[#F8FAFC] text-[14px] font-bold uppercase flex items-center gap-1.5 transition-colors"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.telemetry}}>
+                  <RotateCcw size={14} />
+                  <span>REPLAY</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playConfirmSelect();
+                    onDeployCampaign();
+                  }}
+                  className="min-h-[40px] px-3.5 py-1 rounded bg-[#22D3EE] hover:bg-[#22D3EE]/90 border border-[#22D3EE] text-[#06090F] text-[14px] font-bold uppercase flex items-center gap-1.5 transition-colors"
+                  style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
+                  <Play size={14} className="fill-current" />
+                  <span>START STORY</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 pt-0.5">
+                {TRAINING_STEPS.slice(0, totalDrills).map((s, idx) => {
+                  const done = idx < clampedIdx;
+                  const current = idx === clampedIdx;
+                  return (
+                    <div
+                      key={s.id}
+                      className="h-1.5 flex-1 rounded-full transition-all"
+                      style={{
+                        backgroundColor: done
+                          ? '#34D399'
+                          : current
+                            ? DESIGN_TOKENS.colors.cyan
+                            : '#1E293B',
+                        boxShadow: current
+                          ? '0 0 8px rgba(34, 211, 238, 0.55)'
+                          : 'none',
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>

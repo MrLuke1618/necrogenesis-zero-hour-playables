@@ -910,13 +910,13 @@ export const SECTOR00_COMMENTARY_TAPES: CommentaryTapeSpec[] = [
   {
     loreId: 's00_commentary_5',
     tapeNumber: 5,
-    title: 'COMMENTARY #05: Fourth-Wall Warning & Creator Tribute',
+    title: 'COMMENTARY 05: Fourth Wall Override Warning',
     cipherHintBadge: 'WARNING: RED CONSOLE BUTTON',
     speaker: 'ARCHITECT',
     summary:
-      'Hints at the Red Fourth-Wall Override Button on the Master Console and thanks players for reaching 100% Mastery. @2026 Developed by MrLuke1618.',
+      'Warns about the Red Override Button on the Master Console after reaching 100% Mastery.',
     script:
-      'Director Commentary Tape Five: Thank You for Playing! [beat] Reaching Sector 00 means you conquered every protocol, uncovered the full archive, and found our secret anomalies. [short] One final warning: {crimson:pressing the Red Override Button on the Master Console voids your fourth wall}! [beat] Built with love for classic survival horror—@2026 Developed by MrLuke1618.',
+      'Director Commentary Tape Five: Thank You for Playing! [beat] Reaching Sector 00 means you conquered every protocol, uncovered the full archive, and found our secret anomalies. [short] One final warning: {crimson:pressing the Red Override Button on the Master Console breaks the fourth wall}!',
   },
 ];
 
@@ -1003,8 +1003,8 @@ export function buildAnomalyArchiveEntries(opts: {
           : "Locked behind 100% Mastery Gate — Descend via the Sliding Bookshelf in 1F-09 Director's Private Study into Sector 00.",
       ],
       nextStepHint: jokes.has('architect_coffee')
-        ? 'SECRET ENDING #12 UNLOCKED IN NIGHTMARE! Signed @2026. Developed by MrLuke1618'
-        : 'Requires NIGHTMARE Difficulty: enter Sector 00, listen to Tape #05, and press the Sector 00 Red Button on the Master Console!',
+        ? 'SECRET ENDING 12 UNLOCKED IN NIGHTMARE'
+        : 'Requires NIGHTMARE Difficulty: enter Sector 00, listen to Tape 05, and press the Red Button on the Master Console.',
     },
   ];
 }

@@ -13,7 +13,7 @@ type PartialPack = Partial<Record<TranslationKey, string>>;
  */
 export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   ZH: {
-    'lang.header': 'AEGIS SECTOR 09 // 选择终端语言',
+    'lang.header': 'AEGIS 选择终端语言',
     'lang.subheader': '多语言战术终端界面校准',
     'lang.primaryBadge': '主要',
     'lang.secondaryBadge': '全球',
@@ -80,7 +80,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'menu.extractionBtn': '协议: 撤离行动 [3个竞技场]',
     'menu.sector00Btn': '进入 00区 [试炼场]',
     'menu.deploymentLabel': '当前部署:',
-    'menu.credits': '@2026 由 MrLuke1618 开发。',
+    'menu.credits': '',
 
     'op.vance.fullName': '马库斯 范斯',
     'op.vance.shortName': 'M. 范斯',
@@ -467,7 +467,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   JA: {
-    'lang.header': 'AEGIS SECTOR 09 // 端末言語を選択',
+    'lang.header': 'AEGIS 端末言語を選択',
     'lang.subheader': 'マルチスクリプト戦術インターフェース校正',
     'lang.primaryBadge': '主要',
     'lang.secondaryBadge': '世界',
@@ -525,7 +525,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'menu.deployBtn': '{name} 出撃 [{diff}]',
     'menu.extractionBtn': 'プロトコル: 脱出作戦 [3アリーナ]',
     'menu.sector00Btn': 'SECTOR 00 起動 [実験場]',
-    'menu.credits': '@2026 Developed by MrLuke1618.',
+    'menu.credits': '',
 
     'op.vance.fullName': 'マーカス ヴァンス',
     'op.vance.shortName': 'M. ヴァンス',
@@ -636,7 +636,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'item.save_disk.short': 'セーブディスク',
     'item.lithium_battery.short': 'リチウム電池',
 
-    'ach.matrixTitle': '実績マトリクス // SECTOR 09',
+    'ach.matrixTitle': '実績マトリクス',
     'ach.unlockedCount': '解除済 {count} / 30 ({pct}%)',
     'ach.unlocked_prefix': '実績解除',
     'ach.allFilter': 'すべて ({count}/30)',
@@ -695,7 +695,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   KO: {
-    'lang.header': 'AEGIS SECTOR 09 // 터미널 언어 선택',
+    'lang.header': 'AEGIS 터미널 언어 선택',
     'lang.subheader': '다국어 전술 인터페이스 교정',
     'lang.primaryBadge': '기본',
     'lang.secondaryBadge': '글로벌',
@@ -841,7 +841,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'room.ext_flooded.name': 'B1 침수 격리 구역',
     'room.ext_reactor.name': 'B2 바이오 원자로 노심',
 
-    'ach.matrixTitle': '업적 매트릭스 // SECTOR 09',
+    'ach.matrixTitle': '업적 매트릭스',
     'ach.unlockedCount': '{count} / 30 해금 ({pct}%)',
     'ach.unlocked_prefix': '업적 달성',
     'ach.allFilter': '전체 ({count}/30)',
@@ -900,7 +900,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   ES: {
-    'lang.header': 'AEGIS SECTOR 09 // SELECCIONAR IDIOMA DEL TERMINAL',
+    'lang.header': 'AEGIS SELECCIONAR IDIOMA DEL TERMINAL',
     'lang.subheader': 'CALIBRACIÓN TÁCTICA MULTILINGÜE DE INTERFAZ',
     'lang.primaryBadge': 'PRINCIPAL',
     'lang.secondaryBadge': 'GLOBAL',
@@ -1045,7 +1045,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'room.ext_flooded.name': 'CONTENCIÓN INUNDADA B1',
     'room.ext_reactor.name': 'NÚCLEO BIORREACTOR B2',
 
-    'ach.matrixTitle': 'MATRIZ DE LOGROS // SECTOR 09',
+    'ach.matrixTitle': 'MATRIZ DE LOGROS',
     'ach.unlockedCount': '{count} / 30 DESBLOQUEADOS ({pct}%)',
     'ach.unlocked_prefix': 'LOGRO DESBLOQUEADO',
     'ach.allFilter': 'TODOS ({count}/30)',
@@ -1059,7 +1059,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
     'ach_cat.CRAFTING.short': 'TALLER (6)',
     'ach_cat.EXTRACTION.label': 'PROTOCOLO: EXTRACCIÓN',
     'ach_cat.EXTRACTION.short': 'ARCADE (6)',
-    'lb.title': 'SECTOR 09 // CLASIFICACIÓN DE MISIÓN Y EXTRACCIÓN',
+    'lb.title': 'CLASIFICACIÓN DE MISIÓN Y EXTRACCIÓN',
     'lb.campaignTab': 'CAMPAÑA S/A/B/C (TOP 10)',
     'lb.extractionTab': 'PROTOCOLO: EXTRACCIÓN (TOP 10)',
     'rank.S': 'OPERATIVO ÉLITE HORA CERO',
@@ -1074,7 +1074,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   PT: {
-    'lang.header': 'AEGIS SECTOR 09 // SELECIONAR IDIOMA DO TERMINAL',
+    'lang.header': 'AEGIS SELECIONAR IDIOMA DO TERMINAL',
     'lang.subheader': 'CALIBRAÇÃO TÁTICA MULTILÍNGUE DE INTERFACE',
     'lang.primaryBadge': 'PRINCIPAL',
     'lang.secondaryBadge': 'GLOBAL',
@@ -1248,7 +1248,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   FR: {
-    'lang.header': 'AEGIS SECTOR 09 // SÉLECTIONNER LA LANGUE DU TERMINAL',
+    'lang.header': 'AEGIS SÉLECTIONNER LA LANGUE DU TERMINAL',
     'lang.subheader': 'CALIBRAGE MULTILINGUE DE L\'INTERFACE TACTIQUE',
     'lang.primaryBadge': 'PRINCIPAL',
     'lang.secondaryBadge': 'MONDIAL',
@@ -1422,7 +1422,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   DE: {
-    'lang.header': 'AEGIS SECTOR 09 // TERMINALSPRACHE WÄHLEN',
+    'lang.header': 'AEGIS TERMINALSPRACHE WÄHLEN',
     'lang.subheader': 'MEHRSPRACHIGE TAKTISCHE INTERFACE KALIBRIERUNG',
     'lang.primaryBadge': 'PRIMÄR',
     'lang.secondaryBadge': 'GLOBAL',
@@ -1596,7 +1596,7 @@ export const EXTRA_LOCALE_PACKS: Record<ExtraLocaleCode, PartialPack> = {
   },
 
   RU: {
-    'lang.header': 'AEGIS SECTOR 09 // ВЫБОР ЯЗЫКА ТЕРМИНАЛА',
+    'lang.header': 'AEGIS ВЫБОР ЯЗЫКА ТЕРМИНАЛА',
     'lang.subheader': 'МУЛЬТИСКРИПТОВАЯ КАЛИБРОВКА ТАКТИЧЕСКОГО ИНТЕРФЕЙСА',
     'lang.primaryBadge': 'ОСНОВНОЙ',
     'lang.secondaryBadge': 'ГЛОБАЛЬНЫЙ',

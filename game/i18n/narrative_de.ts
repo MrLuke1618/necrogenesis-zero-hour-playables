@@ -1430,7 +1430,7 @@ export const DE_NARRATIVE_PACK: LocaleNarrativePack = {
           chronicleParagraphs: [
             'Ein Druck auf den leuchtend roten Überbrückungsknopf in Sektor 00 löst die Betonwände von The Cradle auf und zoomt sanft durch einen warmen CRT Monitor auf einen Holztisch in einer verregneten Mitternacht in Hanoi.',
             'Neben der Tastatur tropft ein vietnamesischer Edelstahl Phin Filter langsam dunklen Kaffee über Kondensmilch, während warme Straßenlaternen durch Regentropfen auf der Fensterscheibe schimmern.',
-            'Im Backstage Pausenraum hängen der Bio Warden und die Bio Husks ihre Ausweise auf und stoßen mit Kaffeetassen auf Marcus Vance und Dr. Elena Rostova an. Danke fürs Entdecken jedes Geheimnisses von Necrogenesis: Stunde Null! (@2026 Developed by MrLuke1618.)',
+            'Im Backstage Pausenraum hängen der Bio Warden und die Bio Husks ihre Ausweise auf und stoßen mit Kaffeetassen auf Marcus Vance und Dr. Elena Rostova an. Danke fürs Entdecken jedes Geheimnisses von Necrogenesis: Stunde Null! ()',
           ],
           voicedSteps: [
             {
@@ -1451,9 +1451,9 @@ export const DE_NARRATIVE_PACK: LocaleNarrativePack = {
             {
               speaker: 'ARCHITECT',
               voiceSpeaker: 'ARCHITECT',
-              banner: 'DANKE FÜRS SPIELEN // @2026 Developed by MrLuke1618.',
+              banner: 'DANKE FÜRS SPIELEN // ',
               script:
-                'Danke, dass du jeden Korridor, jedes Rätsel und jedes Geheimnis von Necrogenesis: Stunde Null gemeistert hast! [beat] {cyan:@2026 Developed by MrLuke1618.}',
+                'Danke, dass du jeden Korridor, jedes Rätsel und jedes Geheimnis von Necrogenesis: Stunde Null gemeistert hast! [beat] {cyan:}',
             },
           ],
         };
