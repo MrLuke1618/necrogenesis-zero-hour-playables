@@ -48,6 +48,10 @@ import {
   renderShibaPortrait,
 } from './standeeSprites';
 import {
+  canUseVance8DirPilot,
+  computeVancePilotOpticsWorld,
+} from './weaponSockets';
+import {
   ElenaPrebakedSheetKey,
   drawElenaPrebakedFrame,
   isElenaPrebakedSheetReady,
@@ -321,6 +325,19 @@ export function getVanceBarrelWorldPos(
   walkBob = 0,
   moveSpeedRatio = 0,
 ): {x: number; y: number; shoulderX: number; shoulderY: number} {
+  if (canUseVance8DirPilot({operativeId: 'vance', equippedWeapon})) {
+    const opt = computeVancePilotOpticsWorld(playerX, playerY, playerAngle, {
+      drawSize: 84,
+      moveSpeedRatio,
+      recoilTimer: recoilKick > 0 ? 0.05 : 0,
+    });
+    return {
+      x: opt.muzzleWorldX,
+      y: opt.muzzleWorldY,
+      shoulderX: opt.shoulderX,
+      shoulderY: opt.shoulderY,
+    };
+  }
   const sock = getStandeeHandAndBarrelPos(
     playerX,
     playerY,
@@ -520,6 +537,7 @@ export function drawTopDownVanceEnhanced(
       knifeSlashTimer: dyingActive ? 0 : knifeSlashTimer,
       knifeSlashDurationSec,
       equippedWeapon: dyingActive ? 'unarmed' : equippedWeapon,
+      aimAngle: angle,
       moveSpeedRatio: dyingActive ? 0 : moveSpeedRatio,
       hp: dyingActive ? 0 : Math.max(0, hpRatio * 100),
       isDying: dyingActive,
@@ -555,6 +573,18 @@ export function drawTopDownVanceEnhanced(
         animTime: timeSec,
       };
       const skipMeleeArcFx =
+        canUseVance8DirPilot({
+          operativeId,
+          equippedWeapon,
+          isDying: dyingActive,
+          hp: dyingActive ? 0 : Math.max(0, hpRatio * 100),
+          isStealthActive,
+          isReloading: reloadTimer > 0,
+          hurtTimer: damageFlashTimer,
+          knifeSlashTimer,
+          playerAction,
+          assets,
+        }) ||
         (operativeId === 'vance' &&
           shouldSkipExternalWeaponFxForVance(stanceProbe, assets)) ||
         (operativeId === 'elena' &&

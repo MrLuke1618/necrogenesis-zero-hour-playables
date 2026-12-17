@@ -2128,20 +2128,24 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           </div>
         )}
 
-      {/* 1. TOP-LEFT CORNER: FACILITY CLOCK, ROOM TELEMETRY, MOBILE ECG TAP ZONE & CONTEXTUAL RADIO WAVEFORM */}
+      {/* 1. UNIFIED TOP HEADER ROW: LEFT CLOCK/ROOM/STATUS & RIGHT MINIMAP/MENU (CLEARS 76px YT BAR & TR-00 BANNER) */}
       <div
+        data-testid="hud-top-header-row"
         className={`absolute ${
           currentRoomId === 'training_range'
-            ? 'top-[274px] left-3'
-            : 'top-[80px] left-3'
-        } z-20 flex flex-col items-start gap-1.5 ${
+            ? 'top-[274px]'
+            : 'top-[80px]'
+        } left-0 right-0 z-20 flex items-start justify-between gap-2 px-3 pointer-events-none transition-all duration-300 ${cornerVisibilityClass}`}>
+      <div
+        className={`pointer-events-auto flex flex-col items-start gap-1.5 min-w-0 flex-1 ${
           isExtractionActive || isDev87Room
             ? 'max-w-none'
-            : 'max-w-[280px]'
-        } transition-all duration-300 ${cornerVisibilityClass}`}>
+            : 'max-w-[300px]'
+        }`}>
         {currentRoomId !== 'training_range' && (
         <div
-          className={`${isMobile ? 'px-2.5 py-1.5' : 'px-3 py-2'} shadow-lg`}
+          data-testid="hud-top-left-room-box"
+          className="w-full px-2.5 py-2 shadow-lg"
           style={cornerShellStyle}>
           {extractionHud !== null ? (
             <div className="flex flex-col gap-1.5 leading-none w-full min-w-[224px]">
@@ -2219,33 +2223,44 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               )}
             </div>
           ) : (
-            <div className="flex items-baseline gap-2 leading-none">
-              <button
-                type="button"
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  onToggleSpeedrunTimer();
-                }}
-                title="Facility Clock (Click to toggle Speedrun Timer)"
-                className={`text-[18px] font-bold tracking-[0.06em] leading-none ${
-                  isUnder10Min ? 'animate-pulse' : ''
-                }`}
-                style={{
-                  color: clockColor,
-                  fontFamily: "'JetBrains Mono', monospace",
-                }}>
-                {zeroHour.clockText}
-              </button>
-              <span
-                className="text-[14px] font-bold tracking-[0.06em] text-slate-300 uppercase"
-                style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                ZERO HOUR
-              </span>
-              {showSpeedrunTimer && (
+            <div className="flex items-center justify-between gap-1.5 leading-none">
+              <div className="flex items-baseline gap-1.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    onToggleSpeedrunTimer();
+                  }}
+                  title="Facility Clock (Click to toggle Speedrun Timer)"
+                  className={`text-[18px] font-bold tracking-[0.06em] leading-none shrink-0 ${
+                    isUnder10Min ? 'animate-pulse' : ''
+                  }`}
+                  style={{
+                    color: clockColor,
+                    fontFamily: "'JetBrains Mono', monospace",
+                  }}>
+                  {zeroHour.clockText}
+                </button>
                 <span
-                  className="text-[14px] font-bold text-[#67E8F9] pl-1 border-l border-slate-700"
+                  className="text-[14px] font-bold tracking-[0.04em] text-slate-300 uppercase truncate"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                  {formatSpeedrunTimerMs(elapsedSeconds)}
+                  ZERO HOUR
+                </span>
+                {showSpeedrunTimer && (
+                  <span
+                    className="text-[14px] font-bold text-[#67E8F9] pl-1 border-l border-slate-700 shrink-0"
+                    style={{fontFamily: "'JetBrains Mono', monospace"}}>
+                    {formatSpeedrunTimerMs(elapsedSeconds)}
+                  </span>
+                )}
+              </div>
+              {isSafeRoom && (
+                <span
+                  data-testid="hud-safe-room-pill"
+                  className="px-1.5 py-0.5 rounded bg-[#22D3EE]/15 border border-[#22D3EE]/50 text-[12px] font-bold tracking-[0.06em] text-[#22D3EE] shrink-0 flex items-center gap-1"
+                  title="Safe Room Sanctuary">
+                  <Shield size={11} />
+                  <span>SAFE</span>
                 </span>
               )}
             </div>
@@ -2254,7 +2269,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {isExtractionActive ? (
             <div
               data-testid="extraction-arena-header"
-              className={`mt-1.5 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-nowrap ${
+              className={`mt-1.5 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 truncate ${
                 roomHeaderBright ? 'opacity-100' : 'opacity-75'
               }`}
               style={{
@@ -2266,8 +2281,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           ) : (
             <div
-              className={`mt-1 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-normal break-words ${
-                isDev87Room ? 'max-w-[420px]' : 'max-w-[250px]'
+              data-testid="hud-room-label"
+              className={`mt-1 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 truncate ${
+                isDev87Room ? 'max-w-[360px]' : 'w-full'
               } ${roomHeaderBright ? 'opacity-100' : 'opacity-75'}`}
               style={{
                 fontFamily: "'Chakra Petch', 'Rajdhani', sans-serif",
@@ -2872,131 +2888,38 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
         </div>
       )}
 
-      {/* 2. TOP-RIGHT CORNER: COMPACT ROOM RADAR & MENU PILL (BELOW TRAINING BANNER IN TR 00) */}
-      <div
-        className={`absolute ${
-          currentRoomId === 'training_range'
-            ? 'top-[274px] right-3'
-            : 'top-[80px] right-3'
-        } z-20 flex items-start gap-2 transition-all duration-300 ${cornerVisibilityClass}`}>
-        {extractionHud !== null && (
-          <div
-            data-testid="mercenaries-score-combo-widget"
-            className={`${
-              isMobile ? 'w-[172px] px-2 py-1.5' : 'w-[228px] px-3 py-2'
-            } flex flex-col gap-1 shadow-xl transition-all`}
-            style={{
-              backgroundColor: 'rgba(7, 11, 18, 0.90)',
-              borderRadius: '6px',
-              border:
-                extractionHud.comboMultiplier >= 8
-                  ? '1px solid #F59E0B'
-                  : extractionHud.comboFreezeTimer > 0
-                    ? '1px solid #22D3EE'
-                    : '1px solid rgba(148, 163, 184, 0.28)',
-              boxShadow:
-                extractionHud.comboMultiplier >= 8
-                  ? '0 0 18px rgba(245, 158, 11, 0.35), 0 0 10px rgba(34, 211, 238, 0.25)'
-                  : extractionHud.comboFreezeTimer > 0
-                    ? '0 0 14px rgba(34, 211, 238, 0.28)'
-                    : undefined,
-            }}>
-            {/* Row 1: Wave Counter + Hostiles Remaining */}
-            <div
-              className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-[0.1em]"
+      {/* 2. TOP-RIGHT COLUMN: INTEGRATED MINIMAP & COMPACT MENU BUTTON */}
+      <div className="pointer-events-auto shrink-0 flex flex-col items-end gap-1.5">
+        <div
+          data-testid="hud-top-right-unified-box"
+          className="p-1.5 flex flex-col items-stretch gap-1.5 shadow-lg"
+          style={cornerShellStyle}>
+          <button
+            type="button"
+            data-testid="hud-minimap-btn"
+            onClick={() => {
+              gameAudio.playCrispClick();
+              onOpenMap();
+            }}
+            title={
+              isMobile
+                ? 'Tap to open Map'
+                : 'Click or press [M] to open Map'
+            }
+            className="relative overflow-hidden rounded border border-slate-700/70 hover:border-[#22D3EE]/70 transition-colors touch-none w-[88px] h-[88px] bg-[#06090F]">
+            <canvas
+              ref={radarCanvasRef}
+              width={128}
+              height={128}
+              className="w-full h-full block"
+            />
+            <span
+              className="absolute bottom-1 right-1 px-1.5 rounded bg-[#06090F]/85 text-[14px] font-bold text-[#22D3EE] pointer-events-none"
               style={{fontFamily: "'JetBrains Mono', monospace"}}>
-              <span className="text-[#22D3EE]">
-                WAVE {String(extractionHud.wave).padStart(2, '0')}
-                {extractionHud.endlessOvertime ? ' OT' : ' / 10'}
-              </span>
-              <span className="text-[#94A3B8]">
-                {extractionHud.hostilesLeft} HOSTILES
-              </span>
-            </div>
+              {isMobile ? 'MAP' : '[M]'}
+            </span>
+          </button>
 
-            {/* Row 2: Live Score Readout */}
-            <div className="flex items-baseline justify-between gap-2 leading-none">
-              <span
-                className={`${
-                  isMobile ? 'text-[16px]' : 'text-[20px]'
-                } font-bold tracking-wider ${
-                  extractionHud.comboMultiplier >= 8
-                    ? 'text-[#F59E0B]'
-                    : 'text-[#F8FAFC]'
-                }`}
-                style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                {extractionHud.score.toLocaleString()}
-              </span>
-              <span
-                className="text-[9.5px] font-bold text-[#94A3B8]"
-                style={{fontFamily: "'JetBrains Mono', monospace"}}>
-                PTS
-              </span>
-            </div>
-
-            {/* Row 3: 1x -> 2x -> 3x -> 4x -> 8x OVERDRIVE Multiplier + Freeze Indicator */}
-            <div
-              className="flex items-center justify-between gap-1.5 text-[10px] font-bold tracking-wider"
-              style={{fontFamily: "'JetBrains Mono', monospace"}}>
-              <span
-                className={
-                  extractionHud.comboMultiplier >= 8
-                    ? 'text-[#F59E0B] animate-pulse'
-                    : extractionHud.comboCount > 0
-                      ? 'text-[#22D3EE]'
-                      : 'text-[#94A3B8]'
-                }>
-                {extractionHud.comboMultiplier >= 8
-                  ? '8x OVERDRIVE'
-                  : `${extractionHud.comboMultiplier}x COMBO (${extractionHud.comboCount})`}
-              </span>
-              {extractionHud.comboFreezeTimer > 0 ? (
-                <span className="inline-flex items-center gap-1 text-[#22D3EE]">
-                  <Snowflake size={10} />
-                  <Lock size={9} />
-                  <span>{extractionHud.comboFreezeTimer.toFixed(1)}s</span>
-                </span>
-              ) : (
-                <span className="text-[#94A3B8]">
-                  {extractionHud.comboTimer > 0
-                    ? `${extractionHud.comboTimer.toFixed(1)}s`
-                    : '10.0s'}
-                </span>
-              )}
-            </div>
-
-            {/* Row 4: 10.0s Combo Decay Bar */}
-            <div className="w-full h-1.5 rounded bg-[#06090F] border border-[#1E293B] overflow-hidden">
-              <div
-                className="h-full transition-all duration-75"
-                style={{
-                  width: `${
-                    extractionHud.comboCount > 0 || extractionHud.comboTimer > 0
-                      ? Math.max(
-                          0,
-                          Math.min(100, (extractionHud.comboTimer / 10.0) * 100),
-                        )
-                      : 0
-                  }%`,
-                  backgroundColor:
-                    extractionHud.comboFreezeTimer > 0
-                      ? '#22D3EE'
-                      : extractionHud.comboMultiplier >= 8
-                        ? '#F59E0B'
-                        : '#22D3EE',
-                  boxShadow:
-                    extractionHud.comboMultiplier >= 8
-                      ? '0 0 8px rgba(245, 158, 11, 0.8)'
-                      : extractionHud.comboFreezeTimer > 0
-                        ? '0 0 8px rgba(34, 211, 238, 0.85)'
-                        : undefined,
-                }}
-              />
-            </div>
-          </div>
-        )}
-
-        <div className="flex flex-col items-end gap-1.5">
           <button
             type="button"
             data-testid="hud-menu-btn"
@@ -3005,88 +2928,47 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               onOpenPauseMenu();
             }}
             className={`${
-              isMobile ? 'min-w-[48px] min-h-[48px] px-3' : 'h-[36px] px-3'
-            } flex items-center gap-1.5 text-[14px] font-bold tracking-[0.08em] text-slate-100 hover:text-[#22D3EE] transition-colors shadow-lg touch-none`}
-            style={cornerShellStyle}>
-            <Menu size={14} className="text-[#22D3EE]" />
-            <span>
-              {isMobile ? t('hud.menuBtn') : `[ESC] ${t('hud.menuBtn')}`}
-            </span>
+              isMobile ? 'min-h-[48px]' : 'min-h-[38px]'
+            } w-full px-2 rounded bg-[#0C121C] border border-slate-700/80 hover:border-[#22D3EE]/70 flex items-center justify-center gap-1.5 text-[14px] font-bold tracking-[0.06em] text-slate-100 hover:text-[#22D3EE] transition-colors touch-none`}>
+            <Menu size={14} className="text-[#22D3EE] shrink-0" />
+            <span>{t('hud.menuBtn')}</span>
           </button>
-
-          {isSafeRoom && (
-            <div
-              className="px-2.5 py-1 flex items-center gap-1 text-[14px] font-bold tracking-[0.08em] text-[#22D3EE]"
-              style={{
-                ...cornerShellStyle,
-                borderColor: 'rgba(34, 211, 238, 0.55)',
-              }}
-              title="Safe Room Sanctuary">
-              <Shield size={14} />
-              <span>SAFE ROOM</span>
-            </div>
-          )}
-
-          {activeTierOptics.hasCommendationBadge && (
-            <div
-              data-testid="hud-commendation-badge"
-              className="px-2.5 py-1 flex items-center gap-1 text-[14px] font-bold tracking-[0.06em] text-[#FEF08A]"
-              style={{
-                ...cornerShellStyle,
-                borderColor: 'rgba(245, 158, 11, 0.78)',
-                fontFamily: "'JetBrains Mono', monospace",
-              }}
-              title="0-Save Commendation Badge Active (Tier 05)">
-              <Shield size={10} className="text-[#F59E0B]" />
-              <span>0-SAVE</span>
-            </div>
-          )}
-
-          {showFpsCounter && fpsStats && (
-            <div
-              data-testid="hud-fps-counter"
-              className="px-2.5 py-1 flex items-center text-[14px] font-bold whitespace-nowrap shadow-md"
-              style={{
-                backgroundColor: 'rgba(7, 11, 18, 0.90)',
-                border: `1px solid ${fpsColor}88`,
-                borderRadius: '6px',
-                color: fpsColor,
-                fontFamily: "'JetBrains Mono', monospace",
-              }}
-              title="Render Speed [F9]">
-              {fpsStats.fps} FPS
-            </div>
-          )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            gameAudio.playCrispClick();
-            onOpenMap();
-          }}
-          title={
-            isMobile
-              ? 'Tap to open Map'
-              : 'Click or press [M] to open Map'
-          }
-          className={`relative overflow-hidden shadow-lg hover:border-[#22D3EE]/70 transition-colors touch-none ${
-            isMobile ? 'w-[84px] h-[84px]' : 'w-[128px] h-[128px]'
-          }`}
-          style={cornerShellStyle}>
-          <canvas
-            ref={radarCanvasRef}
-            width={128}
-            height={128}
-            className="w-full h-full block"
-          />
-          <span
-            className="absolute bottom-1 right-1.5 px-1.5 rounded bg-[#06090F]/85 text-[14px] font-bold text-[#22D3EE] pointer-events-none"
-            style={{fontFamily: "'JetBrains Mono', monospace"}}>
-            {isMobile ? 'MAP' : '[M]'}
-          </span>
-        </button>
+        {activeTierOptics.hasCommendationBadge && (
+          <div
+            data-testid="hud-commendation-badge"
+            className="px-2.5 py-1 flex items-center gap-1 text-[14px] font-bold tracking-[0.06em] text-[#FEF08A]"
+            style={{
+              ...cornerShellStyle,
+              borderColor: 'rgba(245, 158, 11, 0.78)',
+              fontFamily: "'JetBrains Mono', monospace",
+            }}
+            title="0-Save Commendation Badge Active (Tier 05)">
+            <Shield size={12} className="text-[#F59E0B]" />
+            <span>0-SAVE</span>
+          </div>
+        )}
+
+        {showFpsCounter && fpsStats && (
+          <div
+            data-testid="hud-fps-counter"
+            className="px-2.5 py-1 flex items-center text-[14px] font-bold whitespace-nowrap shadow-md"
+            style={{
+              backgroundColor: 'rgba(7, 11, 18, 0.90)',
+              border: `1px solid ${fpsColor}88`,
+              borderRadius: '6px',
+              color: fpsColor,
+              fontFamily: "'JetBrains Mono', monospace",
+            }}
+            title="Render Speed [F9]">
+            {fpsStats.fps} FPS
+          </div>
+        )}
       </div>
+      </div>
+
+      {/* EXTRACTION WAVE OBJECTIVE BANNER & BOSS HEALTH BAR */}
 
       {/* 3. BOTTOM-LEFT CORNER (DESKTOP ONLY — ON MOBILE ECG LIVES IN TOP-LEFT ABOVE MOVEMENT STICK) */}
       {!isMobile && (

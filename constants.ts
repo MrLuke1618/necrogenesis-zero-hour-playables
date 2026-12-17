@@ -1057,6 +1057,10 @@ export const ASSET_URLS = {
   vance_pistol_sheet: 'assets/images/vance_pistol_sheet.webp',
   vance_heavy_sheet: 'assets/images/vance_heavy_sheet.webp',
 
+  // 1c. Phase A 8-Directional Weaponless Pilot + Separated Weapon/FX Atlases
+  vance_8dir_pilot_atlas: 'assets/images/vance_8dir_pilot_atlas.webp',
+  weapons_fx_pilot_atlas: 'assets/images/weapons_fx_pilot_atlas.webp',
+
   // 2. Dr. Elena Rostova Animated Sprite Strips (8192x512, 16 frames @ 512x512)
   elena_idle: 'assets/images/new_asset_1795441919968_idle.webp',
   elena_walk: 'assets/images/new_asset_1795441919968_walk.webp',

@@ -46,6 +46,10 @@ import {
   warmVancePrebakedSheet,
 } from './vancePrebakedSheets';
 import {
+  canUseVance8DirPilot,
+  drawVancePilotWithWeaponSockets,
+} from './weaponSockets';
+import {
   BioHuskEntity,
   EquippedWeapon,
   OperativeAnimationState,
@@ -652,6 +656,7 @@ export function drawUprightStandee25D(
     knifeSlashTimer?: number;
     knifeSlashDurationSec?: number;
     equippedWeapon?: EquippedWeapon;
+    aimAngle?: number;
     moveSpeedRatio?: number;
     hp?: number;
     isDying?: boolean;
@@ -700,6 +705,7 @@ export function drawUprightStandee25D(
     knifeSlashTimer = 0,
     knifeSlashDurationSec,
     equippedWeapon,
+    aimAngle = 0,
     moveSpeedRatio = 0,
     hp,
     isDying = false,
@@ -919,7 +925,39 @@ export function drawUprightStandee25D(
 
   // 3. Clean, Unaltered Pre-Rendered Pixel-Art Standee (`imageSmoothingEnabled = false`)
   let drewPrebakedOperative = false;
-  if (sheetId === 'vance' && vanceStance) {
+  if (
+    sheetId === 'vance' &&
+    canUseVance8DirPilot({
+      operativeId: 'vance',
+      equippedWeapon,
+      isDying: dyingNow,
+      hp,
+      isStealthActive,
+      isReloading,
+      hurtTimer,
+      knifeSlashTimer,
+      playerAction,
+      assets,
+    })
+  ) {
+    drewPrebakedOperative = drawVancePilotWithWeaponSockets(ctx, {
+      x: wx + jitterX + offsetX,
+      y: wy + offsetY,
+      drawSize,
+      aimAngle,
+      moveSpeedRatio,
+      isSprinting: Boolean(isSprinting),
+      playerAction,
+      recoilTimer: fireRecoilTimer,
+      muzzleFlashTimer,
+      animTime: animTime ?? timeSec,
+      alpha,
+      scaleX,
+      scaleY,
+      assets,
+    });
+  }
+  if (!drewPrebakedOperative && sheetId === 'vance' && vanceStance) {
     const preRes = drawVancePrebakedFrame(ctx, {
       x: wx + jitterX + offsetX,
       y: wy + offsetY,

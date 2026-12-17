@@ -474,7 +474,7 @@ export function createDefaultGraphicsSettings(): GraphicsSettings {
   const preset = detectRecommendedGraphicsPreset();
   return {
     qualityPreset: preset,
-    showFpsCounter: true,
+    showFpsCounter: false,
     atmosphericParticles: preset !== 'low',
     dynamicWaterAndGlints: preset !== 'low',
   };
@@ -496,7 +496,7 @@ export function normalizeGraphicsSettings(raw: unknown): GraphicsSettings {
   return {
     qualityPreset,
     showFpsCounter:
-      typeof obj.showFpsCounter === 'boolean' ? obj.showFpsCounter : true,
+      typeof obj.showFpsCounter === 'boolean' ? obj.showFpsCounter : false,
     atmosphericParticles:
       typeof obj.atmosphericParticles === 'boolean'
         ? obj.atmosphericParticles

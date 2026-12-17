@@ -1,0 +1,51 @@
+{
+  "size": [
+    256,
+    42
+  ],
+  "route": "codeart2d:resvg-py",
+  "frames": {
+    "pistol_9mm": {
+      "x": 3,
+      "y": 3,
+      "w": 44,
+      "h": 30
+    },
+    "trigger_hand_cap": {
+      "x": 51,
+      "y": 3,
+      "w": 20,
+      "h": 16
+    },
+    "shell_9mm": {
+      "x": 75,
+      "y": 3,
+      "w": 12,
+      "h": 8
+    },
+    "muzzle_ballistic_0": {
+      "x": 91,
+      "y": 3,
+      "w": 22,
+      "h": 18
+    },
+    "muzzle_ballistic_1": {
+      "x": 117,
+      "y": 3,
+      "w": 44,
+      "h": 32
+    },
+    "muzzle_ballistic_2": {
+      "x": 165,
+      "y": 3,
+      "w": 40,
+      "h": 28
+    },
+    "muzzle_ballistic_3": {
+      "x": 209,
+      "y": 3,
+      "w": 32,
+      "h": 22
+    }
+  }
+}
