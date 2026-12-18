@@ -6,6 +6,59 @@ import {gameAudio, useIsMobile} from '../utils/helper';
 
 export type CradleAdvisoryTag = 'TELEMETRY' | 'ACCESS' | 'SYSTEM' | 'CLEARANCE';
 
+export type CradleAdvisorySlot = 'TOP_LEFT' | 'LOWER_LEFT' | 'MID_LEFT';
+
+export interface PlayerScreenRect {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
+}
+
+function rectOverlapArea(a: PlayerScreenRect, b: PlayerScreenRect): number {
+  const ox = Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left));
+  const oy = Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+  return ox * oy;
+}
+
+export function resolveCradleAdvisorySlot(opts: {
+  playerRect: PlayerScreenRect | null;
+  inDevSandbox: boolean;
+  isTrainingRoom: boolean;
+  hasSubtitle: boolean;
+}): CradleAdvisorySlot {
+  const topY = opts.inDevSandbox ? 114 : 78;
+  const candidates: Array<{slot: CradleAdvisorySlot; rect: PlayerScreenRect}> = [
+    {slot: 'TOP_LEFT', rect: {left: 12, top: topY, right: 416, bottom: topY + 86}},
+    {slot: 'LOWER_LEFT', rect: {left: 12, top: 584, right: 332, bottom: 676}},
+    {slot: 'MID_LEFT', rect: {left: 12, top: 340, right: 332, bottom: 430}},
+  ];
+
+  const blockers: PlayerScreenRect[] = [];
+  if (opts.playerRect) blockers.push(opts.playerRect);
+  if (opts.hasSubtitle) {
+    blockers.push({left: 24, top: 528, right: 516, bottom: 672});
+  }
+  if (opts.isTrainingRoom) {
+    blockers.push({left: 12, top: 76, right: 528, bottom: 264});
+  }
+
+  let bestSlot: CradleAdvisorySlot = opts.isTrainingRoom ? 'LOWER_LEFT' : 'TOP_LEFT';
+  let bestArea = Infinity;
+  for (const cand of candidates) {
+    let area = 0;
+    for (const blk of blockers) {
+      area += rectOverlapArea(cand.rect, blk);
+    }
+    if (area === 0) return cand.slot;
+    if (area < bestArea) {
+      bestArea = area;
+      bestSlot = cand.slot;
+    }
+  }
+  return bestSlot;
+}
+
 export interface CradleAdvisoryItem {
   id: string;
   message: string;
@@ -17,6 +70,9 @@ export interface CradleAdvisoryToastProps {
   queueCount?: number;
   isPaused?: boolean;
   isVisible?: boolean;
+  slot?: CradleAdvisorySlot;
+  inDevSandbox?: boolean;
+  embedded?: boolean;
   onDismiss: () => void;
 }
 
@@ -38,6 +94,9 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
   queueCount = 0,
   isPaused = false,
   isVisible = true,
+  slot = 'TOP_LEFT',
+  inDevSandbox = false,
+  embedded = false,
   onDismiss,
 }) => {
   const hookMobile = useIsMobile();
@@ -92,21 +151,32 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
   const isClearance = tagLabel === 'CLEARANCE';
   const accentHex = isClearance ? '#F59E0B' : '#22D3EE';
 
+  const slotPosClass =
+    slot === 'LOWER_LEFT'
+      ? 'bottom-[284px] left-3 max-w-[320px]'
+      : slot === 'MID_LEFT'
+        ? 'top-[340px] left-3 max-w-[320px]'
+        : inDevSandbox
+          ? 'top-[114px] left-3 right-[124px] max-w-[404px]'
+          : 'top-[78px] left-3 right-[124px] max-w-[404px]';
+
+  const wrapperClass =
+    embedded && !isClearance
+      ? 'relative z-30 w-full pointer-events-none'
+      : `${isClearance ? 'fixed z-[110]' : 'absolute z-30'} ${slotPosClass} pointer-events-none`;
+
   return (
     <div
       key={advisory.id}
       role="status"
       aria-live="polite"
       data-testid="cradle-advisory-toast"
-      className={`${isClearance ? 'fixed z-[110]' : 'absolute z-30'} ${
-        hookMobile
-          ? 'top-[154px] left-3 max-w-[300px]'
-          : 'top-[154px] left-3 max-w-[310px]'
-      } pointer-events-none w-full pr-2`}>
+      data-slot={slot}
+      className={wrapperClass}>
       <div
         className="relative rounded-md border bg-[#070B12]/94 shadow-2xl overflow-hidden"
         style={{borderColor: isClearance ? 'rgba(245, 158, 11, 0.7)' : 'rgba(34, 211, 238, 0.45)'}}>
-        <div className="px-3 py-2 flex flex-col gap-1.5">
+        <div className="px-2.5 py-1.5 flex flex-col gap-1">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
               <span
@@ -164,7 +234,7 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
           </div>
 
           <p
-            className="text-[14px] leading-snug text-[#F8FAFC] whitespace-normal break-words"
+            className="text-[13px] leading-snug text-[#F8FAFC] whitespace-normal break-words"
             style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
             {cleanMsg}
           </p>

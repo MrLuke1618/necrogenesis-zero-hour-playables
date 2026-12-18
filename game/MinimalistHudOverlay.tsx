@@ -229,6 +229,7 @@ export interface ExtractionRadarData {
 
 export interface MinimalistHudOverlayProps {
   isHudHidden: boolean;
+  topLeftAdvisory?: React.ReactNode;
   isMobile: boolean;
   isPlaying: boolean;
   isDying: boolean;
@@ -479,6 +480,7 @@ interface TacticalBeltSlotConfig {
 
 const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
   isHudHidden,
+  topLeftAdvisory,
   isMobile,
   isPlaying,
   isDying,
@@ -2137,11 +2139,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             : 'top-3'
         } left-0 right-0 z-20 flex items-start justify-between gap-2 px-3 pointer-events-none transition-all duration-300 ${cornerVisibilityClass}`}>
       <div
-        className={`pointer-events-auto flex flex-col items-start gap-1.5 min-w-0 flex-1 ${
-          isExtractionActive || isDev87Room
-            ? 'max-w-none'
-            : 'max-w-[300px]'
-        }`}>
+        className="pointer-events-auto flex flex-col items-start gap-1.5 min-w-0 flex-1 max-w-none">
         {currentRoomId !== 'training_range' && (
         <div
           data-testid="hud-top-left-room-box"
@@ -2242,7 +2240,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   {zeroHour.clockText}
                 </button>
                 <span
-                  className="text-[14px] font-bold tracking-[0.04em] text-slate-300 uppercase truncate"
+                  className="text-[14px] font-bold tracking-[0.04em] text-slate-300 uppercase whitespace-normal break-words"
                   style={{fontFamily: "'JetBrains Mono', monospace"}}>
                   ZERO HOUR
                 </span>
@@ -2269,7 +2267,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {isExtractionActive ? (
             <div
               data-testid="extraction-arena-header"
-              className={`mt-1.5 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 truncate ${
+              className={`mt-1.5 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-normal break-words ${
                 roomHeaderBright ? 'opacity-100' : 'opacity-75'
               }`}
               style={{
@@ -2282,7 +2280,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           ) : (
             <div
               data-testid="hud-room-label"
-              className={`mt-1 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 truncate ${
+              className={`mt-1 text-[14px] font-bold uppercase tracking-[0.06em] leading-tight transition-opacity duration-700 whitespace-normal break-words ${
                 isDev87Room ? 'max-w-[360px]' : 'w-full'
               } ${roomHeaderBright ? 'opacity-100' : 'opacity-75'}`}
               style={{
@@ -2374,6 +2372,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           )}
         </div>
         )}
+        {topLeftAdvisory}
 
         {/* Mobile Top-Left Direct Tap Zone: ECG Monitor (Quick-Heal) + Partner Badge */}
         {isMobile && (
@@ -2459,7 +2458,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             {showPartnerBadge && (
               <div
                 data-testid="hud-partner-badge"
-                className="min-w-[196px] px-2.5 py-1 flex items-center justify-between gap-2.5 shadow-md"
+                className="w-max min-w-[184px] max-w-[244px] px-3 py-1.5 flex items-center justify-between gap-2 shadow-md"
                 style={cornerShellStyle}>
                 <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                   <span
@@ -3076,7 +3075,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           {showPartnerBadge && (
             <div
               data-testid="hud-partner-badge"
-              className="w-[172px] px-2.5 py-1 flex items-center justify-between gap-1.5 shadow-md"
+              className="w-max min-w-[184px] max-w-[244px] px-3 py-1.5 flex items-center justify-between gap-2 shadow-md"
               style={cornerShellStyle}>
               <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                 <span

@@ -161,8 +161,10 @@ import {
 } from './game/objectPools';
 import {
   CradleAdvisoryItem,
+  CradleAdvisorySlot,
   CradleAdvisoryTag,
   CradleAdvisoryToast,
+  resolveCradleAdvisorySlot,
 } from './game/CradleAdvisoryToast';
 import {CutsceneOverlay} from './game/CutsceneOverlay';
 import {
@@ -2237,6 +2239,10 @@ function NecrogenesisGame() {
   const [cradleQueue, setCradleQueue] = useState<CradleAdvisoryItem[]>([]);
   const cradleQueueRef = useRef<CradleAdvisoryItem[]>(cradleQueue);
   cradleQueueRef.current = cradleQueue;
+  const [cradleSlot, setCradleSlot] = useState<CradleAdvisorySlot>('TOP_LEFT');
+  const cradleSlotRef = useRef<CradleAdvisorySlot>('TOP_LEFT');
+  const subtitleVisibleRef = useRef<boolean>(false);
+  subtitleVisibleRef.current = subtitleVisible;
   const [isHudHidden, setIsHudHidden] = useState<boolean>(() => {
     if (typeof window === 'undefined') return false;
     try {
@@ -5192,6 +5198,11 @@ function NecrogenesisGame() {
       setIsControlsOverlayOpen(false);
       setIsGameMenuOpen(false);
       setActiveModal('NONE');
+      if (canonicalRoomId !== prevRoomId) {
+        clearAllSubtitles();
+        cradleQueueRef.current = [];
+        setCradleQueue([]);
+      }
 
       const validOp: OperativeId =
         operativeIdRef.current === 'elena' ? 'elena' : 'vance';
@@ -30460,6 +30471,28 @@ function NecrogenesisGame() {
         : undefined,
       assets,
     });
+
+    if (cradleQueueRef.current.length > 0) {
+      const sx = 540 / Math.max(1, canvasWidth);
+      const sy = 960 / Math.max(1, canvasHeight);
+      const px = (s.playerX - s.camX) * s.camZoom * sx;
+      const py = (s.playerY - s.camY) * s.camZoom * sy;
+      const nextSlot = resolveCradleAdvisorySlot({
+        playerRect: {
+          left: px - 34 * s.camZoom * sx - 24,
+          top: py - 76 * s.camZoom * sy - 24,
+          right: px + 34 * s.camZoom * sx + 24,
+          bottom: py + 12 * s.camZoom * sy + 24,
+        },
+        inDevSandbox: isDevSandboxRoom(room.id),
+        isTrainingRoom: room.id === 'training_range',
+        hasSubtitle: subtitleVisibleRef.current,
+      });
+      if (nextSlot !== cradleSlotRef.current) {
+        cradleSlotRef.current = nextSlot;
+        setCradleSlot(nextSlot);
+      }
+    }
   };
 
   const handleCloseArchives = useCallback(() => {
@@ -31339,6 +31372,27 @@ html, body, *, *::before, *::after {
           {/* 4-CORNER ATMOSPHERIC MINIMALIST HUD + CINEMA SUBTITLE BAR + [H] CONTROLS + [V] IMMERSION TOGGLE */}
           <MinimalistHudOverlay
             isHudHidden={isHudHidden}
+            topLeftAdvisory={
+              cradleSlot === 'TOP_LEFT' &&
+              cradleQueue[0]?.tag !== 'CLEARANCE' ? (
+                <CradleAdvisoryToast
+                  advisory={cradleQueue[0] ?? null}
+                  queueCount={cradleQueue.length}
+                  isPaused={isGamePaused}
+                  slot="TOP_LEFT"
+                  embedded
+                  inDevSandbox={isDevSandboxRoom(hudStats.currentRoomId)}
+                  isVisible={
+                    gameState.status === 'PLAYING' &&
+                    !isDyingVisual &&
+                    !microCutsceneHud.active &&
+                    cutscenePhase === 'INACTIVE' &&
+                    !isHudHidden
+                  }
+                  onDismiss={dismissCradleAdvisory}
+                />
+              ) : null
+            }
             isMobile={isMobile}
             isPlaying={gameState.status === 'PLAYING'}
             isDying={isDyingVisual}
@@ -31774,21 +31828,25 @@ html, body, *, *::before, *::after {
             }}
           />
 
-          {/* COMPACT NON-BLOCKING CRADLE ADVISORY HUD POP-UP (FIFO QUEUE, 4.5s AUTO-DISMISS, [TAB] DISMISS) */}
-          <CradleAdvisoryToast
-            advisory={cradleQueue[0] ?? null}
-            queueCount={cradleQueue.length}
-            isPaused={isGamePaused}
-            isVisible={
-              cradleQueue[0]?.tag === 'CLEARANCE' ||
-              (gameState.status === 'PLAYING' &&
-                !isDyingVisual &&
-                !microCutsceneHud.active &&
-                cutscenePhase === 'INACTIVE' &&
-                !isHudHidden)
-            }
-            onDismiss={dismissCradleAdvisory}
-          />
+          {/* COMPACT NON-BLOCKING CRADLE ADVISORY HUD POP-UP (WHEN NOT EMBEDDED IN TOP-LEFT STACK) */}
+          {(cradleSlot !== 'TOP_LEFT' || cradleQueue[0]?.tag === 'CLEARANCE') && (
+            <CradleAdvisoryToast
+              advisory={cradleQueue[0] ?? null}
+              queueCount={cradleQueue.length}
+              isPaused={isGamePaused}
+              slot={cradleSlot}
+              inDevSandbox={isDevSandboxRoom(hudStats.currentRoomId)}
+              isVisible={
+                cradleQueue[0]?.tag === 'CLEARANCE' ||
+                (gameState.status === 'PLAYING' &&
+                  !isDyingVisual &&
+                  !microCutsceneHud.active &&
+                  cutscenePhase === 'INACTIVE' &&
+                  !isHudHidden)
+              }
+              onDismiss={dismissCradleAdvisory}
+            />
+          )}
 
           {/* HIGH-PRIORITY NARRATIVE CUTSCENE OVERLAY (z-40 ABOVE CANVAS & HUD, BELOW ENDINGS z-[95]/z-50) */}
           {gameState.status === 'PLAYING' &&
