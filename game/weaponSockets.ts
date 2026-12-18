@@ -611,24 +611,20 @@ export function computeVancePilotOpticsWorld(
     muzzleWorldY = handWorldY + sinAim * reach;
     ejectWorldX = handWorldX + 2;
     ejectWorldY = handWorldY - 7;
-    shoulderX = handWorldX + cosAim * (reach * 0.65) + 2;
+    shoulderX = handWorldX + cosAim * (reach * 0.65);
     shoulderY = handWorldY + sinAim * (reach * 0.65);
   } else {
-    const barrelForeshorten = dir5 === 'NE' ? 0.84 : 1;
-    const mDx = (spec.muzzleLocalX - spec.gripPivotX) * barrelForeshorten;
+    const mDx = spec.muzzleLocalX - spec.gripPivotX;
     const mDy = (spec.muzzleLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
     muzzleWorldX = handWorldX + mDx * cosAim - mDy * sinAim;
     muzzleWorldY = handWorldY + mDx * sinAim + mDy * cosAim;
 
-    const eDx = (spec.ejectLocalX - spec.gripPivotX) * barrelForeshorten;
+    const eDx = spec.ejectLocalX - spec.gripPivotX;
     const eDy = (spec.ejectLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
     ejectWorldX = handWorldX + eDx * cosAim - eDy * sinAim;
     ejectWorldY = handWorldY + eDx * sinAim + eDy * cosAim;
 
-    const railDist = Math.max(
-      4,
-      (spec.muzzleLocalX - spec.gripPivotX - 5) * barrelForeshorten,
-    );
+    const railDist = Math.max(4, spec.muzzleLocalX - spec.gripPivotX - 5);
     shoulderX = handWorldX + cosAim * railDist;
     shoulderY = handWorldY + sinAim * railDist;
   }
@@ -712,9 +708,6 @@ function drawSocketedWeaponAndHand(
   ctx.rotate(optics.effectiveAimAngle);
   if (optics.flipY) {
     ctx.scale(1, -1);
-  }
-  if (optics.dir5 === 'NE') {
-    ctx.scale(0.84, 0.96);
   }
   ctx.drawImage(
     wepAtlas,

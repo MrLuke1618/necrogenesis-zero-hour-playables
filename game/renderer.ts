@@ -6,6 +6,7 @@ import {
   drawZone1fPilotFloor,
   drawZone1fPilotLandmarkProp,
 } from './zone1fPilotLayers';
+import {TRAINING_WAYPOINTS} from './trainingArea';
 import {
   BossEncounterRuntime,
   drawActiveBoss25D,
@@ -242,6 +243,7 @@ export interface RenderFrameState {
   sector00Unlocked?: boolean;
   aegis00Unlocked?: boolean;
   ballisticDummies?: BallisticDummyTarget[];
+  trainingStepIndex?: number;
   floatingDamageNumbers?: FloatingDamageNumber[];
   tacticalCallouts?: TacticalCallout[];
   vatsRenderState?: VatsRenderState | null;
@@ -2904,6 +2906,133 @@ function drawStaticExtractionArenaDecals(
   ctx.restore();
 }
 
+function drawTrainingRangeFloorOverlay(
+  ctx: CanvasRenderingContext2D,
+  timeSec: number,
+  playerX: number,
+  playerY: number,
+  stepIndex: number,
+): void {
+  const pads = [
+    {
+      x: TRAINING_WAYPOINTS.sprintPad.x,
+      y: TRAINING_WAYPOINTS.sprintPad.y,
+      color: '#22D3EE',
+      label: 'SPRINT PAD',
+      r: 52,
+      active: stepIndex === 0,
+    },
+    {
+      x: TRAINING_WAYPOINTS.opticalSensor.x,
+      y: TRAINING_WAYPOINTS.opticalSensor.y + 42,
+      color: '#22D3EE',
+      label: 'OPTICAL TARGET',
+      r: 44,
+      active: stepIndex === 1,
+    },
+    {
+      x: TRAINING_WAYPOINTS.stealthPad.x,
+      y: TRAINING_WAYPOINTS.stealthPad.y,
+      color: '#A78BFA',
+      label: 'STEALTH PAD',
+      r: 52,
+      active: stepIndex === 2,
+    },
+    {
+      x: TRAINING_WAYPOINTS.ammoCrate.x,
+      y: TRAINING_WAYPOINTS.ammoCrate.y,
+      color: '#22D3EE',
+      label: 'AMMO CRATE',
+      r: 54,
+      active: stepIndex === 4,
+    },
+    {
+      x: TRAINING_WAYPOINTS.throwableZone.x,
+      y: TRAINING_WAYPOINTS.throwableZone.y,
+      color: '#F97316',
+      label: 'THROW ZONE',
+      r: 56,
+      active: stepIndex === 7,
+    },
+    {
+      x: TRAINING_WAYPOINTS.medStation.x,
+      y: TRAINING_WAYPOINTS.medStation.y,
+      color: '#10B981',
+      label: 'BIO-TRIAGE',
+      r: 54,
+      active: stepIndex === 9,
+    },
+    {
+      x: TRAINING_WAYPOINTS.crtTerminal.x,
+      y: TRAINING_WAYPOINTS.crtTerminal.y,
+      color: '#22D3EE',
+      label: 'CRT SAVE',
+      r: 48,
+      active: stepIndex === 10,
+    },
+  ];
+
+  ctx.save();
+  for (const pad of pads) {
+    const dist = Math.hypot(playerX - pad.x, playerY - pad.y);
+    const near = dist <= pad.r + 36;
+    const pulse = 0.5 + 0.5 * Math.sin(timeSec * (pad.active ? 5.2 : 2.2));
+
+    const grad = ctx.createRadialGradient(
+      pad.x,
+      pad.y,
+      pad.r * 0.18,
+      pad.x,
+      pad.y,
+      pad.r * 1.45,
+    );
+    grad.addColorStop(
+      0,
+      pad.active
+        ? `${pad.color}44`
+        : near
+          ? `${pad.color}28`
+          : `${pad.color}16`,
+    );
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(pad.x, pad.y, pad.r * 1.45, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = pad.color;
+    ctx.globalAlpha = pad.active ? 0.65 + pulse * 0.35 : 0.35;
+    ctx.lineWidth = pad.active ? 3 : 1.8;
+    ctx.beginPath();
+    ctx.arc(pad.x, pad.y, pad.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    if (pad.active) {
+      ctx.setLineDash([7, 5]);
+      ctx.lineDashOffset = -timeSec * 28;
+      ctx.beginPath();
+      ctx.arc(pad.x, pad.y, pad.r + 10 + pulse * 5, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    ctx.globalAlpha = pad.active ? 0.96 : 0.65;
+    ctx.fillStyle = '#0B1220';
+    ctx.beginPath();
+    ctx.roundRect(pad.x - 56, pad.y + pad.r + 6, 112, 18, 4);
+    ctx.fill();
+    ctx.strokeStyle = pad.color;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = pad.color;
+    ctx.font = "bold 10px 'JetBrains Mono', monospace";
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(pad.label, pad.x, pad.y + pad.r + 15);
+  }
+  ctx.restore();
+}
+
 function getSafeRenderRoom(rawRoom?: RoomDefinition | null): RoomDefinition {
   if (!rawRoom) return DEV_SANDBOX_ROOMS.dev_sandbox;
   if (
@@ -4059,6 +4188,14 @@ function renderWorldAndLightingViewport(
           activatedRelays: safeActivatedRelays,
           sector87Unlocked: state.sector87Unlocked,
         });
+      } else if (room.id === 'training_range') {
+        drawTrainingRangeFloorOverlay(
+          ctx,
+          timeSec,
+          player.x,
+          player.y,
+          state.trainingStepIndex ?? 0,
+        );
       }
     }
   }
@@ -4135,6 +4272,14 @@ function renderWorldAndLightingViewport(
         activatedRelays: safeActivatedRelays,
         sector87Unlocked: state.sector87Unlocked,
       });
+    } else if (room.id === 'training_range') {
+      drawTrainingRangeFloorOverlay(
+        ctx,
+        timeSec,
+        player.x,
+        player.y,
+        state.trainingStepIndex ?? 0,
+      );
     }
   }
 
@@ -8798,11 +8943,7 @@ function renderWorldAndLightingViewport(
       ) {
         lCtx.save();
         lCtx.beginPath();
-        if (vanceOptics && !isDetachedFlashlight) {
-          lCtx.moveTo(effectiveConeOriginX, effectiveConeOriginY);
-        } else {
-          lCtx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
-        }
+        lCtx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
         for (let i = 1; i < conePointCount; i++) {
           lLineSafe(lCtx, conePoints[i].x, conePoints[i].y + sprintLightBobY);
         }
@@ -9315,11 +9456,7 @@ function renderWorldAndLightingViewport(
     ) {
       ctx.save();
       ctx.beginPath();
-      if (vanceOptics && !isDetachedFlashlight) {
-        ctx.moveTo(effectiveConeOriginX, effectiveConeOriginY);
-      } else {
-        ctx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
-      }
+      ctx.moveTo(conePoints[0].x, conePoints[0].y + sprintLightBobY);
       for (let i = 1; i < conePointCount; i++) {
         lLineSafe(ctx, conePoints[i].x, conePoints[i].y + sprintLightBobY);
       }
@@ -9411,6 +9548,10 @@ function renderWorldAndLightingViewport(
           assets,
         }) &&
         computeVancePilotOpticsWorld(player.x, player.y, coneBeamAngle, {
+          operativeId: player.operativeId,
+          equippedWeapon: player.equippedWeapon,
+          bioScannerActive: Boolean(player.bioScannerActive),
+          flashlightOn: player.flashlightOn,
           moveSpeedRatio: player.moveSpeedRatio,
           isSprinting: Boolean(player.isSprinting),
           playerAction: player.playerAction,
@@ -11006,6 +11147,10 @@ export function renderSector09Scene(
         assets: state.assets,
       }) &&
       computeVancePilotOpticsWorld(player.x, player.y, sceneConeBeamAngle, {
+        operativeId: player.operativeId,
+        equippedWeapon: player.equippedWeapon,
+        bioScannerActive: Boolean(player.bioScannerActive),
+        flashlightOn: player.flashlightOn,
         moveSpeedRatio: player.moveSpeedRatio,
         isSprinting: Boolean(player.isSprinting),
         playerAction: player.playerAction,

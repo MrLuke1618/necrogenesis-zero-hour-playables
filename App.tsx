@@ -3572,7 +3572,24 @@ function NecrogenesisGame() {
       gameAudio.playConfirmSelect();
 
       // Prepare step-specific state
-      if (clamped === 5) {
+      if (clamped === 4) {
+        // Ensure active firearm has room to reload so [R] always triggers on Step 5
+        const curWep = s.equippedWeapon;
+        if (curWep !== 'unarmed' && isFirearmWeapon(curWep)) {
+          const curMag =
+            weaponMagsRef.current[curWep as keyof WeaponMagazineState] ?? 0;
+          const maxMag = getEffectiveWeaponMagSize(curWep, upgradesRef.current);
+          if (curMag >= maxMag && maxMag > 1) {
+            const nextMags = {
+              ...weaponMagsRef.current,
+              [curWep]: maxMag - 1,
+            };
+            weaponMagsRef.current = nextMags;
+            setWeaponMags(nextMags);
+            trainingStateRef.current.prevMag = maxMag - 1;
+          }
+        }
+      } else if (clamped === 5) {
         // Ensure armored dummy is present for V.A.T.S. drill
         if (
           !s.ballisticDummies.some((d) => d.id === 'training_armored_dummy')
@@ -3608,12 +3625,9 @@ function NecrogenesisGame() {
           s.husks.push(dummy);
         }
       } else if (clamped === 7) {
-        // Ensure player has at least 1 Flashbang or Frag Grenade for throwable drill
-        if (
-          countItemInSlots(inventoryRef.current, 'flashbang') <= 0 &&
-          countItemInSlots(inventoryRef.current, 'frag_grenade') <= 0
-        ) {
-          const rAdd = addItemToSlots(inventoryRef.current, 'flashbang', 2);
+        // Ensure player has at least 2 Frag Grenades for [X] throwable drill
+        if (countItemInSlots(inventoryRef.current, 'frag_grenade') <= 0) {
+          const rAdd = addItemToSlots(inventoryRef.current, 'frag_grenade', 2);
           if (rAdd.added) {
             inventoryRef.current = rAdd.updated;
             setInventory(rAdd.updated);
@@ -4542,6 +4556,16 @@ function NecrogenesisGame() {
         },
       );
       if (candidates.length === 0) {
+        if (s.roomId === 'training_range') {
+          if (!byRmb) {
+            gameAudio.playConfirmSelect();
+            pushCradleAdvisory(
+              'V.A.T.S. RANGE CALIBRATION READY: FIRE AT ARMORED DUMMY!',
+              'TELEMETRY',
+            );
+          }
+          return false;
+        }
         if (!byRmb) {
           gameAudio.playErrorBuzz();
           pushCradleAdvisory(
@@ -10171,6 +10195,9 @@ function NecrogenesisGame() {
         arc.startX,
         arc.startY,
       );
+      if (isTrainingAreaRoom(s.roomId)) {
+        trainingStateRef.current.threwThrowable = true;
+      }
       gameAudio.playCombatKnifeSlash();
     },
     [
@@ -10624,7 +10651,8 @@ function NecrogenesisGame() {
       }
 
       const inv = inventoryRef.current;
-      const inB1 = s.roomId.startsWith('b1_');
+      const inB1 =
+        s.roomId.startsWith('b1_') || isTrainingAreaRoom(s.roomId);
       const hasPref =
         countItemInSlots(inv, explicitKind ?? preferredThrowableRef.current) >
         0;
@@ -11602,6 +11630,9 @@ function NecrogenesisGame() {
       }
       clearHeldMovementAndSprintKeys();
       gameAudio.playCrispClick();
+      if (target === 'INVENTORY' && isTrainingAreaRoom(simRef.current.roomId)) {
+        trainingStateRef.current.openedRigInventory = true;
+      }
       setActiveModal((prev) => (prev === target ? 'NONE' : target));
     },
     [clearHeldMovementAndSprintKeys],
@@ -14899,6 +14930,17 @@ function NecrogenesisGame() {
         if (hs.interactiveKind === 'dev_ammo_crate') {
           if (isTrainingAreaRoom(s.roomId)) {
             trainingStateRef.current.usedAmmoCrate = true;
+            if (trainingStateRef.current.stepIndex === 4) {
+              const cw = s.equippedWeapon;
+              if (cw !== 'unarmed' && isFirearmWeapon(cw)) {
+                const cm =
+                  weaponMagsRef.current[cw as keyof WeaponMagazineState] ?? 0;
+                const mm = getEffectiveWeaponMagSize(cw, upgradesRef.current);
+                if (cm >= mm) {
+                  trainingStateRef.current.reloadedWeapon = true;
+                }
+              }
+            }
           }
           const upg = upgradesRef.current;
           const fullMags: WeaponMagazineState = {
@@ -19488,7 +19530,7 @@ function NecrogenesisGame() {
           eff.outfitMods.heavyToolDamageMult;
 
         const aegisProfile = getWeaponStatProfile('aegis_disruptor');
-        if (s.roomId === 'sector_00') {
+        if (s.roomId === 'sector_00' || s.roomId === 'training_range') {
           for (const dm of s.ballisticDummies) {
             const d = Math.hypot(dm.x - barrel.x, dm.y - barrel.y);
             if (d <= waveRange) {
@@ -19691,7 +19733,7 @@ function NecrogenesisGame() {
           eff.firearmDmgMult *
           eff.outfitMods.heavyToolDamageMult;
 
-        if (s.roomId === 'sector_00') {
+        if (s.roomId === 'sector_00' || s.roomId === 'training_range') {
           for (const dm of s.ballisticDummies) {
             const d = Math.hypot(dm.x - barrel.x, dm.y - barrel.y);
             if (d <= coneRange + 16) {
@@ -20025,7 +20067,7 @@ function NecrogenesisGame() {
           revCritMult;
         const isCritHit = focusedShot || elenaRevCritProc;
 
-        if (s.roomId === 'sector_00') {
+        if (s.roomId === 'sector_00' || s.roomId === 'training_range') {
           for (const dm of s.ballisticDummies) {
             const dd = rayStandeeHitDistance(
               safeBarrel.x,
@@ -20040,7 +20082,10 @@ function NecrogenesisGame() {
             );
             if (dd !== null) {
               const blockedByDummyShield =
-                dm.armoredFront && !isCritHit && !wSpec.breaksArmor;
+                dm.armoredFront &&
+                !isCritHit &&
+                !wSpec.breaksArmor &&
+                !(s.roomId === 'training_range' && trainingStateRef.current.stepIndex === 5);
               const dummyVariant: EnemyVariantId =
                 dm.id === 'dummy_shielded'
                   ? 'armored_riot_husk'
@@ -21050,7 +21095,7 @@ function NecrogenesisGame() {
           }
         }
       }
-      if (s.roomId === 'sector_00') {
+      if (s.roomId === 'sector_00' || s.roomId === 'training_range') {
         const meleeProf = getWeaponStatProfile(s.equippedWeapon);
         for (const dm of s.ballisticDummies) {
           if (Math.hypot(dm.x - s.playerX, dm.y - s.playerY) <= reach + 22) {
@@ -21875,6 +21920,13 @@ function NecrogenesisGame() {
     vr.cooldownSec = profile.fireCooldown;
     s.playerAngle = shotAng;
     s.shotAngle = shotAng;
+    if (
+      isTrainingAreaRoom(s.roomId) &&
+      trainingStateRef.current.active &&
+      trainingStateRef.current.stepIndex === 5
+    ) {
+      trainingStateRef.current.usedVatsShot = true;
+    }
 
     const losCandidates = findVatsTargetsInLos(
       s.playerX,
@@ -23484,7 +23536,7 @@ function NecrogenesisGame() {
             let diff = targetAngle - s.playerAngle;
             while (diff > Math.PI) diff -= Math.PI * 2;
             while (diff < -Math.PI) diff += Math.PI * 2;
-            if (Math.abs(diff) < 0.72 && dist < 520) {
+            if (Math.abs(diff) < 0.72 && dist < 680) {
               tr.aimedAtSensorSec += worldDt;
             }
           }
@@ -27683,14 +27735,19 @@ function NecrogenesisGame() {
     const dyBarrel = worldAimY - activeLaserOriginY;
     const cursorDistFromBarrel = Math.hypot(dxBarrel, dyBarrel);
 
+    const barrelAimAng = Math.atan2(dyBarrel, dxBarrel);
+    const sameHemisphere =
+      Math.cos(barrelAimAng - s.playerAngle) > 0.45 &&
+      Math.hypot(worldAimX - s.playerX, worldAimY - (s.playerY - 34)) > 42;
     const rayAngle =
       vatsLockedEnemy
-        ? Math.atan2(dyBarrel, dxBarrel)
+        ? barrelAimAng
         : !isMobile &&
             raw.hasMouseMoved &&
             !raw.quickTurnHold &&
-            cursorDistFromBarrel > 14
-          ? Math.atan2(dyBarrel, dxBarrel)
+            cursorDistFromBarrel > 14 &&
+            sameHemisphere
+          ? barrelAimAng
           : s.playerAngle;
     s.shotAngle = rayAngle;
 
@@ -30110,6 +30167,30 @@ function NecrogenesisGame() {
           segCount,
         );
 
+    if (typeof window !== 'undefined') {
+      (window as unknown as Record<string, unknown>).__NG_QA = {
+        roomId: room.id,
+        operativeId: operativeIdRef.current,
+        playerX: s.playerX,
+        playerY: s.playerY,
+        camX: s.camX,
+        camY: s.camY,
+        camZoom: s.camZoom,
+        playerAngle: s.playerAngle,
+        shotAngle: s.shotAngle,
+        coneAngle: coneAngleDraw,
+        coneOx: coneOxDraw,
+        coneOy: coneOyDraw,
+        conePoint0X: cone.points[0]?.x ?? coneOxDraw,
+        conePoint0Y: cone.points[0]?.y ?? coneOyDraw,
+        laserEndX: s.laserEndX,
+        laserEndY: s.laserEndY,
+        equippedWeapon: s.equippedWeapon,
+        flashlightOn: s.flashlightOn,
+        stepIndex: trainingStateRef.current.stepIndex,
+      };
+    }
+
     const showDesktopReticle =
       (!isMobile || Boolean(virtualControlRef.current.aimActive)) &&
       !s.isDying &&
@@ -30171,6 +30252,7 @@ function NecrogenesisGame() {
       sector00Unlocked: masterySummaryRef.current.sector00Unlocked,
       aegis00Unlocked: masteryStateRef.current.aegis00Unlocked,
       ballisticDummies: s.ballisticDummies,
+      trainingStepIndex: trainingStateRef.current.stepIndex,
       floatingDamageNumbers: s.floatingDamageNumbers,
       tacticalCallouts: s.tacticalCallouts,
       vatsRenderState,
@@ -31785,6 +31867,7 @@ html, body, *, *::before, *::after {
             stepIndex={trainingStepIndex}
             operativeId={operativeIdRef.current}
             isVoiceEnabled={isVoiceEnabled}
+            slot={cradleSlot}
             onToggleVoice={() => {
               handleUpdateAudioSettings({
                 voiceMuted: !audioSettings.voiceMuted,

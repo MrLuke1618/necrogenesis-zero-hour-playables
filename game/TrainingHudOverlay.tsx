@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import {DESIGN_TOKENS} from '../theme';
 import {OperativeId} from './types';
+import {CradleAdvisorySlot} from './CradleAdvisoryToast';
 import {sanitizeDialogueAndHudText} from '../constants';
 import {
   TRAINING_STEPS,
@@ -24,6 +25,7 @@ export interface TrainingHudOverlayProps {
   stepIndex: number;
   operativeId: OperativeId;
   isVoiceEnabled: boolean;
+  slot?: CradleAdvisorySlot;
   onToggleVoice: () => void;
   onReplayVo: () => void;
   onSwitchOperative: (operativeId: OperativeId) => void;
@@ -38,6 +40,7 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
   stepIndex,
   operativeId,
   isVoiceEnabled,
+  slot = 'TOP_LEFT',
   onToggleVoice,
   onReplayVo,
   onSwitchOperative,
@@ -55,24 +58,26 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
   const totalDrills = TRAINING_STEPS.length - 1; // 11 drills
   const [isCollapsed, setIsCollapsed] = React.useState(false);
 
+  const slotPositionClass = 'top-[84px] left-3 right-[122px]';
+
   return (
     <div
       data-testid="training-hud-overlay"
-      className="absolute top-[82px] left-1/2 -translate-x-1/2 z-30 pointer-events-auto w-[min(492px,calc(100vw-24px))]">
+      className={`absolute ${slotPositionClass} z-30 pointer-events-none transition-all duration-200`}>
       <div
-        className="rounded-lg border px-3 py-2 shadow-2xl backdrop-blur-md flex flex-col gap-1.5"
+        className="pointer-events-auto rounded-lg border px-2.5 py-2 shadow-xl backdrop-blur-md flex flex-col gap-1.5"
         style={{
-          backgroundColor: 'rgba(10, 15, 24, 0.92)',
+          backgroundColor: 'rgba(10, 15, 24, 0.90)',
           borderColor: isComplete
-            ? 'rgba(16, 185, 129, 0.65)'
-            : 'rgba(34, 211, 238, 0.45)',
+            ? 'rgba(16, 185, 129, 0.55)'
+            : 'rgba(34, 211, 238, 0.35)',
           boxShadow: isComplete
-            ? '0 0 24px rgba(16, 185, 129, 0.22)'
-            : '0 0 22px rgba(34, 211, 238, 0.16)',
+            ? '0 0 18px rgba(16, 185, 129, 0.18)'
+            : '0 0 16px rgba(34, 211, 238, 0.12)',
         }}>
         {/* Top Row: Step Counter + Compact Controls */}
         <div className="flex items-center justify-between gap-1.5 flex-wrap">
-          <div className="flex items-center gap-1.5 min-w-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
             <span
               className="text-[14px] font-bold tracking-[0.06em] uppercase shrink-0"
               style={{
@@ -83,7 +88,7 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
             </span>
             {!isCollapsed && (
               <span
-                className="text-[14px] font-bold text-[#F8FAFC] truncate"
+                className="text-[14px] font-bold text-[#F8FAFC] whitespace-normal break-words leading-tight"
                 style={{fontFamily: DESIGN_TOKENS.fonts.display}}>
                 {sanitizeDialogueAndHudText(step.title)}
               </span>
@@ -210,7 +215,7 @@ export const TrainingHudOverlay: React.FC<TrainingHudOverlayProps> = ({
                   }}>
                   {`KEY: ${step.keyHint}`}
                 </span>
-                <span className="text-[#94A3B8] truncate" style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
+                <span className="text-[#94A3B8] whitespace-normal break-words text-right" style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
                   {sanitizeDialogueAndHudText(opProfile.callsign)}
                 </span>
               </div>

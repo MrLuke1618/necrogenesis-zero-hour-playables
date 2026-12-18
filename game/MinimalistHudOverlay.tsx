@@ -2130,17 +2130,12 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           </div>
         )}
 
-      {/* 1. UNIFIED TOP HEADER ROW: LEFT CLOCK/ROOM/STATUS & RIGHT MINIMAP/MENU (CLEARS 76px YT BAR & TR-00 BANNER) */}
+      {/* 1. UNIFIED TOP HEADER ROW: LEFT CLOCK/ROOM/STATUS & RIGHT MINIMAP/MENU (MATCHES CAMPAIGN & TR-00) */}
       <div
         data-testid="hud-top-header-row"
-        className={`absolute ${
-          currentRoomId === 'training_range'
-            ? 'top-[274px]'
-            : 'top-3'
-        } left-0 right-0 z-20 flex items-start justify-between gap-2 px-3 pointer-events-none transition-all duration-300 ${cornerVisibilityClass}`}>
+        className={`absolute top-3 left-0 right-0 z-20 flex items-start justify-between gap-2 px-3 pointer-events-none transition-all duration-300 ${cornerVisibilityClass}`}>
       <div
         className="pointer-events-auto flex flex-col items-start gap-1.5 min-w-0 flex-1 max-w-none">
-        {currentRoomId !== 'training_range' && (
         <div
           data-testid="hud-top-left-room-box"
           className="w-full px-2.5 py-2 shadow-lg"
@@ -2371,7 +2366,6 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             </div>
           )}
         </div>
-        )}
         {topLeftAdvisory}
 
         {/* Mobile Top-Left Direct Tap Zone: ECG Monitor (Quick-Heal) + Partner Badge */}
