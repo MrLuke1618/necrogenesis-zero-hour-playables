@@ -2867,62 +2867,15 @@ export function drawMultiLayeredFloorDepth(
         0.16,
       );
 
-      // Outer rotating turbine ring (clockwise)
-      ctx.save();
-      ctx.translate(rcx + subDx * 0.8, rcy + subDy * 0.8);
-      ctx.rotate(timeSec * 0.55);
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.arc(0, 0, 195, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.strokeStyle = aegisOverrideComplete ? '#2EC4B6' : '#F4A261';
-      ctx.lineWidth = 5;
-      for (let b = 0; b < 12; b++) {
-        const a = (b * Math.PI) / 6;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 125, Math.sin(a) * 125);
-        ctx.lineTo(Math.cos(a + 0.18) * 195, Math.sin(a + 0.18) * 195);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Inner counter-rotating turbine ring
-      ctx.save();
-      ctx.translate(rcx + subDx * 0.45, rcy + subDy * 0.45);
-      ctx.rotate(-timeSec * 1.05);
-      ctx.strokeStyle = '#475569';
-      ctx.lineWidth = 10;
-      ctx.beginPath();
-      ctx.arc(0, 0, 142, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let b = 0; b < 8; b++) {
-        const a = (b * Math.PI) / 4;
-        ctx.strokeStyle = '#67E8F9';
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(Math.cos(a) * 96, Math.sin(a) * 96);
-        ctx.lineTo(Math.cos(a - 0.2) * 142, Math.sin(a - 0.2) * 142);
-        ctx.stroke();
-      }
-      ctx.restore();
-
-      // Transparent Industrial Steel Floor Grate Mesh over the Turbine Pit
-      ctx.strokeStyle = 'rgba(30, 41, 59, 0.78)';
-      ctx.lineWidth = 2.2;
-      for (let gx = rcx - outerR; gx <= rcx + outerR; gx += 26) {
-        ctx.beginPath();
-        ctx.moveTo(gx, rcy - outerR);
-        ctx.lineTo(gx, rcy + outerR);
-        ctx.stroke();
-      }
-      for (let gy = rcy - outerR; gy <= rcy + outerR; gy += 26) {
-        ctx.beginPath();
-        ctx.moveTo(rcx - outerR, gy);
-        ctx.lineTo(rcx + outerR, gy);
-        ctx.stroke();
-      }
+      // Soft radial core glow only (Flow AI base tile + rea_core_vessel prop replace legacy wireframe turbine)
+      drawCachedGlowStamp(
+        ctx,
+        'cyan',
+        rcx + subDx * 0.4,
+        rcy + subDy * 0.4,
+        outerR * 0.62,
+        0.24,
+      );
       ctx.restore();
     }
 
@@ -3905,38 +3858,11 @@ export function drawRoomArchetypeEnvironment25D(
         }
       }
 
-      if (id === 'b2_ring_corridor') {
-        const rcx = 720;
-        const rcy = 460;
-        ctx.strokeStyle = 'rgba(30, 41, 59, 0.72)';
-        ctx.lineWidth = 110;
-        ctx.beginPath();
-        ctx.arc(rcx, rcy, 345, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = 'rgba(244, 162, 97, 0.36)';
-        ctx.setLineDash([18, 14]);
-        ctx.lineWidth = 2.4;
-        ctx.beginPath();
-        ctx.arc(rcx, rcy, 345, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.strokeStyle = 'rgba(103, 232, 249, 0.22)';
-        ctx.lineWidth = 2;
-        for (let s = 0; s < 8; s++) {
-          const ang = (s * Math.PI) / 4;
-          ctx.beginPath();
-          ctx.moveTo(rcx + Math.cos(ang) * 288, rcy + Math.sin(ang) * 288);
-          ctx.lineTo(rcx + Math.cos(ang) * 402, rcy + Math.sin(ang) * 402);
-          ctx.stroke();
-        }
-      }
-
-      if (id === 'b2_reactor' || id === 'ext_reactor') {
-        const rcx = id === 'b2_reactor' ? 710 : 700;
-        const rcy = id === 'b2_reactor' ? 460 : 440;
-        const ringR = id === 'b2_reactor' ? 330 : 310;
+      // Layered Flow AI tiles + props now replace legacy wireframe ring overlays in B2-11 & B2-13.
+      if (id === 'ext_reactor') {
+        const rcx = 700;
+        const rcy = 440;
+        const ringR = 310;
         ctx.strokeStyle = 'rgba(56, 189, 248, 0.3)';
         ctx.lineWidth = 2.6;
         ctx.beginPath();
@@ -3980,14 +3906,7 @@ export function drawRoomArchetypeEnvironment25D(
         const rcx = 720;
         const rcy = 460;
         const pulse = 0.65 + 0.35 * Math.sin(timeSec * 2.8);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${0.32 + pulse * 0.14})`;
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(rcx, rcy, 290, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.arc(rcx, rcy, 400, 0, Math.PI * 2);
-        ctx.stroke();
+        drawCachedGlowStamp(ctx, 'cyan', rcx, rcy, 360, 0.16 * pulse);
       }
 
       if (id === 'b2_reactor' || id === 'ext_reactor') {
@@ -4611,19 +4530,9 @@ function drawRoomStorytellingDetails(
       ctx.restore();
     }
   } else if (roomId === 'b2_coolant_tower') {
-    ctx.save();
-    ctx.strokeStyle = '#38BDF8';
-    ctx.lineWidth = 7;
-    ctx.beginPath();
-    ctx.moveTo(95, 92);
-    ctx.lineTo(985, 92);
-    ctx.moveTo(95, 568);
-    ctx.lineTo(985, 568);
-    ctx.stroke();
-    ctx.strokeStyle = '#E0F2FE';
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.restore();
+    // Coolant glow accents over Flow AI floor tile (no flat vector bars)
+    drawCachedGlowStamp(ctx, 'frost', 540, 120, 160, 0.18);
+    drawCachedGlowStamp(ctx, 'frost', 540, 540, 160, 0.18);
   } else if (roomId === 'b2_elevator') {
     // Rising industrial freight elevator shaft rails & scrolling coastal foundry girder markers
     ctx.save();

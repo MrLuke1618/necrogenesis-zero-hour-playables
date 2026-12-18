@@ -1,0 +1,60 @@
+{
+  "frames": {
+    "rec_guard_booth": {
+      "x": 4,
+      "y": 4,
+      "w": 240,
+      "h": 117
+    },
+    "rec_booth_glass_n": {
+      "x": 248,
+      "y": 4,
+      "w": 240,
+      "h": 154
+    },
+    "rec_turret_barricade": {
+      "x": 492,
+      "y": 4,
+      "w": 240,
+      "h": 163
+    },
+    "obs_emblem_statue": {
+      "x": 736,
+      "y": 4,
+      "w": 240,
+      "h": 234
+    },
+    "obs_b1_elevator": {
+      "x": 4,
+      "y": 242,
+      "w": 240,
+      "h": 180
+    },
+    "atr_pillar_nw": {
+      "x": 248,
+      "y": 242,
+      "w": 109,
+      "h": 240
+    },
+    "grn_west_planter": {
+      "x": 361,
+      "y": 242,
+      "w": 240,
+      "h": 158
+    },
+    "grn_south_planter": {
+      "x": 605,
+      "y": 242,
+      "w": 240,
+      "h": 169
+    },
+    "grn_flora_cluster": {
+      "x": 4,
+      "y": 486,
+      "w": 240,
+      "h": 162
+    }
+  },
+  "atlasW": 1024,
+  "atlasH": 652
+}

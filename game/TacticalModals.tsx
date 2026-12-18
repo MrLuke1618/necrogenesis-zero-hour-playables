@@ -101,7 +101,12 @@ import {
   ExtractionDropPodChoiceId,
   ExtractionSecurityRelay,
 } from './extractionMode';
-import {FACILITY_ROOMS, ROOMS_BY_FLOOR, getRoomFloor} from './rooms';
+import {
+  FACILITY_ROOMS,
+  ROOMS_BY_FLOOR,
+  getRoomFloor,
+  resolveRoomDef,
+} from './rooms';
 import {
   ActiveTapePlaybackState,
   AirlockRescuePhase,
@@ -2028,7 +2033,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
           const row = Math.floor(idx / 2);
           const fx = pad + col * (cellW + pad);
           const fy = pad + row * (cellH + pad);
-          const rDef = FACILITY_ROOMS[fd.roomId];
+          const rDef = FACILITY_ROOMS[fd.roomId] ?? resolveRoomDef(fd.roomId);
+          if (!rDef) return;
 
           ctx.save();
           ctx.beginPath();
@@ -2702,9 +2708,15 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                 </div>
 
                 {/* FULL-WIDTH SPACIOUS ITEM PREVIEW STAGE */}
-                <div className="relative w-full flex-1 min-h-[155px] rounded-md border border-[#334155] bg-[#04070D] flex flex-col items-center justify-center gap-2 overflow-hidden">
+                <div className="relative w-full flex-1 min-h-[168px] p-3 rounded-md border border-[#334155] bg-[#04070D] flex flex-col items-center justify-center gap-2 overflow-hidden">
                   {activeBagSlot ? (
-                    <ProceduralItemIcon itemId={activeBagSlot.itemId} size={88} />
+                    <div className="relative flex items-center justify-center animate-[pulse_3.2s_ease-in-out_infinite]">
+                      <div
+                        className="absolute inset-0 rounded-full blur-xl opacity-30 pointer-events-none"
+                        style={{backgroundColor: '#22D3EE'}}
+                      />
+                      <ProceduralItemIcon itemId={activeBagSlot.itemId} size={216} className="max-w-full max-h-full" />
+                    </div>
                   ) : (
                     <span
                       className="text-[14px] font-bold tracking-[0.2em] text-[#64748B]"
@@ -3013,7 +3025,7 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     </div>
 
                     <div className="w-full flex-1 min-h-[145px] rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center">
-                      <ProceduralItemIcon itemId={iconItemId} size={86} />
+                      <ProceduralItemIcon itemId={iconItemId} size={200} className="max-w-full max-h-full" />
                     </div>
 
                     <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 space-y-2">
@@ -3751,7 +3763,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     }
 
     if (isDevSandboxRoom(currentRoomId)) {
-      const activeDevDef = FACILITY_ROOMS[currentRoomId];
+      const activeDevDef =
+        FACILITY_ROOMS[currentRoomId] ?? resolveRoomDef(currentRoomId);
       const markerDeg = (playerAngle * 180) / Math.PI;
       const isSector87Open = Boolean(
         sector87Unlocked || currentRoomId === 'dev_87',
@@ -3827,29 +3840,29 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
         clusterBoxes.dev_sandbox;
       const livePx =
         activeBox.x +
-        clamp(playerX / Math.max(1, activeDevDef.width), 0.1, 0.9) *
+        clamp(playerX / Math.max(1, activeDevDef?.width ?? 1200), 0.1, 0.9) *
           activeBox.w;
       const livePy =
         activeBox.y +
-        clamp(playerY / Math.max(1, activeDevDef.height), 0.14, 0.86) *
+        clamp(playerY / Math.max(1, activeDevDef?.height ?? 760), 0.14, 0.86) *
           activeBox.h;
 
       const hubScaleX =
-        clusterBoxes.dev_sandbox.w / FACILITY_ROOMS.dev_sandbox.width;
+        clusterBoxes.dev_sandbox.w / Math.max(1, FACILITY_ROOMS.dev_sandbox?.width ?? 1200);
       const hubScaleY =
-        clusterBoxes.dev_sandbox.h / FACILITY_ROOMS.dev_sandbox.height;
+        clusterBoxes.dev_sandbox.h / Math.max(1, FACILITY_ROOMS.dev_sandbox?.height ?? 760);
       const rangeScaleX =
-        clusterBoxes.dev_range.w / FACILITY_ROOMS.dev_range.width;
+        clusterBoxes.dev_range.w / Math.max(1, FACILITY_ROOMS.dev_range?.width ?? 1200);
       const rangeScaleY =
-        clusterBoxes.dev_range.h / FACILITY_ROOMS.dev_range.height;
+        clusterBoxes.dev_range.h / Math.max(1, FACILITY_ROOMS.dev_range?.height ?? 760);
       const arenaScaleX =
-        clusterBoxes.dev_arena.w / FACILITY_ROOMS.dev_arena.width;
+        clusterBoxes.dev_arena.w / Math.max(1, FACILITY_ROOMS.dev_arena?.width ?? 1200);
       const arenaScaleY =
-        clusterBoxes.dev_arena.h / FACILITY_ROOMS.dev_arena.height;
+        clusterBoxes.dev_arena.h / Math.max(1, FACILITY_ROOMS.dev_arena?.height ?? 760);
       const stageScaleX =
-        clusterBoxes.dev_stage.w / FACILITY_ROOMS.dev_stage.width;
+        clusterBoxes.dev_stage.w / Math.max(1, FACILITY_ROOMS.dev_stage?.width ?? 1200);
       const stageScaleY =
-        clusterBoxes.dev_stage.h / FACILITY_ROOMS.dev_stage.height;
+        clusterBoxes.dev_stage.h / Math.max(1, FACILITY_ROOMS.dev_stage?.height ?? 760);
 
       return (
         <UnifiedTacticalModalShell
@@ -4388,26 +4401,31 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
     };
 
     const focusedStats = getRoomStats(inspectedRoomId);
-    const activeLayoutMap = FLOOR_MAP_LAYOUTS[mapFloor];
-    const activeLifts = FLOOR_LIFT_NODES[mapFloor];
-    const activeCorridors = FLOOR_CORRIDORS[mapFloor];
+    const activeLayoutMap = FLOOR_MAP_LAYOUTS[mapFloor] ?? FLOOR_MAP_LAYOUTS['1F'];
+    const activeLifts = FLOOR_LIFT_NODES[mapFloor] ?? [];
+    const activeCorridors = FLOOR_CORRIDORS[mapFloor] ?? [];
     const fitBox = computeFloorFitViewBox(mapFloor);
 
-    const curLayout = activeLayoutMap[currentRoomId];
-    const curRoomDef = FACILITY_ROOMS[currentRoomId] ?? FACILITY_ROOMS.reception;
+    const curLayout = activeLayoutMap?.[currentRoomId];
+    const curRoomDef =
+      FACILITY_ROOMS[currentRoomId] ??
+      resolveRoomDef(currentRoomId) ??
+      FACILITY_ROOMS.reception;
+    const safeRoomW = Math.max(1, curRoomDef?.width ?? 1200);
+    const safeRoomH = Math.max(1, curRoomDef?.height ?? 760);
     const rawMarkerX = curLayout
       ? curLayout.x +
-        clamp(playerX / curRoomDef.width, 0.14, 0.86) * curLayout.w
+        clamp(playerX / safeRoomW, 0.14, 0.86) * curLayout.w
       : 0;
     const rawMarkerY = curLayout
       ? curLayout.y +
-        clamp(playerY / curRoomDef.height, 0.18, 0.82) * curLayout.h
+        clamp(playerY / safeRoomH, 0.18, 0.82) * curLayout.h
       : 0;
     const ringSpec = curLayout?.ringShape;
     const ringAng = ringSpec
       ? Math.atan2(
-          playerY - curRoomDef.height * 0.5,
-          playerX - curRoomDef.width * 0.5,
+          playerY - safeRoomH * 0.5,
+          playerX - safeRoomW * 0.5,
         )
       : 0;
     const ringMidR = ringSpec ? (ringSpec.outerR + ringSpec.innerR) * 0.5 : 0;
@@ -7039,8 +7057,8 @@ export const TacticalModals: React.FC<TacticalModalsProps> = ({
                     {getItemText(curItem.slot.itemId).name}
                   </div>
                 </div>
-                <div className="w-full flex-1 min-h-[160px] rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center">
-                  <ProceduralItemIcon itemId={curItem.slot.itemId} size={88} />
+                <div className="w-full flex-1 min-h-[168px] p-3 rounded-md border border-[#334155] bg-[#04070D] flex items-center justify-center overflow-hidden">
+                  <ProceduralItemIcon itemId={curItem.slot.itemId} size={216} className="max-w-full max-h-full" />
                 </div>
                 <div className="shrink-0 rounded-md border border-[#1E293B] bg-[#0C121C] p-3 text-[14px] text-[#CBD5E1]">
                   {getItemText(curItem.slot.itemId).description}

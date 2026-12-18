@@ -229,12 +229,12 @@ export const PauseModal: React.FC<PauseModalProps> = ({
       onClose={onResume}
       closeLabel={t('menu.pausedAction')}
       bodyClassName="p-3 flex flex-col overflow-hidden">
-      <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col justify-between gap-2.5 max-w-[492px] w-full mx-auto">
-        {/* LIVE ANIMATED OPERATIVE STATUS HEADER */}
+      <div className="flex-1 min-h-0 h-full overflow-hidden flex flex-col justify-center gap-2.5 max-w-[492px] w-full mx-auto">
+        {/* PROMINENT HERO OPERATIVE STAGE (~164px TALL) */}
         <div
           data-testid="pause-live-operative-header"
-          className="shrink-0 rounded-lg border border-[#1E293B] bg-[#06090F] px-3 py-2 flex items-center gap-3">
-          <div className="relative w-[84px] h-[78px] shrink-0 rounded-md border border-[#1E293B] bg-[#04070D] overflow-hidden flex items-center justify-center">
+          className="shrink-0 rounded-lg border border-[#1E293B] bg-[#06090F] p-3 flex items-center gap-3.5">
+          <div className="relative w-[170px] h-[156px] shrink-0 rounded-md border border-[#22D3EE]/35 bg-[#04070D] overflow-hidden flex items-center justify-center">
             <OperativeLoadoutFigure
               operativeId={operativeId}
               outfitId="standard_issue"
@@ -247,15 +247,15 @@ export const PauseModal: React.FC<PauseModalProps> = ({
               compactDossier
               transparentBackdrop
               hideWeaponBadge
-              dossierSize={{width: 82, height: 78}}
+              dossierSize={{width: 170, height: 156}}
             />
           </div>
-          <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+          <div className="flex-1 min-w-0 flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-[#22D3EE] animate-pulse shrink-0" />
                 <span
-                  className="text-[15px] font-bold text-[#F8FAFC] truncate"
+                  className="text-[16px] font-bold text-[#F8FAFC] truncate"
                   style={{fontFamily: FONT_DISPLAY}}>
                   {opText.shortName}
                 </span>
@@ -268,26 +268,34 @@ export const PauseModal: React.FC<PauseModalProps> = ({
             </div>
             <PauseLiveTelemetryStrip active={isOpen} />
             <div
-              className="flex items-center justify-between gap-2 text-[14px] text-[#CBD5E1] leading-none"
+              className="flex flex-col gap-1 text-[14px] text-[#CBD5E1] leading-tight"
               style={{fontFamily: FONT_TELEMETRY}}>
               <span className="truncate">{`${activeRoom?.code ?? 'SEC'} ${getRoomName(currentRoomId)}`}</span>
-              <span className="text-[#22D3EE] font-bold shrink-0">{diffText.shortBadge}</span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#94A3B8]">{operativeId === 'elena' ? '85 MAX HP' : '105 MAX HP'}</span>
+                <span className="text-[#22D3EE] font-bold shrink-0">{diffText.shortBadge}</span>
+              </div>
             </div>
           </div>
         </div>
 
-        {/* TIGHT VERTICALLY STACKED ACTIVE PAUSE CARD (ZERO STRETCHED DEAD GAPS) */}
-        <div className="flex-1 min-h-0 flex flex-col justify-center overflow-hidden">
+        {/* TIGHTLY STACKED PAUSE CARD (ZERO DEAD BAND) */}
+        <div className="shrink-0 flex flex-col overflow-hidden">
           {pausePageIdx === 0 && (
             <div
               data-testid="pause-page-0-card"
-              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
-              <div className="space-y-0.5 border-b border-[#1E293B] pb-2">
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2">
+              <div className="border-b border-[#1E293B] pb-1.5 flex items-center justify-between">
                 <div
                   className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"
                   style={{fontFamily: FONT_TELEMETRY}}>
                   MISSION COMMANDS
                 </div>
+                <span
+                  className="text-[14px] text-[#94A3B8]"
+                  style={{fontFamily: FONT_TELEMETRY}}>
+                  ACTIVE RUN
+                </span>
               </div>
 
               <div className="flex flex-col gap-2">
@@ -370,7 +378,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           {pausePageIdx === 1 && (
             <div
               data-testid="pause-page-1-card"
-              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2">
               <div className="flex items-center justify-between gap-2 border-b border-[#1E293B] pb-2">
                 <span
                   className="text-[16px] font-bold text-[#F8FAFC]"
@@ -480,7 +488,7 @@ export const PauseModal: React.FC<PauseModalProps> = ({
           {pausePageIdx === 2 && (
             <div
               data-testid="pause-page-2-card"
-              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3.5 flex flex-col gap-2.5">
+              className="bg-[#06090F] border border-[#1E293B] rounded-lg p-3 flex flex-col gap-2">
               <div className="space-y-0.5 border-b border-[#1E293B] pb-2">
                 <div
                   className="text-[14px] font-bold tracking-[0.06em] text-[#22D3EE]"

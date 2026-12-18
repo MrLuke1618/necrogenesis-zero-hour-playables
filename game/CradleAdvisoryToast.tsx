@@ -100,8 +100,8 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
       data-testid="cradle-advisory-toast"
       className={`${isClearance ? 'fixed z-[110]' : 'absolute z-30'} ${
         hookMobile
-          ? 'bottom-[288px] left-3 max-w-[300px]'
-          : 'bottom-[284px] left-3 max-w-[310px]'
+          ? 'top-[154px] left-3 max-w-[300px]'
+          : 'top-[154px] left-3 max-w-[310px]'
       } pointer-events-none w-full pr-2`}>
       <div
         className="relative rounded-md border bg-[#070B12]/94 shadow-2xl overflow-hidden"

@@ -781,9 +781,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
           const pad = 8;
           const availW = w - pad * 2;
           const availH = h - pad * 2;
-          const scale = Math.min(availW / bp.width, availH / bp.height);
-          const drawW = bp.width * scale;
-          const drawH = bp.height * scale;
+          const scale = Math.min(availW / Math.max(1, bp?.width ?? 1200), availH / Math.max(1, bp?.height ?? 760));
+          const drawW = (bp?.width ?? 1200) * scale;
+          const drawH = (bp?.height ?? 760) * scale;
           const ox = (w - drawW) * 0.5;
           const oy = (h - drawH) * 0.5;
 
@@ -2459,9 +2459,9 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
             {showPartnerBadge && (
               <div
                 data-testid="hud-partner-badge"
-                className="min-w-[172px] max-w-[236px] px-2.5 py-1 flex items-center justify-between gap-2 shadow-md"
+                className="min-w-[196px] px-2.5 py-1 flex items-center justify-between gap-2.5 shadow-md"
                 style={cornerShellStyle}>
-                <div className="flex items-center gap-1.5 min-w-0">
+                <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                   <span
                     className="w-2 h-2 rounded-full shrink-0"
                     style={{
@@ -2470,7 +2470,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                     }}
                   />
                   <span
-                    className="text-[14px] font-bold tracking-[0.06em] text-slate-200 whitespace-normal break-words leading-tight"
+                    className="text-[14px] font-bold tracking-[0.06em] text-slate-200 whitespace-nowrap mr-1.5 leading-tight"
                     style={{fontFamily: "'Chakra Petch', sans-serif"}}>
                     {partnerName}
                   </span>
@@ -3078,7 +3078,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
               data-testid="hud-partner-badge"
               className="w-[172px] px-2.5 py-1 flex items-center justify-between gap-1.5 shadow-md"
               style={cornerShellStyle}>
-              <div className="flex items-center gap-1.5 min-w-0">
+              <div className="flex items-center gap-1.5 min-w-0 shrink-0">
                 <span
                   className="w-2 h-2 rounded-full shrink-0"
                   style={{
@@ -3087,7 +3087,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
                   }}
                 />
                 <span
-                  className="text-[14px] font-bold tracking-[0.04em] text-slate-200 whitespace-normal break-words leading-tight"
+                  className="text-[14px] font-bold tracking-[0.04em] text-slate-200 whitespace-nowrap mr-1.5 leading-tight"
                   style={{fontFamily: "'Chakra Petch', sans-serif"}}>
                   {partnerName}
                 </span>

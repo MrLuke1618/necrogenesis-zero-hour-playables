@@ -3,6 +3,10 @@ import {clamp, drawAsset, formatTime} from '../utils/helper';
 import {acousticDirector, canEnemyHearDecoyAt} from './acousticDirector';
 import {drawTopDownVanceEnhanced} from './CharacterSprites';
 import {
+  drawZone1fPilotFloor,
+  drawZone1fPilotLandmarkProp,
+} from './zone1fPilotLayers';
+import {
   BossEncounterRuntime,
   drawActiveBoss25D,
   drawArenaTraps25D,
@@ -591,6 +595,13 @@ function countReadyStaticTextures(
     'floor_b2_bio_reactor_bg',
     'floor_b1_containment_bg',
     'floor_1f_upper_facility_bg',
+  'zone_1f_base_tile',
+  'zone_1f_props_atlas',
+  'zone_1f_props_ext_atlas',
+  'zone_b1_base_tile',
+  'zone_b1_props_atlas',
+  'zone_b2_base_tile',
+  'zone_b2_props_atlas',
     'three_emblem_pedestal',
     'crt_save_terminal',
     'storage_chest',
@@ -1297,6 +1308,9 @@ export function drawFloorBackdrop25D(
   options?: {staticOnly?: boolean},
 ): boolean {
   void options;
+  if (drawZone1fPilotFloor(ctx, room, assets)) {
+    return true;
+  }
   const key =
     room.isSafeRoom && room.id !== 'b2_elevator'
       ? 'safe_room_sanctuary_bg'
@@ -6665,16 +6679,18 @@ function renderWorldAndLightingViewport(
     const item = ACTIVE_SORT_SLICE[sIdx];
     if (item.kind === 'obstacle') {
       const obs = activeObstacles[item.index];
-      drawExtrudedObstacle25D(
-        ctx,
-        obs,
-        item.index,
-        room,
-        vpX,
-        vpY,
-        lightQuery,
-        obsFlags,
-      );
+      if (!drawZone1fPilotLandmarkProp(ctx, obs, room.id, assets)) {
+        drawExtrudedObstacle25D(
+          ctx,
+          obs,
+          item.index,
+          room,
+          vpX,
+          vpY,
+          lightQuery,
+          obsFlags,
+        );
+      }
     } else if (item.kind === 'crate') {
       const c = crates[item.index];
       const inBeam =

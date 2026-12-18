@@ -23,7 +23,46 @@ export const ITEM_ASSET_IMAGE_URLS: Partial<Record<ItemId, string>> = {
   emblem_moon: ASSET_URLS.emblem_medallions_icon,
   emblem_star: ASSET_URLS.emblem_medallions_icon,
   ammo_9mm: ASSET_URLS.ammo_box_9mm,
+  ammo_38: ASSET_URLS.item_ammo_38,
+  ammo_smg: ASSET_URLS.item_ammo_smg,
+  ammo_shotgun: ASSET_URLS.item_ammo_shotgun,
+  ammo_magnum: ASSET_URLS.item_ammo_magnum,
+  ammo_cryo_cell: ASSET_URLS.item_ammo_cryo_cell,
+  ammo_acid_rounds: ASSET_URLS.item_ammo_acid_rounds,
+  ammo_incendiary_rounds: ASSET_URLS.item_ammo_incendiary_rounds,
+  flashbang: ASSET_URLS.item_flashbang,
+  frag_grenade: ASSET_URLS.item_frag_grenade,
+  cryo_canister: ASSET_URLS.prop_cryo_canister,
+  blue_herb: ASSET_URLS.item_blue_herb,
+  med_spray: ASSET_URLS.item_med_spray,
+  antidote_gel: ASSET_URLS.item_antidote_gel,
+  detox_bio_booster: ASSET_URLS.item_antidote_gel,
+  enhanced_biogel: ASSET_URLS.item_enhanced_biogel,
+  full_biogel: ASSET_URLS.item_enhanced_biogel,
+  chem_fluid: ASSET_URLS.item_chem_fluid,
+  chem_reagent: ASSET_URLS.item_chem_fluid,
+  scrap_metal: ASSET_URLS.item_scrap_metal,
   gunpowder: ASSET_URLS.gunpowder_jar,
+  high_grade_gunpowder: ASSET_URLS.item_high_grade_gunpowder,
+  glass_bottle: ASSET_URLS.item_glass_bottle,
+  bolt_cutters: ASSET_URLS.item_bolt_cutters,
+  keycard_alpha: ASSET_URLS.item_keycard_alpha,
+  cryo_keycard: ASSET_URLS.item_keycard_alpha,
+  keycard_morgue: ASSET_URLS.item_keycard_alpha,
+  security_override_card: ASSET_URLS.item_security_override_card,
+  b2_override_keycard: ASSET_URLS.item_security_override_card,
+  keycard_armory: ASSET_URLS.item_security_override_card,
+  architect_override_card: ASSET_URLS.item_security_override_card,
+  lab_access_badge: ASSET_URLS.item_lab_access_badge,
+  daniel_vance_id: ASSET_URLS.item_lab_access_badge,
+  silver_directors_key: ASSET_URLS.item_silver_directors_key,
+  tarnished_bone_key: ASSET_URLS.item_silver_directors_key,
+  upgrade_extended_barrel: ASSET_URLS.item_upgrade_extended_barrel,
+  tactical_compensator_9mm: ASSET_URLS.item_upgrade_extended_barrel,
+  upgrade_reinforced_stock: ASSET_URLS.item_upgrade_reinforced_stock,
+  upgrade_custom_parts: ASSET_URLS.item_upgrade_custom_parts,
+  ballistic_vest: ASSET_URLS.item_ballistic_vest,
+  hazmat_coat: ASSET_URLS.item_hazmat_coat,
   save_disk: ASSET_URLS.save_disk,
 };
 
@@ -298,8 +337,9 @@ export const ProceduralItemIcon: React.FC<{
   size?: number;
   className?: string;
 }> = ({itemId, size = 40, className = ''}) => {
-  const [imgFailed, setImgFailed] = useState(false);
-  const imgUrl = !imgFailed ? ITEM_ASSET_IMAGE_URLS[itemId] : undefined;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const rawUrl = ITEM_ASSET_IMAGE_URLS[itemId];
+  const imgUrl = rawUrl && failedUrl !== rawUrl ? rawUrl : undefined;
 
   if (imgUrl) {
     const emblemFilter =
@@ -317,10 +357,12 @@ export const ProceduralItemIcon: React.FC<{
         alt=""
         width={size}
         height={size}
-        onError={() => setImgFailed(true)}
+        onError={() => setFailedUrl(rawUrl ?? null)}
         style={{
           width: `${size}px`,
           height: `${size}px`,
+          maxWidth: '100%',
+          maxHeight: '100%',
           objectFit: 'contain',
           filter: emblemFilter,
         }}
