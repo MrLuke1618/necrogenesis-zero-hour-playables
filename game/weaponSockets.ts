@@ -446,6 +446,11 @@ function angularDiffRad(a: number, b: number): number {
   return Math.abs(d);
 }
 
+const lastFacingLeftByOp: Record<string, boolean> = {
+  vance: false,
+  elena: false,
+};
+
 export function resolveDir8WithHysteresis(
   aimAngle: number,
   prevDir8?: Dir8,
@@ -454,6 +459,13 @@ export function resolveDir8WithHysteresis(
   const prev = prevDir8 ?? lastResolvedDir8ByOp[opKey];
   const norm = Math.atan2(Math.sin(aimAngle), Math.cos(aimAngle));
   const deg = (norm * 180) / Math.PI;
+  const cosNorm = Math.cos(norm);
+
+  // Straight-down vertical lock zone (90° ± 15°): force single canonical S sprite with zero mirroring
+  if (deg >= 75 && deg <= 105) {
+    lastResolvedDir8ByOp[opKey] = 'S';
+    return { dir8: 'S', dir5: 'S', flipX: false, facingRight: true };
+  }
 
   let rawDir8: Dir8 = 'E';
   if (deg >= -22.5 && deg < 22.5) rawDir8 = 'E';
@@ -473,6 +485,10 @@ export function resolveDir8WithHysteresis(
     }
   }
   lastResolvedDir8ByOp[opKey] = dir8;
+
+  if (Math.abs(cosNorm) > 0.12) {
+    lastFacingLeftByOp[opKey] = cosNorm < 0;
+  }
 
   let dir5: Dir5Base = 'E';
   let flipX = false;
@@ -507,10 +523,11 @@ export function resolveDir8WithHysteresis(
   }
 
   const facingRight =
-    dir8 === 'E' ||
-    dir8 === 'SE' ||
-    dir8 === 'NE' ||
-    (dir8 === 'S' || dir8 === 'N' ? Math.cos(norm) >= 0 : false);
+    dir8 === 'E' || dir8 === 'SE' || dir8 === 'NE'
+      ? true
+      : dir8 === 'W' || dir8 === 'SW' || dir8 === 'NW'
+        ? false
+        : !lastFacingLeftByOp[opKey];
   return { dir8, dir5, flipX, facingRight };
 }
 
@@ -723,7 +740,9 @@ export function computeVancePilotOpticsWorld(
   const anchor = anchors[state][dir5];
   const cosAim = Math.cos(effectiveAimAngle);
   const sinAim = Math.sin(effectiveAimAngle);
-  const flipY = cosAim < 0;
+  // Lock weapon flipY off in the straight-down S vertical lock zone (90° ± 15°) and use hysteresis outside it
+  const isStraightDownLock = dir5 === 'S' && sinAim >= 0.9659;
+  const flipY = isStraightDownLock ? false : !facingRight;
 
   const localHandX = (anchor.handX - 64) * (flipX ? -1 : 1) * worldScale;
   const localHandY = (anchor.handY - 118) * worldScale;

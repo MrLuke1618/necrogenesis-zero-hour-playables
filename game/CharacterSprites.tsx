@@ -50,6 +50,7 @@ import {
 import {
   canUseVance8DirPilot,
   computeVancePilotOpticsWorld,
+  drawVancePilotWithWeaponSockets,
 } from './weaponSockets';
 import {
   ElenaPrebakedSheetKey,
@@ -2902,7 +2903,16 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
             showcaseAssets,
           );
 
+        const pilot8DirShowcaseReady = canUseVance8DirPilot({
+          operativeId: opSheetId,
+          equippedWeapon: activeFigureWeapon,
+          hp: !isDossier && isDanger ? 20 : 100,
+          hurtTimer: 0,
+          assets: showcaseAssets,
+        });
+
         if (
+          pilot8DirShowcaseReady ||
           vanceShowcaseReady ||
           elenaShowcaseReady ||
           opRenderer.isActionReady(
@@ -2940,7 +2950,86 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
 
           const outfitVar = OUTFIT_SPECS[st.outfitId][opSheetId];
 
-          if (vanceShowcaseReady && vanceShowcaseStance) {
+          if (pilot8DirShowcaseReady) {
+            const showcaseAimAngle = 0.08 * Math.sin(t * 1.4);
+            const showcaseHp = !isDossier && isDanger ? 20 : 100;
+            const showcaseOptics = computeVancePilotOpticsWorld(
+              centerX,
+              footY,
+              sprSize * 0.92,
+              showcaseAimAngle,
+              true,
+              showcaseAction,
+              activeFigureWeapon,
+              t,
+              {
+                operativeId: opSheetId,
+                hp: showcaseHp,
+                flashlightOn: true,
+              },
+            );
+            // Subtle live flashlight cone & tactical laser anchored to muzzle
+            if (showcaseOptics.laserActive) {
+              ctx.save();
+              const coneLen = Math.max(70, w * 0.55);
+              const coneSpread = 0.24;
+              const cg = ctx.createRadialGradient(
+                showcaseOptics.shoulderX,
+                showcaseOptics.shoulderY,
+                2,
+                showcaseOptics.shoulderX,
+                showcaseOptics.shoulderY,
+                coneLen,
+              );
+              cg.addColorStop(
+                0,
+                isElena
+                  ? 'rgba(103, 232, 249, 0.28)'
+                  : 'rgba(255, 243, 176, 0.28)',
+              );
+              cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+              ctx.fillStyle = cg;
+              ctx.beginPath();
+              ctx.moveTo(showcaseOptics.shoulderX, showcaseOptics.shoulderY);
+              ctx.arc(
+                showcaseOptics.shoulderX,
+                showcaseOptics.shoulderY,
+                coneLen,
+                showcaseAimAngle - coneSpread,
+                showcaseAimAngle + coneSpread,
+              );
+              ctx.closePath();
+              ctx.fill();
+
+              ctx.strokeStyle = isElena
+                ? 'rgba(34, 211, 238, 0.65)'
+                : 'rgba(239, 68, 68, 0.65)';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.moveTo(showcaseOptics.laserStartX, showcaseOptics.laserStartY);
+              ctx.lineTo(
+                showcaseOptics.laserStartX + Math.cos(showcaseAimAngle) * coneLen,
+                showcaseOptics.laserStartY + Math.sin(showcaseAimAngle) * coneLen,
+              );
+              ctx.stroke();
+              ctx.restore();
+            }
+            drawVancePilotWithWeaponSockets(ctx, {
+              x: centerX,
+              y: footY,
+              drawSize: sprSize * 0.92,
+              aimAngle: showcaseAimAngle,
+              facingRight: true,
+              operativeId: opSheetId,
+              equippedWeapon: activeFigureWeapon,
+              hp: showcaseHp,
+              maxHp: 100,
+              timeSec: t,
+              scaleY: breathScaleY,
+              flashlightOn: true,
+              assets: showcaseAssets,
+            });
+          } else if (vanceShowcaseReady && vanceShowcaseStance) {
             drawVancePrebakedFrame(ctx, {
               x: centerX,
               y: footY,
