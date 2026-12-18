@@ -115,6 +115,7 @@ import {isVancePrebakedSheetReady} from './vancePrebakedSheets';
 import {
   canUseVance8DirPilot,
   computeVancePilotOpticsWorld,
+  drawDroppedWeaponOnDeath,
   drawPilotShellSprite,
   drawVancePilotBodyOnly,
 } from './weaponSockets';
@@ -3132,15 +3133,18 @@ function renderWorldAndLightingViewport(
     player.maxHp > 0 ? Math.max(0, Math.min(1, player.hp / player.maxHp)) : 1;
 
   const battery = player.flashlightBattery ?? 100;
+  const isPlayerDeadOrDying = Boolean(player.isDying || player.hp <= 0);
   const fState: FlashlightOperationalState =
-    player.flashlightState ??
-    (!player.flashlightOn
+    isPlayerDeadOrDying && !state.defeatState?.detachedFlashlight?.active
       ? 'OFF'
-      : battery <= 0
-        ? 'EMERGENCY_RED'
-        : battery <= 35
-          ? 'LOW_FLICKER'
-          : 'HIGH_OUTPUT');
+      : (player.flashlightState ??
+        (!player.flashlightOn
+          ? 'OFF'
+          : battery <= 0
+            ? 'EMERGENCY_RED'
+            : battery <= 35
+              ? 'LOW_FLICKER'
+              : 'HIGH_OUTPUT'));
   const fIntensity = player.flashlightIntensity ?? 1.0;
   const lensCracked = Boolean(player.flashlightLensCracked);
   const tierOptics = getTacticalLoadoutTier(
@@ -3254,6 +3258,8 @@ function renderWorldAndLightingViewport(
           timeSec,
           {
             operativeId: player.operativeId,
+            isDying: Boolean(player.isDying || player.hp <= 0),
+            hp: player.hp,
             isStealthActive: Boolean(player.isStealthActive),
             isSprinting: Boolean(player.isSprinting),
             recoilTimer: player.recoilTimer ?? 0,
@@ -7689,6 +7695,21 @@ function renderWorldAndLightingViewport(
               (Math.cos(defeat.hitAngle) >= 0 ? 0.24 : -0.24)
             : 0;
         const hideShoulderLight = Boolean(defeat?.detachedFlashlight?.active);
+        if (
+          !isDev87 &&
+          (player.isDying || player.hp <= 0) &&
+          player.equippedWeapon !== 'unarmed'
+        ) {
+          drawDroppedWeaponOnDeath(ctx, {
+            x: player.x,
+            y: player.y,
+            facingRight: stabilizedFacingRight,
+            operativeId: player.operativeId,
+            equippedWeapon: player.equippedWeapon,
+            deathElapsedSec: defeat?.timerSec ?? player.dyingTimer ?? 0,
+            assets,
+          });
+        }
         ctx.save();
         if (collapseRot !== 0) {
           ctx.translate(player.x, player.y);
@@ -9556,6 +9577,11 @@ function renderWorldAndLightingViewport(
           isSprinting: Boolean(player.isSprinting),
           playerAction: player.playerAction,
           isFocusing: Boolean(player.isFocusing),
+          isDying: Boolean(defeat?.active),
+          deathElapsedSec: defeat?.timerSec,
+          hp: player.hp,
+          maxHp: player.maxHp,
+          isStealthActive: Boolean(player.isStealthActive),
           recoilTimer: player.recoilTimer ?? 0,
           muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
           animTime: timeSec,
@@ -9574,6 +9600,11 @@ function renderWorldAndLightingViewport(
           isSprinting: Boolean(player.isSprinting),
           playerAction: player.playerAction,
           isFocusing: Boolean(player.isFocusing),
+          isDying: Boolean(defeat?.active),
+          deathElapsedSec: defeat?.timerSec,
+          hp: player.hp,
+          maxHp: player.maxHp,
+          isStealthActive: Boolean(player.isStealthActive),
           recoilTimer: player.recoilTimer ?? 0,
           muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
           knifeSlashTimer: player.knifeSlashTimer,
@@ -10979,6 +11010,8 @@ export function renderSector09Scene(
           timeSec,
           {
             operativeId: player.operativeId,
+            isDying: Boolean(player.isDying || player.hp <= 0),
+            hp: player.hp,
             isStealthActive: Boolean(player.isStealthActive),
             isSprinting: Boolean(player.isSprinting),
             recoilTimer: player.recoilTimer ?? 0,
@@ -11003,6 +11036,7 @@ export function renderSector09Scene(
       vanceOpticsScene.laserActive &&
       hasFirearmDrawn &&
       !player.isDying &&
+      player.hp > 0 &&
       player.x > -100 &&
       player.reloadTimer <= 0 &&
       (player.isFocusing || aim.showReticle),
@@ -11155,6 +11189,11 @@ export function renderSector09Scene(
         isSprinting: Boolean(player.isSprinting),
         playerAction: player.playerAction,
         isFocusing: Boolean(player.isFocusing),
+        isDying: Boolean(defeat?.active),
+        deathElapsedSec: defeat?.timerSec,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        isStealthActive: Boolean(player.isStealthActive),
         recoilTimer: player.recoilTimer ?? 0,
         muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
         animTime: timeSec,
@@ -11173,6 +11212,11 @@ export function renderSector09Scene(
         isSprinting: Boolean(player.isSprinting),
         playerAction: player.playerAction,
         isFocusing: Boolean(player.isFocusing),
+        isDying: Boolean(defeat?.active),
+        deathElapsedSec: defeat?.timerSec,
+        hp: player.hp,
+        maxHp: player.maxHp,
+        isStealthActive: Boolean(player.isStealthActive),
         recoilTimer: player.recoilTimer ?? 0,
         muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
         knifeSlashTimer: player.knifeSlashTimer,

@@ -1,14 +1,5 @@
 import {ASSET_URLS} from '../../constants';
-import {
-  ElenaPrebakedSheetKey,
-  drawElenaPrebakedFrame,
-  isElenaPrebakedSheetReady,
-} from '../../game/elenaPrebakedSheets';
-import {
-  VancePrebakedSheetKey,
-  drawVancePrebakedFrame,
-  isVancePrebakedSheetReady,
-} from '../../game/vancePrebakedSheets';
+import {drawVancePilotWithWeaponSockets} from '../../game/weaponSockets';
 import {clamp} from '../../utils/helper';
 
 export type CharacterCastId =
@@ -47,9 +38,9 @@ export const MISSING_CAST_ASSETS: Record<CharacterCastId, CastAssetEntry> = {
     accentColor: '#22D3EE',
     pedestalTone: 'cyan',
     portraitAssetKey: 'vance_hud_portrait',
-    worldSpriteAssetKey: 'vance_idle',
+    worldSpriteAssetKey: 'vance_8dir_pilot_atlas',
     portraitUrl: ASSET_URLS.vance_hud_portrait,
-    worldSpriteUrl: ASSET_URLS.vance_idle,
+    worldSpriteUrl: ASSET_URLS.vance_8dir_pilot_atlas,
     portraitNaturalWidth: 880,
     portraitNaturalHeight: 965,
     worldSpriteNaturalWidth: 512,
@@ -65,9 +56,9 @@ export const MISSING_CAST_ASSETS: Record<CharacterCastId, CastAssetEntry> = {
     accentColor: '#22D3EE',
     pedestalTone: 'cyan',
     portraitAssetKey: 'elena_hud_portrait',
-    worldSpriteAssetKey: 'elena_idle',
+    worldSpriteAssetKey: 'elena_8dir_pilot_atlas',
     portraitUrl: ASSET_URLS.elena_hud_portrait,
-    worldSpriteUrl: ASSET_URLS.elena_idle,
+    worldSpriteUrl: ASSET_URLS.elena_8dir_pilot_atlas,
     portraitNaturalWidth: 708,
     portraitNaturalHeight: 878,
     worldSpriteNaturalWidth: 512,
@@ -475,86 +466,23 @@ export function drawPixelCharacterWorldSprite(
   const url = entry ? entry.worldSpriteUrl : urlOrCastId;
   const accentColor = opts.accentColor ?? entry?.accentColor ?? '#22D3EE';
 
-  // Support Marcus Vance's pre-baked pistol/traversal sheets cleanly (used in DEV-00 Bay 4 cast pedestal!)
-  const isMarcusPrebakedRequest =
-    urlOrCastId === 'marcus_vance' ||
-    urlOrCastId === 'vance_pistol_sheet' ||
-    urlOrCastId === 'vance_traversal_sheet' ||
-    urlOrCastId === ASSET_URLS.vance_pistol_sheet ||
-    urlOrCastId === ASSET_URLS.vance_traversal_sheet;
-  if (isMarcusPrebakedRequest && assets) {
-    const prebakedKey: VancePrebakedSheetKey =
-      urlOrCastId === 'vance_traversal_sheet' ||
-      urlOrCastId === ASSET_URLS.vance_traversal_sheet
-        ? 'vance_traversal_sheet'
-        : isVancePrebakedSheetReady('vance_pistol_sheet', assets)
-          ? 'vance_pistol_sheet'
-          : 'vance_traversal_sheet';
-    if (isVancePrebakedSheetReady(prebakedKey, assets)) {
-      const res = drawVancePrebakedFrame(ctx, {
+  // Render Marcus Vance or Dr. Elena cleanly via the 8-directional weapon-socket atlas!
+  if ((urlOrCastId === 'marcus_vance' || urlOrCastId === 'elena_rostova') && assets) {
+    const isElena = urlOrCastId === 'elena_rostova';
+    if (
+      drawVancePilotWithWeaponSockets(ctx, {
+        operativeId: isElena ? 'elena' : 'vance',
+        equippedWeapon: isElena ? 'revolver_38' : 'pistol_9mm',
         x,
         y,
         drawSize: targetHeight,
-        facingRight,
-        outfitId: 'standard_issue',
+        aimAngle: facingRight ? 0 : Math.PI,
+        animTime: timeSec,
         alpha,
-        timeSec,
-        stance: {
-          hp: 100,
-          equippedWeapon:
-            prebakedKey === 'vance_traversal_sheet' ? 'unarmed' : 'pistol_9mm',
-          animTime: timeSec,
-        },
         assets,
-      });
-      if (res.drew) return true;
-    }
-  }
-
-  // Support Dr. Elena Rostova's pre-baked baton/pistol/traversal sheets cleanly (used in DEV-00 Bay 4 cast pedestal!)
-  const isElenaPrebakedRequest =
-    urlOrCastId === 'elena_rostova' ||
-    urlOrCastId === 'elena_baton_sheet' ||
-    urlOrCastId === 'elena_pistol_sheet' ||
-    urlOrCastId === 'elena_traversal_sheet' ||
-    urlOrCastId === ASSET_URLS.elena_baton_sheet ||
-    urlOrCastId === ASSET_URLS.elena_pistol_sheet ||
-    urlOrCastId === ASSET_URLS.elena_traversal_sheet;
-  if (isElenaPrebakedRequest && assets) {
-    const prebakedKey: ElenaPrebakedSheetKey =
-      urlOrCastId === 'elena_traversal_sheet' ||
-      urlOrCastId === ASSET_URLS.elena_traversal_sheet
-        ? 'elena_traversal_sheet'
-        : urlOrCastId === 'elena_baton_sheet' ||
-            urlOrCastId === ASSET_URLS.elena_baton_sheet
-          ? 'elena_baton_sheet'
-          : isElenaPrebakedSheetReady('elena_pistol_sheet', assets)
-            ? 'elena_pistol_sheet'
-            : isElenaPrebakedSheetReady('elena_baton_sheet', assets)
-              ? 'elena_baton_sheet'
-              : 'elena_traversal_sheet';
-    if (isElenaPrebakedSheetReady(prebakedKey, assets)) {
-      const res = drawElenaPrebakedFrame(ctx, {
-        x,
-        y,
-        drawSize: targetHeight,
-        facingRight,
-        outfitId: 'standard_issue',
-        alpha,
-        timeSec,
-        stance: {
-          hp: 100,
-          equippedWeapon:
-            prebakedKey === 'elena_traversal_sheet'
-              ? 'unarmed'
-              : prebakedKey === 'elena_baton_sheet'
-                ? 'stun_baton'
-                : 'revolver_38',
-          animTime: timeSec,
-        },
-        assets,
-      });
-      if (res.drew) return true;
+      })
+    ) {
+      return true;
     }
   }
 

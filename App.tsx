@@ -30188,6 +30188,7 @@ function NecrogenesisGame() {
         equippedWeapon: s.equippedWeapon,
         flashlightOn: s.flashlightOn,
         stepIndex: trainingStateRef.current.stepIndex,
+        sim: s,
       };
     }
 

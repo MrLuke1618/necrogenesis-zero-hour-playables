@@ -1,5 +1,7 @@
 import elenaPilotAtlasJson from '../assets/images/elena_8dir_pilot_atlas.json';
+import elenaSurvivalAtlasJson from '../assets/images/elena_survival_atlas.json';
 import vancePilotAtlasJson from '../assets/images/vance_8dir_pilot_atlas.json';
+import vanceSurvivalAtlasJson from '../assets/images/vance_survival_atlas.json';
 import weaponsAtlasJson from '../assets/images/weapons_atlas.json';
 import { clamp } from '../utils/helper';
 import { EquippedWeapon, OperativeAnimationState, OperativeId } from './types';
@@ -52,7 +54,16 @@ export function isOperative8DirPilotEnabled(operativeId?: OperativeId | string):
 
 export type Dir8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
 export type Dir5Base = 'S' | 'SE' | 'E' | 'NE' | 'N';
-export type PilotAnimState = 'IDLE' | 'WALK' | 'AIM_HOLD' | 'FIRE_RECOIL';
+export type PilotAnimState =
+  | 'IDLE'
+  | 'WALK'
+  | 'AIM_HOLD'
+  | 'FIRE_RECOIL'
+  | 'HURT'
+  | 'INJURED_IDLE'
+  | 'INJURED_WALK'
+  | 'DEATH'
+  | 'STEALTH';
 
 export type AtlasWeaponOrPropId =
   | EquippedWeapon
@@ -121,6 +132,21 @@ interface SharedWeaponAtlasEntry {
 
 const VANCE_FRAMES = vancePilotAtlasJson.frames as Record<string, AtlasFrameRect>;
 const ELENA_FRAMES = elenaPilotAtlasJson.frames as Record<string, AtlasFrameRect>;
+const VANCE_SURVIVAL_FRAMES = vanceSurvivalAtlasJson.frames as Record<
+  string,
+  AtlasFrameRect
+>;
+const ELENA_SURVIVAL_FRAMES = elenaSurvivalAtlasJson.frames as Record<
+  string,
+  AtlasFrameRect
+>;
+const SURVIVAL_STATE_SET = new Set<PilotAnimState>([
+  'HURT',
+  'INJURED_IDLE',
+  'INJURED_WALK',
+  'DEATH',
+  'STEALTH',
+]);
 const WEAPON_FX_FRAMES = weaponsAtlasJson.frames as Record<
   string,
   SharedWeaponAtlasEntry
@@ -290,6 +316,41 @@ const VANCE_HAND_ANCHORS: Record<
     NE: { handX: 72, handY: 50, zLayer: 'back' },
     N: { handX: 64, handY: 48, zLayer: 'back' },
   },
+  HURT: {
+    S: { handX: 64, handY: 67, zLayer: 'front' },
+    SE: { handX: 72, handY: 66, zLayer: 'front' },
+    E: { handX: 72, handY: 65, zLayer: 'front' },
+    NE: { handX: 73, handY: 64, zLayer: 'back' },
+    N: { handX: 73, handY: 64, zLayer: 'back' },
+  },
+  INJURED_IDLE: {
+    S: { handX: 64, handY: 67, zLayer: 'front' },
+    SE: { handX: 71, handY: 66, zLayer: 'front' },
+    E: { handX: 70, handY: 65, zLayer: 'front' },
+    NE: { handX: 72, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 62, zLayer: 'back' },
+  },
+  INJURED_WALK: {
+    S: { handX: 64, handY: 67, zLayer: 'front' },
+    SE: { handX: 71, handY: 66, zLayer: 'front' },
+    E: { handX: 70, handY: 65, zLayer: 'front' },
+    NE: { handX: 72, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 62, zLayer: 'back' },
+  },
+  STEALTH: {
+    S: { handX: 64, handY: 67, zLayer: 'front' },
+    SE: { handX: 73, handY: 65, zLayer: 'front' },
+    E: { handX: 75, handY: 64, zLayer: 'front' },
+    NE: { handX: 73, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 60, zLayer: 'back' },
+  },
+  DEATH: {
+    S: { handX: 64, handY: 96, zLayer: 'front' },
+    SE: { handX: 64, handY: 96, zLayer: 'front' },
+    E: { handX: 64, handY: 96, zLayer: 'front' },
+    NE: { handX: 64, handY: 96, zLayer: 'back' },
+    N: { handX: 64, handY: 96, zLayer: 'back' },
+  },
 };
 
 const ELENA_HAND_ANCHORS: Record<
@@ -323,6 +384,41 @@ const ELENA_HAND_ANCHORS: Record<
     E: { handX: 72, handY: 55, zLayer: 'front' },
     NE: { handX: 72, handY: 50, zLayer: 'back' },
     N: { handX: 74, handY: 47, zLayer: 'back' },
+  },
+  HURT: {
+    S: { handX: 64, handY: 66, zLayer: 'front' },
+    SE: { handX: 72, handY: 68, zLayer: 'front' },
+    E: { handX: 73, handY: 68, zLayer: 'front' },
+    NE: { handX: 73, handY: 64, zLayer: 'back' },
+    N: { handX: 73, handY: 64, zLayer: 'back' },
+  },
+  INJURED_IDLE: {
+    S: { handX: 64, handY: 66, zLayer: 'front' },
+    SE: { handX: 68, handY: 66, zLayer: 'front' },
+    E: { handX: 68, handY: 65, zLayer: 'front' },
+    NE: { handX: 72, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 62, zLayer: 'back' },
+  },
+  INJURED_WALK: {
+    S: { handX: 64, handY: 66, zLayer: 'front' },
+    SE: { handX: 68, handY: 66, zLayer: 'front' },
+    E: { handX: 68, handY: 65, zLayer: 'front' },
+    NE: { handX: 72, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 62, zLayer: 'back' },
+  },
+  STEALTH: {
+    S: { handX: 64, handY: 66, zLayer: 'front' },
+    SE: { handX: 73, handY: 66, zLayer: 'front' },
+    E: { handX: 75, handY: 65, zLayer: 'front' },
+    NE: { handX: 73, handY: 62, zLayer: 'back' },
+    N: { handX: 73, handY: 60, zLayer: 'back' },
+  },
+  DEATH: {
+    S: { handX: 64, handY: 96, zLayer: 'front' },
+    SE: { handX: 64, handY: 96, zLayer: 'front' },
+    E: { handX: 64, handY: 96, zLayer: 'front' },
+    NE: { handX: 64, handY: 96, zLayer: 'back' },
+    N: { handX: 64, handY: 96, zLayer: 'back' },
   },
 };
 
@@ -455,14 +551,7 @@ export function canUseVance8DirPilot(opts: VancePilotEligibilityOpts): boolean {
   const op = normalizeOpId(opts.operativeId);
   if (op === 'other') return false;
   if (!isOperative8DirPilotEnabled(op)) return false;
-  if (opts.isDying || (opts.hp !== undefined && opts.hp <= 0)) return false;
-  if (opts.isStealthActive || opts.isReloading) return false;
-  if ((opts.hurtTimer ?? 0) > 0) return false;
-  if (
-    opts.playerAction === 'DEATH' ||
-    opts.playerAction === 'HURT' ||
-    opts.playerAction === 'HUMAN_CRAWL'
-  ) {
+  if (opts.playerAction === 'HUMAN_CRAWL' && !opts.isStealthActive) {
     return false;
   }
   return !opts.assets || areVancePilotAtlasesReady(opts.assets, op);
@@ -476,9 +565,28 @@ export function resolveVancePilotAnimState(opts: {
   isSprinting?: boolean;
   playerAction?: OperativeAnimationState | string;
   isFocusing?: boolean;
+  isDying?: boolean;
+  deathElapsedSec?: number;
+  hp?: number;
+  maxHp?: number;
+  hurtTimer?: number;
+  isStealthActive?: boolean;
   animTime?: number;
 }): { state: PilotAnimState; frameIdx: number } {
   const t = Math.max(0, Number.isFinite(opts.animTime) ? (opts.animTime ?? 0) : 0);
+  if (
+    opts.isDying ||
+    (opts.hp !== undefined && opts.hp <= 0) ||
+    opts.playerAction === 'DEATH'
+  ) {
+    const de = Math.max(0, opts.deathElapsedSec ?? 0);
+    const f = Math.min(3, Math.floor(de / 0.22));
+    return { state: 'DEATH', frameIdx: f };
+  }
+  if ((opts.hurtTimer ?? 0) > 0 || opts.playerAction === 'HURT') {
+    const f = Math.min(2, Math.floor((t * 12) % 3));
+    return { state: 'HURT', frameIdx: f };
+  }
   if (
     (opts.muzzleFlashTimer ?? 0) > 0 ||
     (opts.fireRecoilTimer ?? 0) > 0 ||
@@ -492,6 +600,22 @@ export function resolveVancePilotAnimState(opts: {
     (opts.moveSpeedRatio ?? 0) > 0.07 ||
     opts.playerAction === 'WALK' ||
     opts.playerAction === 'RUN';
+  if (opts.isStealthActive) {
+    const f = moving ? Math.floor((t * 6) % 2) : 0;
+    return { state: 'STEALTH', frameIdx: f };
+  }
+  const hpRatio =
+    opts.hp !== undefined && (opts.maxHp ?? 100) > 0
+      ? opts.hp / (opts.maxHp ?? 100)
+      : 1;
+  if (hpRatio <= 0.5) {
+    if (moving) {
+      const f = Math.floor((t * 8) % 4);
+      return { state: 'INJURED_WALK', frameIdx: f };
+    }
+    const f = Math.floor((t * 2.5) % 2);
+    return { state: 'INJURED_IDLE', frameIdx: f };
+  }
   if (moving) {
     const fps = opts.isSprinting ? 14 : 10;
     const f = Math.floor((t * fps) % 6);
@@ -539,6 +663,12 @@ export function computeVancePilotOpticsWorld(
     isSprinting?: boolean;
     playerAction?: OperativeAnimationState | string;
     isFocusing?: boolean;
+    isDying?: boolean;
+    deathElapsedSec?: number;
+    hp?: number;
+    maxHp?: number;
+    hurtTimer?: number;
+    isStealthActive?: boolean;
     recoilTimer?: number;
     muzzleFlashTimer?: number;
     knifeSlashTimer?: number;
@@ -563,6 +693,12 @@ export function computeVancePilotOpticsWorld(
     isSprinting: opts.isSprinting,
     playerAction: opts.playerAction,
     isFocusing: opts.isFocusing,
+    isDying: opts.isDying,
+    deathElapsedSec: opts.deathElapsedSec,
+    hp: opts.hp,
+    maxHp: opts.maxHp,
+    hurtTimer: opts.hurtTimer,
+    isStealthActive: opts.isStealthActive,
     animTime: opts.animTime,
   });
 
@@ -788,6 +924,12 @@ export interface OperativePilotDrawOpts {
   isSprinting?: boolean;
   playerAction?: OperativeAnimationState | string;
   isFocusing?: boolean;
+  isDying?: boolean;
+  deathElapsedSec?: number;
+  hp?: number;
+  maxHp?: number;
+  hurtTimer?: number;
+  isStealthActive?: boolean;
   recoilTimer?: number;
   muzzleFlashTimer?: number;
   knifeSlashTimer?: number;
@@ -828,6 +970,12 @@ export function drawVancePilotBodyOnly(
     isSprinting: opts.isSprinting,
     playerAction: opts.playerAction,
     isFocusing: opts.isFocusing,
+    isDying: opts.isDying,
+    deathElapsedSec: opts.deathElapsedSec,
+    hp: opts.hp,
+    maxHp: opts.maxHp,
+    hurtTimer: opts.hurtTimer,
+    isStealthActive: opts.isStealthActive,
     recoilTimer: opts.recoilTimer,
     muzzleFlashTimer: opts.muzzleFlashTimer,
     knifeSlashTimer: opts.knifeSlashTimer,
@@ -835,9 +983,36 @@ export function drawVancePilotBodyOnly(
     animTime: opts.animTime,
   });
 
-  const frameMap = op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES;
-  const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
-  const frameRect = frameMap[frameKey] ?? frameMap[`AIM_HOLD_${optics.dir5}_0`];
+  const useSurvival = SURVIVAL_STATE_SET.has(optics.state);
+  const survAtlas =
+    op === 'elena'
+      ? opts.assets.elena_survival_atlas
+      : opts.assets.vance_survival_atlas;
+  const activeAtlas =
+    useSurvival && survAtlas && survAtlas.complete && survAtlas.naturalWidth > 0
+      ? survAtlas
+      : bodyAtlas;
+  const frameMap =
+    useSurvival && activeAtlas === survAtlas
+      ? op === 'elena'
+        ? ELENA_SURVIVAL_FRAMES
+        : VANCE_SURVIVAL_FRAMES
+      : op === 'elena'
+        ? ELENA_FRAMES
+        : VANCE_FRAMES;
+  const dirKey =
+    optics.state === 'DEATH'
+      ? optics.dir5 === 'S' || optics.dir5 === 'SE'
+        ? 'S'
+        : optics.dir5 === 'E'
+          ? 'E'
+          : 'N'
+      : optics.dir5;
+  const frameKey = `${optics.state}_${dirKey}_${optics.frameIdx}`;
+  const frameRect =
+    frameMap[frameKey] ??
+    frameMap[`${optics.state}_${dirKey}_0`] ??
+    (op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES)[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
 
   ctx.save();
@@ -849,7 +1024,7 @@ export function drawVancePilotBodyOnly(
     opts.scaleY ?? 1,
   );
   ctx.drawImage(
-    bodyAtlas,
+    activeAtlas,
     frameRect.x,
     frameRect.y,
     frameRect.w,
@@ -895,6 +1070,12 @@ export function drawVancePilotWithWeaponSockets(
     isSprinting: opts.isSprinting,
     playerAction: opts.playerAction,
     isFocusing: opts.isFocusing,
+    isDying: opts.isDying,
+    deathElapsedSec: opts.deathElapsedSec,
+    hp: opts.hp,
+    maxHp: opts.maxHp,
+    hurtTimer: opts.hurtTimer,
+    isStealthActive: opts.isStealthActive,
     recoilTimer: opts.recoilTimer,
     muzzleFlashTimer: opts.muzzleFlashTimer,
     knifeSlashTimer: opts.knifeSlashTimer,
@@ -902,9 +1083,32 @@ export function drawVancePilotWithWeaponSockets(
     animTime: opts.animTime,
   });
 
-  const frameMap = op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES;
-  const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
-  const frameRect = frameMap[frameKey] ?? frameMap[`AIM_HOLD_${optics.dir5}_0`];
+  const useSurvival = SURVIVAL_STATE_SET.has(optics.state);
+  const survAtlas =
+    op === 'elena'
+      ? opts.assets.elena_survival_atlas
+      : opts.assets.vance_survival_atlas;
+  const frameMap =
+    useSurvival && survAtlas && survAtlas.complete && survAtlas.naturalWidth > 0
+      ? op === 'elena'
+        ? ELENA_SURVIVAL_FRAMES
+        : VANCE_SURVIVAL_FRAMES
+      : op === 'elena'
+        ? ELENA_FRAMES
+        : VANCE_FRAMES;
+  const dirKey =
+    optics.state === 'DEATH'
+      ? optics.dir5 === 'S' || optics.dir5 === 'SE'
+        ? 'S'
+        : optics.dir5 === 'E'
+          ? 'E'
+          : 'N'
+      : optics.dir5;
+  const frameKey = `${optics.state}_${dirKey}_${optics.frameIdx}`;
+  const frameRect =
+    frameMap[frameKey] ??
+    frameMap[`${optics.state}_${dirKey}_0`] ??
+    (op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES)[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
   if (typeof window !== 'undefined') {
     const w = window as unknown as {
@@ -922,21 +1126,22 @@ export function drawVancePilotWithWeaponSockets(
     w.__NEURO_LAST_PILOT_INFO__ = {
       operative: op,
       frameKey,
-      weaponKey: optics.weaponKey,
+      weaponKey: optics.state === 'DEATH' ? null : optics.weaponKey,
       usedRear: optics.dir5 === 'N' && Boolean(optics.spec.rearAtlasRect),
       dir8: optics.dir8,
       zLayer: optics.zLayer,
     };
   }
 
-  if (optics.zLayer === 'back') {
+  const hideWeaponOnDeath = optics.state === 'DEATH';
+  if (!hideWeaponOnDeath && optics.zLayer === 'back') {
     drawSocketedMuzzleFlash(ctx, wepAtlas, optics, opts.muzzleFlashTimer ?? 0, alpha);
     drawSocketedWeaponAndHand(ctx, wepAtlas, optics, alpha);
   }
 
   drawVancePilotBodyOnly(ctx, opts);
 
-  if (optics.zLayer === 'front') {
+  if (!hideWeaponOnDeath && optics.zLayer === 'front') {
     drawSocketedWeaponAndHand(ctx, wepAtlas, optics, alpha);
     drawSocketedMuzzleFlash(ctx, wepAtlas, optics, opts.muzzleFlashTimer ?? 0, alpha);
   }
@@ -959,5 +1164,80 @@ export function drawPilotShellSprite(
   if (!r) return false;
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(wepAtlas, r.x, r.y, r.w, r.h, -3.5, -2.2, 7, 4.4);
+  return true;
+}
+
+export function drawDroppedWeaponOnDeath(
+  ctx: CanvasRenderingContext2D,
+  opts: {
+    x: number;
+    y: number;
+    facingRight: boolean;
+    operativeId?: OperativeId | string;
+    equippedWeapon?: AtlasWeaponOrPropId | string;
+    deathElapsedSec: number;
+    assets?: Record<string, HTMLImageElement | undefined>;
+  },
+): boolean {
+  const wepAtlas = opts.assets?.weapons_atlas;
+  if (!wepAtlas || !wepAtlas.complete) return false;
+  const weaponKey = resolveActiveAtlasWeaponKey({
+    operativeId: opts.operativeId,
+    equippedWeapon: opts.equippedWeapon,
+  });
+  if (!weaponKey) return false;
+  const spec = getSharedWeaponSocketSpec(weaponKey);
+  const t = Math.max(0, opts.deathElapsedSec);
+  const side = opts.facingRight ? 1 : -1;
+
+  // Drop physics completes in ~0.42s, just before the body finishes collapsing (~0.66s)
+  const fallFrac = Math.min(1, t / 0.24);
+  const slideFrac = Math.min(1, t / 0.42);
+  const slideEase = 1 - (1 - slideFrac) * (1 - slideFrac);
+  const bounce =
+    t > 0.24 && t < 0.42
+      ? Math.sin(((t - 0.24) / 0.18) * Math.PI) * 5.5
+      : 0;
+
+  const startX = opts.x + side * 12;
+  const startY = opts.y - 24;
+  const floorY = opts.y + 5;
+  const wx = startX + side * 16 * slideEase;
+  const wy = startY + (floorY - startY) * (fallFrac * fallFrac) - bounce;
+  const shadowScale = 0.45 + 0.55 * fallFrac;
+  const rot = side * (0.18 + 0.22 * (1 - fallFrac));
+
+  ctx.save();
+  ctx.fillStyle = `rgba(0, 0, 0, ${0.22 + 0.28 * fallFrac})`;
+  ctx.beginPath();
+  ctx.ellipse(
+    wx,
+    floorY + 2,
+    spec.displayW * 0.42 * shadowScale,
+    3.2 * shadowScale,
+    0,
+    0,
+    Math.PI * 2,
+  );
+  ctx.fill();
+
+  ctx.translate(wx, wy);
+  ctx.rotate(rot);
+  if (!opts.facingRight) {
+    ctx.scale(-1, 1);
+  }
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(
+    wepAtlas,
+    spec.atlasRect.x,
+    spec.atlasRect.y,
+    spec.atlasRect.w,
+    spec.atlasRect.h,
+    -spec.displayW * 0.5,
+    -spec.displayH * 0.5,
+    spec.displayW,
+    spec.displayH,
+  );
+  ctx.restore();
   return true;
 }

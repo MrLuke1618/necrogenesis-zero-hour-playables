@@ -824,7 +824,23 @@ export function drawUprightStandee25D(
         ? 'WALK'
         : tracker.anim.currentAction;
 
+  const pilot8DirReady =
+    (sheetId === 'vance' || sheetId === 'elena') &&
+    canUseVance8DirPilot({
+      operativeId: sheetId,
+      equippedWeapon,
+      isDying: dyingNow,
+      hp,
+      isStealthActive,
+      isReloading,
+      hurtTimer,
+      knifeSlashTimer,
+      playerAction,
+      assets,
+    });
+
   if (
+    !pilot8DirReady &&
     !vancePrebakedReady &&
     !elenaPrebakedReady &&
     !renderer.isActionReady(legacyStripAction, assets, activeOutfit)
@@ -956,6 +972,12 @@ export function drawUprightStandee25D(
       moveSpeedRatio,
       isSprinting: Boolean(isSprinting),
       playerAction,
+      isDying: dyingNow,
+      deathElapsedSec,
+      hp,
+      maxHp: 100,
+      hurtTimer,
+      isStealthActive,
       recoilTimer: fireRecoilTimer,
       muzzleFlashTimer,
       knifeSlashTimer,
@@ -1664,26 +1686,11 @@ const PRELOAD_SPRITE_KEYS: (keyof typeof ASSET_URLS)[] = [
   'grenade_launcher_icon',
   'tactical_smg_icon',
   'heavy_magnum_icon',
-  'vance_idle',
-  'vance_walk',
-  'vance_run',
-  'vance_attack',
-  'vance_hurt',
-  'vance_death',
-  'vance_traversal_sheet',
-  'vance_knife_sheet',
-  'vance_pistol_sheet',
-  'vance_heavy_sheet',
-  'elena_idle',
-  'elena_walk',
-  'elena_run',
-  'elena_attack',
-  'elena_hurt',
-  'elena_death',
-  'elena_traversal_sheet',
-  'elena_baton_sheet',
-  'elena_pistol_sheet',
-  'elena_heavy_sheet',
+  'vance_8dir_pilot_atlas',
+  'elena_8dir_pilot_atlas',
+  'vance_survival_atlas',
+  'elena_survival_atlas',
+  'weapons_atlas',
   'husk_idle',
   'husk_walk',
   'husk_run',
@@ -1976,8 +1983,20 @@ export function renderOperativeSprite(
       assets,
     );
 
+  const pilot8DirReadyShowcase =
+    (sheetId === 'vance' || sheetId === 'elena') &&
+    canUseVance8DirPilot({
+      operativeId: sheetId,
+      equippedWeapon,
+      isDying: dyingActive,
+      hp: dyingActive ? 0 : 100,
+      playerAction: stanceAction,
+      assets,
+    });
+
   let resolvedAction = action;
   if (
+    !pilot8DirReadyShowcase &&
     !vancePrebakedReady &&
     !elenaPrebakedReady &&
     !renderer.isActionReady(resolvedAction, assets, activeOutfit)

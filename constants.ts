@@ -1077,39 +1077,12 @@ export const ASSET_URLS = {
   decal_acid_bio_pool: './assets/images/decal_acid_bio_pool.webp',
   decal_scorch_splatter: './assets/images/decal_scorch_splatter.webp',
 
-  // 1. Agent Vance Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  vance_idle: 'assets/images/new_asset_1795440935241_idle.webp',
-  vance_walk: 'assets/images/new_asset_1795440935241_walk.webp',
-  vance_run: 'assets/images/new_asset_1795440935241_run.webp',
-  vance_attack: 'assets/images/new_asset_1795440935241_attack.webp',
-  vance_hurt: 'assets/images/new_asset_1795440935241_hurt.webp',
-  vance_death: 'assets/images/new_asset_1795440935241_death.webp',
-
-  // 1b. Marcus Vance Reference-Locked Pre-Baked Weapon-Stance Sheets
-  vance_traversal_sheet: 'assets/images/vance_traversal_sheet.webp',
-  vance_knife_sheet: 'assets/images/vance_knife_sheet.webp',
-  vance_pistol_sheet: 'assets/images/vance_pistol_sheet.webp',
-  vance_heavy_sheet: 'assets/images/vance_heavy_sheet.webp',
-
-  // 1c. Phase A/B/C 8-Directional Weaponless Operative + Shared Arsenal/FX Atlases
+  // 1. Phase A/B/C + Survival 8-Directional Weaponless Operative + Shared Arsenal Atlases
   vance_8dir_pilot_atlas: 'assets/images/vance_8dir_pilot_atlas.webp',
   elena_8dir_pilot_atlas: 'assets/images/elena_8dir_pilot_atlas.webp',
-  weapons_fx_pilot_atlas: 'assets/images/weapons_fx_pilot_atlas.webp',
+  vance_survival_atlas: 'assets/images/vance_survival_atlas.webp',
+  elena_survival_atlas: 'assets/images/elena_survival_atlas.webp',
   weapons_atlas: 'assets/images/weapons_atlas.webp',
-
-  // 2. Dr. Elena Rostova Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  elena_idle: 'assets/images/new_asset_1795441919968_idle.webp',
-  elena_walk: 'assets/images/new_asset_1795441919968_walk.webp',
-  elena_run: 'assets/images/new_asset_1795441919968_run.webp',
-  elena_attack: 'assets/images/new_asset_1795441919968_attack.webp',
-  elena_hurt: 'assets/images/new_asset_1795441919968_hurt.webp',
-  elena_death: 'assets/images/new_asset_1795441919968_death.webp',
-
-  // 2b. Dr. Elena Rostova Reference-Locked Pre-Baked Weapon-Stance Sheets
-  elena_traversal_sheet: 'assets/images/elena_traversal_sheet.webp',
-  elena_baton_sheet: 'assets/images/elena_baton_sheet.webp',
-  elena_pistol_sheet: 'assets/images/elena_pistol_sheet.webp',
-  elena_heavy_sheet: 'assets/images/elena_heavy_sheet.webp',
 
   // 3. Bio-Husk Animated Sprite Strips (8192x512, 16 frames @ 512x512)
   husk_idle: 'assets/images/new_asset_1795442410360_idle.webp',
