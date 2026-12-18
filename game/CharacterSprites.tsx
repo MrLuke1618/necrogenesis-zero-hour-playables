@@ -2953,34 +2953,30 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
           if (pilot8DirShowcaseReady) {
             const showcaseAimAngle = 0.08 * Math.sin(t * 1.4);
             const showcaseHp = !isDossier && isDanger ? 20 : 100;
+            const showcaseDrawSize = sprSize * 0.92;
             const showcaseOptics = computeVancePilotOpticsWorld(
               centerX,
               footY,
-              sprSize * 0.92,
               showcaseAimAngle,
-              true,
-              showcaseAction,
-              activeFigureWeapon,
-              t,
               {
                 operativeId: opSheetId,
+                equippedWeapon: activeFigureWeapon,
+                drawSize: showcaseDrawSize,
                 hp: showcaseHp,
+                maxHp: 100,
                 flashlightOn: true,
+                animTime: t,
+                useExplicitAngle: true,
               },
             );
-            // Subtle live flashlight cone & tactical laser anchored to muzzle
-            if (showcaseOptics.laserActive) {
+            // Subtle live flashlight cone & tactical laser snapped directly to barrel muzzle
+            const mx = showcaseOptics.muzzleWorldX;
+            const my = showcaseOptics.muzzleWorldY;
+            if (activeFigureWeapon !== 'unarmed') {
               ctx.save();
               const coneLen = Math.max(70, w * 0.55);
               const coneSpread = 0.24;
-              const cg = ctx.createRadialGradient(
-                showcaseOptics.shoulderX,
-                showcaseOptics.shoulderY,
-                2,
-                showcaseOptics.shoulderX,
-                showcaseOptics.shoulderY,
-                coneLen,
-              );
+              const cg = ctx.createRadialGradient(mx, my, 2, mx, my, coneLen);
               cg.addColorStop(
                 0,
                 isElena
@@ -2990,10 +2986,10 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
               cg.addColorStop(1, 'rgba(0, 0, 0, 0)');
               ctx.fillStyle = cg;
               ctx.beginPath();
-              ctx.moveTo(showcaseOptics.shoulderX, showcaseOptics.shoulderY);
+              ctx.moveTo(mx, my);
               ctx.arc(
-                showcaseOptics.shoulderX,
-                showcaseOptics.shoulderY,
+                mx,
+                my,
                 coneLen,
                 showcaseAimAngle - coneSpread,
                 showcaseAimAngle + coneSpread,
@@ -3002,22 +2998,28 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
               ctx.fill();
 
               ctx.strokeStyle = isElena
-                ? 'rgba(34, 211, 238, 0.65)'
-                : 'rgba(239, 68, 68, 0.65)';
-              ctx.lineWidth = 1.4;
+                ? 'rgba(34, 211, 238, 0.72)'
+                : 'rgba(239, 68, 68, 0.72)';
+              ctx.lineWidth = 1.5;
               ctx.beginPath();
-              ctx.moveTo(showcaseOptics.laserStartX, showcaseOptics.laserStartY);
+              ctx.moveTo(mx, my);
               ctx.lineTo(
-                showcaseOptics.laserStartX + Math.cos(showcaseAimAngle) * coneLen,
-                showcaseOptics.laserStartY + Math.sin(showcaseAimAngle) * coneLen,
+                mx + Math.cos(showcaseAimAngle) * coneLen,
+                my + Math.sin(showcaseAimAngle) * coneLen,
               );
               ctx.stroke();
+
+              // Crisp muzzle emitter dot
+              ctx.fillStyle = isElena ? '#A5F3FC' : '#FEF3C7';
+              ctx.beginPath();
+              ctx.arc(mx, my, 2.4, 0, Math.PI * 2);
+              ctx.fill();
               ctx.restore();
             }
             drawVancePilotWithWeaponSockets(ctx, {
               x: centerX,
               y: footY,
-              drawSize: sprSize * 0.92,
+              drawSize: showcaseDrawSize,
               aimAngle: showcaseAimAngle,
               facingRight: true,
               operativeId: opSheetId,
@@ -3025,8 +3027,10 @@ export const OperativeLoadoutFigure: React.FC<OperativeLoadoutFigureProps> = ({
               hp: showcaseHp,
               maxHp: 100,
               timeSec: t,
+              scaleX: breathScaleY,
               scaleY: breathScaleY,
               flashlightOn: true,
+              useExplicitAngle: true,
               assets: showcaseAssets,
             });
           } else if (vanceShowcaseReady && vanceShowcaseStance) {

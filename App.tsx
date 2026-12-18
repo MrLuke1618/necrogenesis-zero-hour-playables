@@ -444,6 +444,7 @@ import {
   resolveVanceMuzzleAndShoulderWorld,
 } from './game/spriteCache';
 import {warmAllVancePrebakedSheets} from './game/vancePrebakedSheets';
+import {updateOperativeFacingTick} from './game/weaponSockets';
 import {
   FACILITY_ROOMS,
   createInitialCrates,
@@ -27632,6 +27633,22 @@ function NecrogenesisGame() {
       worldAimY =
         preShoulder.y + Math.sin(s.playerAngle) * getConfig('flashlightRange');
     }
+
+    // Single-source-of-truth facing lock: computed ONCE per simulation tick from fixed character-center -> cursor
+    const bodyCenterY = s.playerY - 26;
+    const centerDx = worldAimX - s.playerX;
+    const centerDy = worldAimY - bodyCenterY;
+    const centerDistPx = Math.hypot(centerDx, centerDy);
+    const centerAimAngle =
+      centerDistPx > 0.5 ? Math.atan2(centerDy, centerDx) : s.playerAngle;
+    updateOperativeFacingTick({
+      operativeId: operativeIdRef.current,
+      centerAimAngle,
+      cursorDistPx:
+        !isMobile && raw.hasMouseMoved && !raw.quickTurnHold
+          ? centerDistPx
+          : 120,
+    });
 
     const vanceOptics = isVanceOp
       ? resolveVanceMuzzleAndShoulderWorld(

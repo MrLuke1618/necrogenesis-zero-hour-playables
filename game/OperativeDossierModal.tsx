@@ -293,218 +293,32 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
           cssW * 0.46 * activeTier.flashlightRangeMult,
         );
 
-        if (isElena) {
-          // 2. Dr. Elena Rostova: 360° Warm Radial Handheld Lighter Illumination Pool
-          const poolRadius = Math.max(
-            78,
-            Math.min(cssW, cssH) *
-            0.44 *
-            elenaLightMult *
-            (1 + flickA * 0.025 + flickB * 0.015),
-          );
-
-          ctx.save();
-          const poolGrad = ctx.createRadialGradient(
-            originX,
-            originY,
-            3,
-            originX,
-            originY,
-            poolRadius,
-          );
-          poolGrad.addColorStop(
-            0,
-            `rgba(255, 252, 235, ${(0.28 * flickStrength).toFixed(3)})`,
-          );
-          poolGrad.addColorStop(
-            0.25,
-            `rgba(${elenaFlameRgb}, ${(0.36 * flickStrength).toFixed(3)})`,
-          );
-          poolGrad.addColorStop(
-            0.6,
-            `rgba(${elenaFlameRgb}, ${(0.16 * flickStrength).toFixed(3)})`,
-          );
-          poolGrad.addColorStop(
-            0.86,
-            `rgba(${elenaFlameRgb}, ${(0.05 * flickStrength).toFixed(3)})`,
-          );
-          poolGrad.addColorStop(1, `rgba(${elenaFlameRgb}, 0)`);
-          ctx.fillStyle = poolGrad;
-          ctx.beginPath();
-          ctx.arc(originX, originY, poolRadius, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Subtle backlight rim aura behind centered operative
-          const rimAura = ctx.createRadialGradient(
-            opX,
-            opY,
-            6,
-            opX,
-            opY,
-            68,
-          );
-          rimAura.addColorStop(
-            0,
-            `rgba(${elenaFlameRgb}, ${(0.22 * flickStrength).toFixed(3)})`,
-          );
-          rimAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = rimAura;
-          ctx.fillRect(0, 0, cssW, cssH);
-
-          // E-04 UV Bio-Trace Igniter: subtle violet UV ring accents inside the preview pool
-          if (activeTier.uvHazardReveal) {
-            const uvPulse = 0.6 + 0.4 * Math.sin(t * 6.5);
-            ctx.strokeStyle = `rgba(167, 139, 250, ${(0.34 * uvPulse).toFixed(3)})`;
-            ctx.lineWidth = 1.4;
-            ctx.setLineDash([6, 5]);
-            ctx.beginPath();
-            ctx.arc(originX, originY, poolRadius * 0.72, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(167, 139, 250, ${(0.68 * uvPulse).toFixed(3)})`;
-            ctx.lineWidth = 1.6;
-            ctx.setLineDash([4, 3]);
-            ctx.beginPath();
-            ctx.arc(opX - 38, cssH * 0.78, 11, 0, Math.PI * 2);
-            ctx.stroke();
-
-            ctx.beginPath();
-            ctx.arc(opX + 42, cssH * 0.74, 9, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.setLineDash([]);
-          }
-          ctx.restore();
-        } else {
-          // 2. Marcus Vance: Volumetric Flashlight Cone (driven by TacticalLoadoutTier)
-          const coneHalfSpread = 0.28 * activeTier.flashlightSpreadMult;
-
-          ctx.save();
-          const beamGrad = ctx.createRadialGradient(
-            originX,
-            originY,
-            4,
-            originX,
-            originY,
-            coneRange,
-          );
-          beamGrad.addColorStop(0, `rgba(${activeTier.flashlightRgb}, 0.42)`);
-          beamGrad.addColorStop(0.45, `rgba(${activeTier.flashlightRgb}, 0.19)`);
-          beamGrad.addColorStop(0.82, `rgba(${activeTier.flashlightRgb}, 0.06)`);
-          beamGrad.addColorStop(1, `rgba(${activeTier.flashlightRgb}, 0)`);
-
-          ctx.fillStyle = beamGrad;
-          ctx.beginPath();
-          ctx.moveTo(originX, originY);
-          ctx.arc(
-            originX,
-            originY,
-            coneRange,
-            aimAngle - coneHalfSpread,
-            aimAngle + coneHalfSpread,
-          );
-          ctx.closePath();
-          ctx.fill();
-
-          // Inner focused searchlight core cone
-          const coreGrad = ctx.createRadialGradient(
-            originX,
-            originY,
-            2,
-            originX,
-            originY,
-            coneRange * 0.72,
-          );
-          coreGrad.addColorStop(0, `${activeTier.flashlightGlowHex}55`);
-          coreGrad.addColorStop(0.6, `${activeTier.flashlightGlowHex}1A`);
-          coreGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = coreGrad;
-          ctx.beginPath();
-          ctx.moveTo(originX, originY);
-          ctx.arc(
-            originX,
-            originY,
-            coneRange * 0.72,
-            aimAngle - coneHalfSpread * 0.45,
-            aimAngle + coneHalfSpread * 0.45,
-          );
-          ctx.closePath();
-          ctx.fill();
-
-          // Backlight rim aura behind centered operative
-          const rimAura = ctx.createRadialGradient(
-            opX,
-            opY,
-            6,
-            opX,
-            opY,
-            68,
-          );
-          rimAura.addColorStop(0, `rgba(${activeTier.flashlightRgb}, 0.24)`);
-          rimAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = rimAura;
-          ctx.fillRect(0, 0, cssW, cssH);
-          ctx.restore();
-        }
-
-        // 3. Marcus Vance Targeting Laser Beam & Precision Dot (z-20 shoulder-locked foreground)
-        const laserLen = Math.min(cssW * 0.44, coneRange * 0.88);
-        const laserX2 = Math.min(cssW - 18, originX + Math.cos(aimAngle) * laserLen);
-        const laserY2 = Math.max(
-          22,
-          Math.min(cssH - 22, originY + Math.sin(aimAngle) * laserLen),
+        // Subtle backlight rim aura behind centered operative (weapon cone/laser/muzzle dot is rendered directly by OperativeLoadoutFigure)
+        ctx.save();
+        const rimAura = ctx.createRadialGradient(
+          opX,
+          opY,
+          6,
+          opX,
+          opY,
+          68,
         );
-        const dotPulse = 1 + Math.sin(t * 6.5) * 0.18;
+        rimAura.addColorStop(
+          0,
+          isElena
+            ? `rgba(${elenaFlameRgb}, ${(0.22 * flickStrength).toFixed(3)})`
+            : `rgba(${activeTier.flashlightRgb}, 0.24)`,
+        );
+        rimAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = rimAura;
+        ctx.fillRect(0, 0, cssW, cssH);
+        ctx.restore();
 
-        const drawLaserBeamAndDot = (targetCtx: CanvasRenderingContext2D) => {
-          targetCtx.save();
-          targetCtx.strokeStyle = activeTier.laserHex;
-          targetCtx.globalAlpha = 0.42;
-          targetCtx.lineWidth = 3.4;
-          targetCtx.beginPath();
-          targetCtx.moveTo(originX, originY);
-          targetCtx.lineTo(laserX2, laserY2);
-          targetCtx.stroke();
-
-          targetCtx.strokeStyle = activeTier.laserCoreHex;
-          targetCtx.globalAlpha = 0.96;
-          targetCtx.lineWidth = 1.3;
-          targetCtx.beginPath();
-          targetCtx.moveTo(originX, originY);
-          targetCtx.lineTo(laserX2, laserY2);
-          targetCtx.stroke();
-
-          const dotHalo = targetCtx.createRadialGradient(
-            laserX2,
-            laserY2,
-            1,
-            laserX2,
-            laserY2,
-            12 * dotPulse,
-          );
-          dotHalo.addColorStop(0, `${activeTier.laserDotHex}CC`);
-          dotHalo.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          targetCtx.globalAlpha = 1;
-          targetCtx.fillStyle = dotHalo;
-          targetCtx.beginPath();
-          targetCtx.arc(
-            laserX2,
-            laserY2,
-            Math.max(0, 12 * dotPulse),
-            0,
-            Math.PI * 2,
-          );
-          targetCtx.fill();
-
-          targetCtx.fillStyle = activeTier.laserDotHex;
-          targetCtx.beginPath();
-          targetCtx.arc(laserX2, laserY2, 3.2, 0, Math.PI * 2);
-          targetCtx.fill();
-          targetCtx.fillStyle = '#FFFFFF';
-          targetCtx.beginPath();
-          targetCtx.arc(laserX2, laserY2, 1.3, 0, Math.PI * 2);
-          targetCtx.fill();
-          targetCtx.restore();
-        };
+        void originX;
+        void originY;
+        void aimAngle;
+        void coneRange;
+        void isVance;
 
         // Subtle CRT Scanlines
         ctx.fillStyle = 'rgba(0, 0, 0, 0.16)';
@@ -521,81 +335,8 @@ const TacticalBeamStagePreview: React.FC<TacticalBeamStagePreviewProps> = ({
           }
           fgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
           fgCtx.clearRect(0, 0, cssW, cssH);
-          if (isVance) {
-            drawLaserBeamAndDot(fgCtx);
-            // Crisp 3.5px shoulder optics emitter glint locked onto Vance's pauldron
-            fgCtx.save();
-            fgCtx.globalAlpha = 0.42;
-            fgCtx.fillStyle = activeTier.flashlightGlowHex;
-            fgCtx.beginPath();
-            fgCtx.arc(originX, originY, 5.2, 0, Math.PI * 2);
-            fgCtx.fill();
-
-            fgCtx.globalAlpha = 0.94;
-            fgCtx.fillStyle = activeTier.flashlightGlowHex;
-            fgCtx.beginPath();
-            fgCtx.arc(originX, originY, 3.5, 0, Math.PI * 2);
-            fgCtx.fill();
-
-            fgCtx.fillStyle = activeTier.laserCoreHex;
-            fgCtx.beginPath();
-            fgCtx.arc(originX, originY, 1.5, 0, Math.PI * 2);
-            fgCtx.fill();
-            fgCtx.restore();
-          } else if (isElena) {
-            // Crisp 2px-3px flickering handheld lighter flame core + soft inner halo at Elena's hand (ZERO shadowBlur)
-            const flamePulse = 1 + flickA * 0.1 + flickB * 0.06;
-            const swayX = flickB * 0.45;
-            const tierScale = Math.max(0.95, Math.min(1.24, elenaLightMult));
-            const haloR = Math.max(4, 13 * tierScale * flamePulse);
-            const coreR = Math.max(
-              1.8,
-              2.5 * Math.min(1.15, tierScale) * flamePulse,
-            );
-
-            fgCtx.save();
-            const haloGrad = fgCtx.createRadialGradient(
-              originX,
-              originY,
-              0.5,
-              originX,
-              originY,
-              haloR,
-            );
-            haloGrad.addColorStop(0, 'rgba(255, 255, 255, 0.94)');
-            haloGrad.addColorStop(0.32, `rgba(${elenaFlameRgb}, 0.62)`);
-            haloGrad.addColorStop(0.7, `rgba(${elenaFlameRgb}, 0.24)`);
-            haloGrad.addColorStop(1, `rgba(${elenaFlameRgb}, 0)`);
-            fgCtx.fillStyle = haloGrad;
-            fgCtx.beginPath();
-            fgCtx.arc(originX, originY, haloR, 0, Math.PI * 2);
-            fgCtx.fill();
-
-            fgCtx.fillStyle = elenaFlameColor;
-            fgCtx.beginPath();
-            fgCtx.ellipse(
-              originX + swayX * 0.5,
-              originY - coreR * 0.35,
-              coreR * 0.82,
-              coreR * 1.25,
-              0,
-              0,
-              Math.PI * 2,
-            );
-            fgCtx.fill();
-
-            fgCtx.fillStyle = elenaFlameCore;
-            fgCtx.beginPath();
-            fgCtx.arc(
-              originX + swayX * 0.3,
-              originY - coreR * 0.15,
-              coreR * 0.55,
-              0,
-              Math.PI * 2,
-            );
-            fgCtx.fill();
-            fgCtx.restore();
-          }
+          void elenaFlameColor;
+          void elenaFlameCore;
         }
       }
 

@@ -433,10 +433,23 @@ const DIR8_CENTERS_RAD: Record<Dir8, number> = {
   NE: -Math.PI * 0.25,
 };
 
-const DIR8_HYSTERESIS_RAD = (2 * Math.PI) / 180;
-const lastResolvedDir8ByOp: Record<'vance' | 'elena', Dir8> = {
-  vance: 'E',
-  elena: 'E',
+const DIR8_HYSTERESIS_RAD = (7 * Math.PI) / 180;
+
+export interface LockedOperativeFacing {
+  dir8: Dir8;
+  dir5: Dir5Base;
+  flipX: boolean;
+  facingRight: boolean;
+  isVerticalLock: boolean;
+}
+
+const lockedFacingByOp: Record<'vance' | 'elena', LockedOperativeFacing> = {
+  vance: { dir8: 'E', dir5: 'E', flipX: false, facingRight: true, isVerticalLock: false },
+  elena: { dir8: 'E', dir5: 'E', flipX: false, facingRight: true, isVerticalLock: false },
+};
+const lastFacingLeftByOp: Record<'vance' | 'elena', boolean> = {
+  vance: false,
+  elena: false,
 };
 
 function angularDiffRad(a: number, b: number): number {
@@ -446,25 +459,90 @@ function angularDiffRad(a: number, b: number): number {
   return Math.abs(d);
 }
 
-const lastFacingLeftByOp: Record<string, boolean> = {
-  vance: false,
-  elena: false,
-};
+function dir8ToDir5Flip(dir8: Dir8): { dir5: Dir5Base; flipX: boolean } {
+  switch (dir8) {
+    case 'S': return { dir5: 'S', flipX: false };
+    case 'SE': return { dir5: 'SE', flipX: false };
+    case 'SW': return { dir5: 'SE', flipX: true };
+    case 'E': return { dir5: 'E', flipX: false };
+    case 'W': return { dir5: 'E', flipX: true };
+    case 'NE': return { dir5: 'NE', flipX: false };
+    case 'NW': return { dir5: 'NE', flipX: true };
+    case 'N': return { dir5: 'N', flipX: false };
+  }
+}
 
-export function resolveDir8WithHysteresis(
-  aimAngle: number,
-  prevDir8?: Dir8,
-  opKey: 'vance' | 'elena' = 'vance',
-): { dir8: Dir8; dir5: Dir5Base; flipX: boolean; facingRight: boolean } {
-  const prev = prevDir8 ?? lastResolvedDir8ByOp[opKey];
+function computePureDir8FromAngle(aimAngle: number): LockedOperativeFacing {
   const norm = Math.atan2(Math.sin(aimAngle), Math.cos(aimAngle));
+  const deg = (norm * 180) / Math.PI;
+  if (deg >= 75 && deg <= 105) {
+    return { dir8: 'S', dir5: 'S', flipX: false, facingRight: true, isVerticalLock: true };
+  }
+  if (deg >= -105 && deg <= -75) {
+    return { dir8: 'N', dir5: 'N', flipX: false, facingRight: true, isVerticalLock: true };
+  }
+  let dir8: Dir8 = 'E';
+  if (deg >= -22.5 && deg < 22.5) dir8 = 'E';
+  else if (deg >= 22.5 && deg < 67.5) dir8 = 'SE';
+  else if (deg >= 67.5 && deg < 112.5) dir8 = 'S';
+  else if (deg >= 112.5 && deg < 157.5) dir8 = 'SW';
+  else if (deg >= 157.5 || deg < -157.5) dir8 = 'W';
+  else if (deg >= -157.5 && deg < -112.5) dir8 = 'NW';
+  else if (deg >= -112.5 && deg < -67.5) dir8 = 'N';
+  else dir8 = 'NE';
+  const { dir5, flipX } = dir8ToDir5Flip(dir8);
+  const facingRight =
+    dir8 === 'E' || dir8 === 'SE' || dir8 === 'NE'
+      ? true
+      : dir8 === 'W' || dir8 === 'SW' || dir8 === 'NW'
+        ? false
+        : Math.cos(norm) >= 0;
+  return { dir8, dir5, flipX, facingRight, isVerticalLock: false };
+}
+
+/**
+ * Updates operative facing ONCE per simulation tick from fixed character-center -> cursor angle.
+ * Enforces < 28px inner deadzone freeze, ±15° canonical S/N vertical locks, +7° Schmitt hysteresis
+ * across all 8 sectors, and |cos| > 0.12 hemisphere hysteresis.
+ */
+export function updateOperativeFacingTick(opts: {
+  operativeId?: OperativeId | string;
+  centerAimAngle: number;
+  cursorDistPx?: number;
+}): LockedOperativeFacing {
+  const opKey: 'vance' | 'elena' =
+    normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
+  const prevState = lockedFacingByOp[opKey];
+  if (opts.cursorDistPx !== undefined && opts.cursorDistPx < 28) {
+    return prevState;
+  }
+
+  const norm = Math.atan2(Math.sin(opts.centerAimAngle), Math.cos(opts.centerAimAngle));
   const deg = (norm * 180) / Math.PI;
   const cosNorm = Math.cos(norm);
 
-  // Straight-down vertical lock zone (90° ± 15°): force single canonical S sprite with zero mirroring
+  // Canonical vertical locks (±15° around 90° S and -90°/270° N): no mirroring flip
   if (deg >= 75 && deg <= 105) {
-    lastResolvedDir8ByOp[opKey] = 'S';
-    return { dir8: 'S', dir5: 'S', flipX: false, facingRight: true };
+    const locked: LockedOperativeFacing = {
+      dir8: 'S',
+      dir5: 'S',
+      flipX: false,
+      facingRight: true,
+      isVerticalLock: true,
+    };
+    lockedFacingByOp[opKey] = locked;
+    return locked;
+  }
+  if (deg >= -105 && deg <= -75) {
+    const locked: LockedOperativeFacing = {
+      dir8: 'N',
+      dir5: 'N',
+      flipX: false,
+      facingRight: true,
+      isVerticalLock: true,
+    };
+    lockedFacingByOp[opKey] = locked;
+    return locked;
   }
 
   let rawDir8: Dir8 = 'E';
@@ -478,57 +556,52 @@ export function resolveDir8WithHysteresis(
   else rawDir8 = 'NE';
 
   let dir8 = rawDir8;
-  if (prev && prev !== rawDir8) {
-    const prevCenter = DIR8_CENTERS_RAD[prev];
+  const prevDir8 = prevState.dir8;
+  if (prevDir8 && prevDir8 !== rawDir8) {
+    const prevCenter = DIR8_CENTERS_RAD[prevDir8];
     if (angularDiffRad(norm, prevCenter) <= Math.PI / 8 + DIR8_HYSTERESIS_RAD) {
-      dir8 = prev;
+      dir8 = prevDir8;
     }
   }
-  lastResolvedDir8ByOp[opKey] = dir8;
 
   if (Math.abs(cosNorm) > 0.12) {
     lastFacingLeftByOp[opKey] = cosNorm < 0;
   }
 
-  let dir5: Dir5Base = 'E';
-  let flipX = false;
-  switch (dir8) {
-    case 'S':
-      dir5 = 'S';
-      break;
-    case 'SE':
-      dir5 = 'SE';
-      break;
-    case 'SW':
-      dir5 = 'SE';
-      flipX = true;
-      break;
-    case 'E':
-      dir5 = 'E';
-      break;
-    case 'W':
-      dir5 = 'E';
-      flipX = true;
-      break;
-    case 'NE':
-      dir5 = 'NE';
-      break;
-    case 'NW':
-      dir5 = 'NE';
-      flipX = true;
-      break;
-    case 'N':
-      dir5 = 'N';
-      break;
-  }
-
+  const { dir5, flipX } = dir8ToDir5Flip(dir8);
   const facingRight =
     dir8 === 'E' || dir8 === 'SE' || dir8 === 'NE'
       ? true
       : dir8 === 'W' || dir8 === 'SW' || dir8 === 'NW'
         ? false
         : !lastFacingLeftByOp[opKey];
-  return { dir8, dir5, flipX, facingRight };
+
+  const nextState: LockedOperativeFacing = {
+    dir8,
+    dir5,
+    flipX,
+    facingRight,
+    isVerticalLock: false,
+  };
+  lockedFacingByOp[opKey] = nextState;
+  return nextState;
+}
+
+export function getLockedOperativeFacing(
+  operativeId?: OperativeId | string,
+): LockedOperativeFacing {
+  const opKey: 'vance' | 'elena' =
+    normalizeOpId(operativeId) === 'elena' ? 'elena' : 'vance';
+  return lockedFacingByOp[opKey];
+}
+
+export function resolveDir8WithHysteresis(
+  _aimAngle: number,
+  _prevDir8?: Dir8,
+  opKey: 'vance' | 'elena' = 'vance',
+): { dir8: Dir8; dir5: Dir5Base; flipX: boolean; facingRight: boolean } {
+  // Pure read-only accessor so renderers never mutate facing state mid-frame
+  return lockedFacingByOp[opKey];
 }
 
 export interface VancePilotEligibilityOpts {
@@ -662,6 +735,7 @@ export interface VancePilotOpticsWorld {
   shoulderX: number;
   shoulderY: number;
   effectiveAimAngle: number;
+  weaponScale: number;
   socket: WeaponFrameSocket;
   spec: WeaponSpriteSpec;
 }
@@ -691,17 +765,17 @@ export function computeVancePilotOpticsWorld(
     knifeSlashTimer?: number;
     knifeSlashDurationSec?: number;
     animTime?: number;
+    useExplicitAngle?: boolean;
   } = {},
 ): VancePilotOpticsWorld {
   const op: 'vance' | 'elena' =
     normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
   const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
   const worldScale = drawSize / PILOT_CELL_SIZE;
-  const { dir8, dir5, flipX, facingRight } = resolveDir8WithHysteresis(
-    aimAngle,
-    undefined,
-    op,
-  );
+  const locked = opts.useExplicitAngle
+    ? computePureDir8FromAngle(aimAngle)
+    : getLockedOperativeFacing(op);
+  const { dir8, dir5, flipX, facingRight, isVerticalLock } = locked;
   const { state, frameIdx } = resolveVancePilotAnimState({
     muzzleFlashTimer: opts.muzzleFlashTimer,
     fireRecoilTimer: opts.recoilTimer,
@@ -740,9 +814,7 @@ export function computeVancePilotOpticsWorld(
   const anchor = anchors[state][dir5];
   const cosAim = Math.cos(effectiveAimAngle);
   const sinAim = Math.sin(effectiveAimAngle);
-  // Lock weapon flipY off in the straight-down S vertical lock zone (90° ± 15°) and use hysteresis outside it
-  const isStraightDownLock = dir5 === 'S' && sinAim >= 0.9659;
-  const flipY = isStraightDownLock ? false : !facingRight;
+  const flipY = isVerticalLock ? false : !facingRight;
 
   const localHandX = (anchor.handX - 64) * (flipX ? -1 : 1) * worldScale;
   const localHandY = (anchor.handY - 118) * worldScale;
@@ -760,26 +832,29 @@ export function computeVancePilotOpticsWorld(
   let shoulderX: number;
   let shoulderY: number;
 
+  const baseDraw = op === 'elena' ? 81 : 84;
+  const weaponScale = (opts.drawSize ?? baseDraw) / baseDraw;
+
   if (dir5 === 'N' && spec.rearAtlasRect) {
-    const reach = Math.max(10, spec.rearDisplayH * 0.68);
+    const reach = Math.max(10, spec.rearDisplayH * 0.68) * weaponScale;
     muzzleWorldX = handWorldX + cosAim * reach;
     muzzleWorldY = handWorldY + sinAim * reach;
-    ejectWorldX = handWorldX + 2;
-    ejectWorldY = handWorldY - 7;
+    ejectWorldX = handWorldX + 2 * weaponScale;
+    ejectWorldY = handWorldY - 7 * weaponScale;
     shoulderX = handWorldX + cosAim * (reach * 0.65);
     shoulderY = handWorldY + sinAim * (reach * 0.65);
   } else {
-    const mDx = spec.muzzleLocalX - spec.gripPivotX;
-    const mDy = (spec.muzzleLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
+    const mDx = (spec.muzzleLocalX - spec.gripPivotX) * weaponScale;
+    const mDy = (spec.muzzleLocalY - spec.gripPivotY) * (flipY ? -1 : 1) * weaponScale;
     muzzleWorldX = handWorldX + mDx * cosAim - mDy * sinAim;
     muzzleWorldY = handWorldY + mDx * sinAim + mDy * cosAim;
 
-    const eDx = spec.ejectLocalX - spec.gripPivotX;
-    const eDy = (spec.ejectLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
+    const eDx = (spec.ejectLocalX - spec.gripPivotX) * weaponScale;
+    const eDy = (spec.ejectLocalY - spec.gripPivotY) * (flipY ? -1 : 1) * weaponScale;
     ejectWorldX = handWorldX + eDx * cosAim - eDy * sinAim;
     ejectWorldY = handWorldY + eDx * sinAim + eDy * cosAim;
 
-    const railDist = Math.max(4, spec.muzzleLocalX - spec.gripPivotX - 5);
+    const railDist = Math.max(4, spec.muzzleLocalX - spec.gripPivotX - 5) * weaponScale;
     shoulderX = handWorldX + cosAim * railDist;
     shoulderY = handWorldY + sinAim * railDist;
   }
@@ -812,6 +887,7 @@ export function computeVancePilotOpticsWorld(
     shoulderX,
     shoulderY,
     effectiveAimAngle,
+    weaponScale,
     socket,
     spec,
   };
@@ -829,10 +905,14 @@ function drawSocketedWeaponAndHand(
     optics.operative === 'elena' ? 'elena_glove_cap' : 'vance_glove_cap';
   const handRect = WEAPON_FX_FRAMES[capKey] ?? WEAPON_FX_FRAMES.vance_glove_cap;
 
+  const ws = optics.weaponScale ?? 1;
+  const smoothPreview = ws > 1.3;
+
   if (optics.dir5 === 'N' && spec.rearAtlasRect) {
     const r = spec.rearAtlasRect;
     ctx.save();
-    ctx.imageSmoothingEnabled = false;
+    ctx.imageSmoothingEnabled = smoothPreview;
+    if (smoothPreview) ctx.imageSmoothingQuality = 'high';
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.translate(optics.handWorldX, optics.handWorldY);
     const tilt = clamp((optics.effectiveAimAngle + Math.PI * 0.5) * 0.45, -0.28, 0.28);
@@ -843,13 +923,13 @@ function drawSocketedWeaponAndHand(
       r.y,
       r.w,
       r.h,
-      -spec.rearGripPivotX,
-      -spec.rearGripPivotY,
-      spec.rearDisplayW,
-      spec.rearDisplayH,
+      -spec.rearGripPivotX * ws,
+      -spec.rearGripPivotY * ws,
+      spec.rearDisplayW * ws,
+      spec.rearDisplayH * ws,
     );
     if (handRect) {
-      ctx.drawImage(wepAtlas, handRect.x, handRect.y, handRect.w, handRect.h, -5, -4, 10, 8);
+      ctx.drawImage(wepAtlas, handRect.x, handRect.y, handRect.w, handRect.h, -5 * ws, -4 * ws, 10 * ws, 8 * ws);
     }
     ctx.restore();
     return;
@@ -857,7 +937,8 @@ function drawSocketedWeaponAndHand(
 
   const rect = spec.atlasRect;
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  ctx.imageSmoothingEnabled = smoothPreview;
+  if (smoothPreview) ctx.imageSmoothingQuality = 'high';
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(optics.handWorldX, optics.handWorldY);
   ctx.rotate(optics.effectiveAimAngle);
@@ -870,10 +951,10 @@ function drawSocketedWeaponAndHand(
     rect.y,
     rect.w,
     rect.h,
-    -spec.gripPivotX,
-    -spec.gripPivotY,
-    spec.displayW,
-    spec.displayH,
+    -spec.gripPivotX * ws,
+    -spec.gripPivotY * ws,
+    spec.displayW * ws,
+    spec.displayH * ws,
   );
   if (handRect) {
     ctx.drawImage(
@@ -882,10 +963,10 @@ function drawSocketedWeaponAndHand(
       handRect.y,
       handRect.w,
       handRect.h,
-      -5.5,
-      -4.5,
-      11,
-      9,
+      -5.5 * ws,
+      -4.5 * ws,
+      11 * ws,
+      9 * ws,
     );
   }
   ctx.restore();
@@ -957,6 +1038,7 @@ export interface OperativePilotDrawOpts {
   alpha?: number;
   scaleX?: number;
   scaleY?: number;
+  useExplicitAngle?: boolean;
   assets: Record<string, HTMLImageElement | null>;
 }
 
@@ -1000,6 +1082,7 @@ export function drawVancePilotBodyOnly(
     knifeSlashTimer: opts.knifeSlashTimer,
     knifeSlashDurationSec: opts.knifeSlashDurationSec,
     animTime: opts.animTime,
+    useExplicitAngle: opts.useExplicitAngle,
   });
 
   const useSurvival = SURVIVAL_STATE_SET.has(optics.state);
@@ -1035,7 +1118,9 @@ export function drawVancePilotBodyOnly(
   if (!frameRect) return false;
 
   ctx.save();
-  ctx.imageSmoothingEnabled = false;
+  const smoothBody = drawSize > 128;
+  ctx.imageSmoothingEnabled = smoothBody;
+  if (smoothBody) ctx.imageSmoothingQuality = 'high';
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(opts.x, opts.y);
   ctx.scale(
@@ -1100,6 +1185,7 @@ export function drawVancePilotWithWeaponSockets(
     knifeSlashTimer: opts.knifeSlashTimer,
     knifeSlashDurationSec: opts.knifeSlashDurationSec,
     animTime: opts.animTime,
+    useExplicitAngle: opts.useExplicitAngle,
   });
 
   const useSurvival = SURVIVAL_STATE_SET.has(optics.state);
