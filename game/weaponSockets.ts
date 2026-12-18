@@ -771,7 +771,7 @@ export function computeVancePilotOpticsWorld(
   const op: 'vance' | 'elena' =
     normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
   const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
-  const worldScale = drawSize / PILOT_CELL_SIZE;
+  const worldScale = drawSize / 128;
   const locked = opts.useExplicitAngle
     ? computePureDir8FromAngle(aimAngle)
     : getLockedOperativeFacing(op);
@@ -1059,7 +1059,6 @@ export function drawVancePilotBodyOnly(
     return false;
   }
   const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
-  const worldScale = drawSize / PILOT_CELL_SIZE;
   const alpha = opts.alpha ?? 1;
   const optics = computeVancePilotOpticsWorld(opts.x, opts.y, opts.aimAngle, {
     operativeId: op,
@@ -1117,10 +1116,17 @@ export function drawVancePilotBodyOnly(
     (op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES)[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
 
+  const activeCellSize =
+    activeAtlas === bodyAtlas
+      ? op === 'elena'
+        ? elenaPilotAtlasJson.cellSize || 128
+        : vancePilotAtlasJson.cellSize || 128
+      : 128;
+  const bodyWorldScale = drawSize / activeCellSize;
+
   ctx.save();
-  const smoothBody = drawSize > 128;
-  ctx.imageSmoothingEnabled = smoothBody;
-  if (smoothBody) ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(opts.x, opts.y);
   ctx.scale(
@@ -1133,10 +1139,10 @@ export function drawVancePilotBodyOnly(
     frameRect.y,
     frameRect.w,
     frameRect.h,
-    -frameRect.footPivotX * worldScale,
-    -frameRect.footPivotY * worldScale,
-    frameRect.w * worldScale,
-    frameRect.h * worldScale,
+    -frameRect.footPivotX * bodyWorldScale,
+    -frameRect.footPivotY * bodyWorldScale,
+    frameRect.w * bodyWorldScale,
+    frameRect.h * bodyWorldScale,
   );
   ctx.restore();
   return true;

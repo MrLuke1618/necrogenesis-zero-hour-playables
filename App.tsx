@@ -1936,21 +1936,28 @@ function NecrogenesisGame() {
       setIsMusicMuted(true);
       audioBank.setMuted(true);
       gameAudio.setMuted(true);
+      voiceDirector.setEnabled(false);
     }
     const unsubAudio = ytPlayables.onAudioEnabledChange((enabled) => {
       setIsMusicMuted(!enabled);
       audioBank.setMuted(!enabled);
       gameAudio.setMuted(!enabled);
+      const mixer = achievementDirector.getAudioSettings();
+      voiceDirector.setEnabled(
+        enabled && !mixer.voiceMuted && !mixer.masterMuted && mixer.voiceVolume > 0,
+      );
     });
     const unsubLifecycle = ytPlayables.subscribeLifecycle({
       onPause: () => {
         audioBank.setMuted(true);
         gameAudio.setMuted(true);
+        voiceDirector.pause();
       },
       onResume: () => {
         const hostAllowed = ytPlayables.isAudioEnabled() !== false;
         audioBank.setMuted(!hostAllowed);
         gameAudio.setMuted(!hostAllowed);
+        voiceDirector.resume();
       },
     });
     (window as CustomWindow & {

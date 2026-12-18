@@ -717,7 +717,7 @@ class VoiceDirectorService {
         prime.lang = localizationDirector.getBcp47Tag(
           localizationDirector.getLocale(),
         );
-        if (this.defaultEnVoice) {
+        if (this.defaultEnVoice && this.defaultEnVoice.localService) {
           prime.voice = this.defaultEnVoice;
         }
         synth.speak(prime);
@@ -752,46 +752,34 @@ class VoiceDirectorService {
           ? englishVoices
           : list;
 
-    // Prioritize Neural / Natural / Online / Enhanced / Google human voices;
-    // demote legacy robotic SAPI/eSpeak voices (-240) to strict last resort.
+    // Prefer reliable local OS voices (localService === true) over cloud/online voices
+    // (Google US English, Microsoft Online Natural) which frequently stall or produce
+    // zero audio in desktop Chrome/Edge when network/autoplay/pitch constraints apply.
     const qualityBonus = (n: string, v: SpeechSynthesisVoice): number => {
-      let q = 0;
-      let boosted = false;
+      let q = v.localService ? 300 : -250;
       if (n.includes('natural') || n.includes('neural')) {
-        q += n.includes('online') ? 320 : 300;
-        boosted = true;
-      } else if (n.includes('online')) {
-        q += 260;
-        boosted = true;
+        q += v.localService ? 60 : 20;
       } else if (n.includes('premium') || n.includes('enhanced')) {
-        q += 250;
-        boosted = true;
-      } else if (n.startsWith('google ')) {
-        q += 230;
-        boosted = true;
+        q += 50;
       }
 
       if (
-        n.includes('microsoft david') ||
-        n.includes('microsoft zira') ||
-        n.includes('microsoft mark') ||
         n.includes('espeak') ||
         n.includes('festival') ||
         n.includes('mbrola')
       ) {
         q -= 240;
       } else if (
-        !boosted &&
-        (n.includes('samantha') ||
-          n.includes('daniel') ||
-          n.includes('alex') ||
-          n.includes('susan') ||
-          n.includes('karen') ||
-          n.includes('serena') ||
-          n.includes('oliver') ||
-          n.includes('arthur'))
+        n.includes('samantha') ||
+        n.includes('daniel') ||
+        n.includes('alex') ||
+        n.includes('susan') ||
+        n.includes('karen') ||
+        n.includes('serena') ||
+        n.includes('oliver') ||
+        n.includes('arthur')
       ) {
-        q += 140;
+        q += 40;
       }
 
       if (v.default && q >= 0) q += 4;
@@ -2160,7 +2148,11 @@ class VoiceDirectorService {
           }
         };
 
+        let utteranceStarted = false;
         const bindUtterHandlers = (targetUtter: SpeechSynthesisUtterance) => {
+          targetUtter.onstart = () => {
+            utteranceStarted = true;
+          };
           targetUtter.onboundary = (event: SpeechSynthesisEvent) => {
             if (
               myUtterGen !== this.utteranceGeneration ||
@@ -2213,7 +2205,7 @@ class VoiceDirectorService {
                   () => {
                     try {
                       const synth = window.speechSynthesis;
-                      if (allowWhilePaused && synth.paused) synth.resume();
+                      if (synth.paused && (allowWhilePaused || !this.isPaused)) synth.resume();
                       this.activeClauseStartedAtMs = performance.now();
                       synth.speak(retryUtter);
                     } catch {
@@ -2566,7 +2558,11 @@ class VoiceDirectorService {
           }
         };
 
+        let utteranceStarted = false;
         const bindUtterHandlers = (targetUtter: SpeechSynthesisUtterance) => {
+          targetUtter.onstart = () => {
+            utteranceStarted = true;
+          };
           targetUtter.onboundary = (event: SpeechSynthesisEvent) => {
             if (
               myUtterGen !== this.utteranceGeneration ||
@@ -2621,7 +2617,7 @@ class VoiceDirectorService {
                   () => {
                     try {
                       const synth = window.speechSynthesis;
-                      if (allowWhilePaused && synth.paused) synth.resume();
+                      if (synth.paused && (allowWhilePaused || !this.isPaused)) synth.resume();
                       this.activeClauseStartedAtMs = performance.now();
                       synth.speak(retryUtter);
                     } catch {
@@ -2643,9 +2639,65 @@ class VoiceDirectorService {
         this.scheduleSpeakAfterCancel(myRun, myUtterGen, allowWhilePaused, () => {
           try {
             const synth = window.speechSynthesis;
-            if (allowWhilePaused) synth.resume();
+            if (synth.paused && (allowWhilePaused || !this.isPaused)) {
+              synth.resume();
+            }
             this.activeClauseStartedAtMs = performance.now();
             synth.speak(utter);
+            // Start watchdog: if browser cloud/selected voice stalls before onstart,
+            // fall back immediately to OS default voice (voice = null).
+            const startGuard = this.schedulePausableTimeout(
+              () => {
+                this.clauseSafetyTimers.delete(startGuard);
+                if (
+                  utteranceStarted ||
+                  settled ||
+                  sequenceCompleted ||
+                  myUtterGen !== this.utteranceGeneration ||
+                  this.runId !== myRun
+                ) {
+                  return;
+                }
+                if (!retriedWithDefault && utter.voice !== null) {
+                  retriedWithDefault = true;
+                  try {
+                    if (synth.speaking || synth.pending) {
+                      this.lastCancelAtMs = performance.now();
+                      synth.cancel();
+                    }
+                    const retryUtter = new SpeechSynthesisUtterance(clause.text);
+                    retryUtter.lang = utter.lang;
+                    retryUtter.rate = utter.rate;
+                    retryUtter.pitch = utter.pitch;
+                    retryUtter.volume = utter.volume;
+                    retryUtter.voice = null;
+                    bindUtterHandlers(retryUtter);
+                    this.scheduleSpeakAfterCancel(
+                      myRun,
+                      myUtterGen,
+                      allowWhilePaused,
+                      () => {
+                        try {
+                          if (synth.paused && (allowWhilePaused || !this.isPaused)) {
+                            synth.resume();
+                          }
+                          this.activeClauseStartedAtMs = performance.now();
+                          synth.speak(retryUtter);
+                        } catch {
+                          finishClauseAfterFallbackDelay();
+                        }
+                      },
+                      40,
+                    );
+                  } catch {
+                    finishClauseAfterFallbackDelay();
+                  }
+                }
+              },
+              1000,
+              allowWhilePaused,
+            );
+            this.clauseSafetyTimers.add(startGuard);
           } catch {
             finishClauseAfterFallbackDelay();
           }
