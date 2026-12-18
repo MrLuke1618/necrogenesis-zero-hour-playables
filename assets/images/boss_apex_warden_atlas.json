@@ -1,0 +1,203 @@
+{
+  "id": "boss_apex_warden",
+  "atlas": "boss_apex_warden_atlas.webp",
+  "size": [
+    1024,
+    441
+  ],
+  "frameCount": 24,
+  "frames": {
+    "CLAW_TELEGRAPH_0": {
+      "x": 2,
+      "y": 2,
+      "w": 95,
+      "h": 163,
+      "footPivotX": 47,
+      "footPivotY": 163
+    },
+    "PURSUIT_S_0": {
+      "x": 99,
+      "y": 2,
+      "w": 91,
+      "h": 160,
+      "footPivotX": 45,
+      "footPivotY": 160
+    },
+    "CLAW_TELEGRAPH_S_0": {
+      "x": 192,
+      "y": 2,
+      "w": 101,
+      "h": 155,
+      "footPivotX": 50,
+      "footPivotY": 155
+    },
+    "CLAW_SLASH_S_0": {
+      "x": 295,
+      "y": 2,
+      "w": 102,
+      "h": 154,
+      "footPivotX": 51,
+      "footPivotY": 154
+    },
+    "PURSUIT_1": {
+      "x": 399,
+      "y": 2,
+      "w": 90,
+      "h": 154,
+      "footPivotX": 45,
+      "footPivotY": 154
+    },
+    "INTRO_SHED_1": {
+      "x": 491,
+      "y": 2,
+      "w": 102,
+      "h": 153,
+      "footPivotX": 51,
+      "footPivotY": 153
+    },
+    "CLAW_SLASH_1": {
+      "x": 595,
+      "y": 2,
+      "w": 111,
+      "h": 152,
+      "footPivotX": 55,
+      "footPivotY": 152
+    },
+    "PURSUIT_0": {
+      "x": 708,
+      "y": 2,
+      "w": 87,
+      "h": 151,
+      "footPivotX": 43,
+      "footPivotY": 151
+    },
+    "CLAW_TELEGRAPH_1": {
+      "x": 797,
+      "y": 2,
+      "w": 105,
+      "h": 150,
+      "footPivotX": 52,
+      "footPivotY": 150
+    },
+    "HURT_1": {
+      "x": 904,
+      "y": 2,
+      "w": 110,
+      "h": 150,
+      "footPivotX": 55,
+      "footPivotY": 150
+    },
+    "LEAP_0": {
+      "x": 2,
+      "y": 167,
+      "w": 107,
+      "h": 150,
+      "footPivotX": 53,
+      "footPivotY": 150
+    },
+    "PURSUIT_3": {
+      "x": 111,
+      "y": 167,
+      "w": 102,
+      "h": 150,
+      "footPivotX": 51,
+      "footPivotY": 150
+    },
+    "LEAP_TELEGRAPH_S_0": {
+      "x": 215,
+      "y": 167,
+      "w": 103,
+      "h": 149,
+      "footPivotX": 51,
+      "footPivotY": 149
+    },
+    "CLAW_SLASH_0": {
+      "x": 320,
+      "y": 167,
+      "w": 110,
+      "h": 148,
+      "footPivotX": 55,
+      "footPivotY": 148
+    },
+    "HURT_0": {
+      "x": 432,
+      "y": 167,
+      "w": 95,
+      "h": 148,
+      "footPivotX": 47,
+      "footPivotY": 148
+    },
+    "INTRO_SHED_0": {
+      "x": 529,
+      "y": 167,
+      "w": 99,
+      "h": 148,
+      "footPivotX": 49,
+      "footPivotY": 148
+    },
+    "PURSUIT_2": {
+      "x": 630,
+      "y": 167,
+      "w": 91,
+      "h": 145,
+      "footPivotX": 45,
+      "footPivotY": 145
+    },
+    "LEAP_TELEGRAPH_0": {
+      "x": 723,
+      "y": 167,
+      "w": 101,
+      "h": 127,
+      "footPivotX": 50,
+      "footPivotY": 127
+    },
+    "DEATH_0": {
+      "x": 826,
+      "y": 167,
+      "w": 111,
+      "h": 123,
+      "footPivotX": 55,
+      "footPivotY": 123
+    },
+    "STUNNED_S_0": {
+      "x": 2,
+      "y": 319,
+      "w": 87,
+      "h": 120,
+      "footPivotX": 43,
+      "footPivotY": 120
+    },
+    "STUNNED_1": {
+      "x": 91,
+      "y": 319,
+      "w": 96,
+      "h": 119,
+      "footPivotX": 48,
+      "footPivotY": 119
+    },
+    "STUNNED_0": {
+      "x": 189,
+      "y": 319,
+      "w": 96,
+      "h": 118,
+      "footPivotX": 48,
+      "footPivotY": 118
+    },
+    "DEATH_S_1": {
+      "x": 287,
+      "y": 319,
+      "w": 103,
+      "h": 46,
+      "footPivotX": 51,
+      "footPivotY": 46
+    },
+    "OBLITERATED_0": {
+      "x": 392,
+      "y": 319,
+      "w": 99,
+      "h": 46,
+      "footPivotX": 49,
+      "footPivotY": 46
+    }
+  }
+}

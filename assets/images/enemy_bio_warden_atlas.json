@@ -1,0 +1,352 @@
+{
+  "id": "bio_warden",
+  "atlas": "enemy_bio_warden_atlas.webp",
+  "size": [
+    1024,
+    367
+  ],
+  "frameCount": 42,
+  "directions": [
+    "S",
+    "E",
+    "N"
+  ],
+  "frames": {
+    "WINDUP_E_0": {
+      "x": 2,
+      "y": 2,
+      "w": 59,
+      "h": 121,
+      "footPivotX": 29,
+      "footPivotY": 121
+    },
+    "WINDUP_N_0": {
+      "x": 63,
+      "y": 2,
+      "w": 68,
+      "h": 119,
+      "footPivotX": 34,
+      "footPivotY": 119
+    },
+    "WINDUP_S_0": {
+      "x": 133,
+      "y": 2,
+      "w": 64,
+      "h": 119,
+      "footPivotX": 32,
+      "footPivotY": 119
+    },
+    "IDLE_S_0": {
+      "x": 199,
+      "y": 2,
+      "w": 66,
+      "h": 116,
+      "footPivotX": 33,
+      "footPivotY": 116
+    },
+    "IDLE_S_1": {
+      "x": 267,
+      "y": 2,
+      "w": 66,
+      "h": 116,
+      "footPivotX": 33,
+      "footPivotY": 116
+    },
+    "MOVE_S_0": {
+      "x": 335,
+      "y": 2,
+      "w": 66,
+      "h": 116,
+      "footPivotX": 33,
+      "footPivotY": 116
+    },
+    "MOVE_S_1": {
+      "x": 403,
+      "y": 2,
+      "w": 66,
+      "h": 116,
+      "footPivotX": 33,
+      "footPivotY": 116
+    },
+    "MOVE_S_3": {
+      "x": 471,
+      "y": 2,
+      "w": 70,
+      "h": 116,
+      "footPivotX": 35,
+      "footPivotY": 116
+    },
+    "MOVE_S_4": {
+      "x": 543,
+      "y": 2,
+      "w": 68,
+      "h": 116,
+      "footPivotX": 34,
+      "footPivotY": 116
+    },
+    "MOVE_S_2": {
+      "x": 613,
+      "y": 2,
+      "w": 66,
+      "h": 115,
+      "footPivotX": 33,
+      "footPivotY": 115
+    },
+    "IDLE_E_0": {
+      "x": 681,
+      "y": 2,
+      "w": 48,
+      "h": 114,
+      "footPivotX": 24,
+      "footPivotY": 114
+    },
+    "IDLE_E_1": {
+      "x": 731,
+      "y": 2,
+      "w": 47,
+      "h": 114,
+      "footPivotX": 23,
+      "footPivotY": 114
+    },
+    "IDLE_N_0": {
+      "x": 780,
+      "y": 2,
+      "w": 64,
+      "h": 114,
+      "footPivotX": 32,
+      "footPivotY": 114
+    },
+    "IDLE_N_1": {
+      "x": 846,
+      "y": 2,
+      "w": 64,
+      "h": 114,
+      "footPivotX": 32,
+      "footPivotY": 114
+    },
+    "MOVE_N_1": {
+      "x": 912,
+      "y": 2,
+      "w": 64,
+      "h": 114,
+      "footPivotX": 32,
+      "footPivotY": 114
+    },
+    "MOVE_N_2": {
+      "x": 2,
+      "y": 125,
+      "w": 64,
+      "h": 114,
+      "footPivotX": 32,
+      "footPivotY": 114
+    },
+    "MOVE_N_3": {
+      "x": 68,
+      "y": 125,
+      "w": 66,
+      "h": 114,
+      "footPivotX": 33,
+      "footPivotY": 114
+    },
+    "MOVE_N_4": {
+      "x": 136,
+      "y": 125,
+      "w": 71,
+      "h": 114,
+      "footPivotX": 35,
+      "footPivotY": 114
+    },
+    "MOVE_E_0": {
+      "x": 209,
+      "y": 125,
+      "w": 68,
+      "h": 113,
+      "footPivotX": 34,
+      "footPivotY": 113
+    },
+    "MOVE_E_1": {
+      "x": 279,
+      "y": 125,
+      "w": 60,
+      "h": 113,
+      "footPivotX": 30,
+      "footPivotY": 113
+    },
+    "MOVE_E_2": {
+      "x": 341,
+      "y": 125,
+      "w": 61,
+      "h": 113,
+      "footPivotX": 30,
+      "footPivotY": 113
+    },
+    "MOVE_E_3": {
+      "x": 404,
+      "y": 125,
+      "w": 70,
+      "h": 113,
+      "footPivotX": 35,
+      "footPivotY": 113
+    },
+    "MOVE_E_4": {
+      "x": 476,
+      "y": 125,
+      "w": 69,
+      "h": 113,
+      "footPivotX": 34,
+      "footPivotY": 113
+    },
+    "MOVE_N_0": {
+      "x": 547,
+      "y": 125,
+      "w": 64,
+      "h": 113,
+      "footPivotX": 32,
+      "footPivotY": 113
+    },
+    "ATTACK_E_0": {
+      "x": 613,
+      "y": 125,
+      "w": 84,
+      "h": 100,
+      "footPivotX": 42,
+      "footPivotY": 100
+    },
+    "ATTACK_N_0": {
+      "x": 699,
+      "y": 125,
+      "w": 76,
+      "h": 100,
+      "footPivotX": 38,
+      "footPivotY": 100
+    },
+    "DEATH_S_0": {
+      "x": 777,
+      "y": 125,
+      "w": 95,
+      "h": 98,
+      "footPivotX": 47,
+      "footPivotY": 98
+    },
+    "ATTACK_E_1": {
+      "x": 874,
+      "y": 125,
+      "w": 88,
+      "h": 94,
+      "footPivotX": 44,
+      "footPivotY": 94
+    },
+    "ATTACK_S_0": {
+      "x": 2,
+      "y": 241,
+      "w": 80,
+      "h": 94,
+      "footPivotX": 40,
+      "footPivotY": 94
+    },
+    "ATTACK_S_1": {
+      "x": 84,
+      "y": 241,
+      "w": 80,
+      "h": 92,
+      "footPivotX": 40,
+      "footPivotY": 92
+    },
+    "DEATH_E_0": {
+      "x": 166,
+      "y": 241,
+      "w": 83,
+      "h": 92,
+      "footPivotX": 41,
+      "footPivotY": 92
+    },
+    "DEATH_N_0": {
+      "x": 251,
+      "y": 241,
+      "w": 90,
+      "h": 91,
+      "footPivotX": 45,
+      "footPivotY": 91
+    },
+    "ATTACK_N_1": {
+      "x": 343,
+      "y": 241,
+      "w": 80,
+      "h": 90,
+      "footPivotX": 40,
+      "footPivotY": 90
+    },
+    "DOWNED_KNEE_N_0": {
+      "x": 425,
+      "y": 241,
+      "w": 72,
+      "h": 79,
+      "footPivotX": 36,
+      "footPivotY": 79
+    },
+    "HURT_N_0": {
+      "x": 499,
+      "y": 241,
+      "w": 72,
+      "h": 79,
+      "footPivotX": 36,
+      "footPivotY": 79
+    },
+    "DOWNED_KNEE_E_0": {
+      "x": 573,
+      "y": 241,
+      "w": 75,
+      "h": 76,
+      "footPivotX": 37,
+      "footPivotY": 76
+    },
+    "HURT_E_0": {
+      "x": 650,
+      "y": 241,
+      "w": 75,
+      "h": 76,
+      "footPivotX": 37,
+      "footPivotY": 76
+    },
+    "DOWNED_KNEE_S_0": {
+      "x": 727,
+      "y": 241,
+      "w": 83,
+      "h": 72,
+      "footPivotX": 41,
+      "footPivotY": 72
+    },
+    "HURT_S_0": {
+      "x": 812,
+      "y": 241,
+      "w": 83,
+      "h": 72,
+      "footPivotX": 41,
+      "footPivotY": 72
+    },
+    "DEATH_N_1": {
+      "x": 897,
+      "y": 241,
+      "w": 115,
+      "h": 30,
+      "footPivotX": 57,
+      "footPivotY": 30
+    },
+    "DEATH_S_1": {
+      "x": 2,
+      "y": 337,
+      "w": 112,
+      "h": 28,
+      "footPivotX": 56,
+      "footPivotY": 28
+    },
+    "DEATH_E_1": {
+      "x": 116,
+      "y": 337,
+      "w": 113,
+      "h": 27,
+      "footPivotX": 56,
+      "footPivotY": 27
+    }
+  }
+}

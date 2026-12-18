@@ -1,0 +1,203 @@
+{
+  "id": "boss_goliath",
+  "atlas": "boss_goliath_atlas.webp",
+  "size": [
+    1024,
+    500
+  ],
+  "frameCount": 24,
+  "frames": {
+    "SLAM_TELEGRAPH_S_0": {
+      "x": 2,
+      "y": 2,
+      "w": 117,
+      "h": 207,
+      "footPivotX": 58,
+      "footPivotY": 207
+    },
+    "SLAM_TELEGRAPH_0": {
+      "x": 121,
+      "y": 2,
+      "w": 114,
+      "h": 202,
+      "footPivotX": 57,
+      "footPivotY": 202
+    },
+    "PURSUIT_S_0": {
+      "x": 237,
+      "y": 2,
+      "w": 108,
+      "h": 172,
+      "footPivotX": 54,
+      "footPivotY": 172
+    },
+    "DORMANT_S_0": {
+      "x": 347,
+      "y": 2,
+      "w": 123,
+      "h": 165,
+      "footPivotX": 61,
+      "footPivotY": 165
+    },
+    "CHARGE_TELEGRAPH_S_0": {
+      "x": 472,
+      "y": 2,
+      "w": 111,
+      "h": 160,
+      "footPivotX": 55,
+      "footPivotY": 160
+    },
+    "HURT_0": {
+      "x": 585,
+      "y": 2,
+      "w": 112,
+      "h": 157,
+      "footPivotX": 56,
+      "footPivotY": 157
+    },
+    "HURT_1": {
+      "x": 699,
+      "y": 2,
+      "w": 110,
+      "h": 157,
+      "footPivotX": 55,
+      "footPivotY": 157
+    },
+    "DORMANT_0": {
+      "x": 811,
+      "y": 2,
+      "w": 121,
+      "h": 148,
+      "footPivotX": 60,
+      "footPivotY": 148
+    },
+    "DORMANT_1": {
+      "x": 2,
+      "y": 211,
+      "w": 121,
+      "h": 148,
+      "footPivotX": 60,
+      "footPivotY": 148
+    },
+    "PURSUIT_2": {
+      "x": 125,
+      "y": 211,
+      "w": 100,
+      "h": 148,
+      "footPivotX": 50,
+      "footPivotY": 148
+    },
+    "PURSUIT_0": {
+      "x": 227,
+      "y": 211,
+      "w": 106,
+      "h": 146,
+      "footPivotX": 53,
+      "footPivotY": 146
+    },
+    "PURSUIT_1": {
+      "x": 335,
+      "y": 211,
+      "w": 98,
+      "h": 145,
+      "footPivotX": 49,
+      "footPivotY": 145
+    },
+    "PURSUIT_3": {
+      "x": 435,
+      "y": 211,
+      "w": 102,
+      "h": 145,
+      "footPivotX": 51,
+      "footPivotY": 145
+    },
+    "CHARGE_TELEGRAPH_0": {
+      "x": 539,
+      "y": 211,
+      "w": 118,
+      "h": 140,
+      "footPivotX": 59,
+      "footPivotY": 140
+    },
+    "CHARGE_1": {
+      "x": 659,
+      "y": 211,
+      "w": 118,
+      "h": 138,
+      "footPivotX": 59,
+      "footPivotY": 138
+    },
+    "CHARGE_0": {
+      "x": 779,
+      "y": 211,
+      "w": 115,
+      "h": 137,
+      "footPivotX": 57,
+      "footPivotY": 137
+    },
+    "STUNNED_0": {
+      "x": 896,
+      "y": 211,
+      "w": 107,
+      "h": 137,
+      "footPivotX": 53,
+      "footPivotY": 137
+    },
+    "STUNNED_1": {
+      "x": 2,
+      "y": 361,
+      "w": 105,
+      "h": 137,
+      "footPivotX": 52,
+      "footPivotY": 137
+    },
+    "STUNNED_S_0": {
+      "x": 109,
+      "y": 361,
+      "w": 117,
+      "h": 137,
+      "footPivotX": 58,
+      "footPivotY": 137
+    },
+    "CHARGE_TELEGRAPH_1": {
+      "x": 228,
+      "y": 361,
+      "w": 115,
+      "h": 126,
+      "footPivotX": 57,
+      "footPivotY": 126
+    },
+    "SLAM_0": {
+      "x": 345,
+      "y": 361,
+      "w": 118,
+      "h": 120,
+      "footPivotX": 59,
+      "footPivotY": 120
+    },
+    "DEATH_0": {
+      "x": 465,
+      "y": 361,
+      "w": 119,
+      "h": 100,
+      "footPivotX": 59,
+      "footPivotY": 100
+    },
+    "DEATH_1": {
+      "x": 586,
+      "y": 361,
+      "w": 123,
+      "h": 75,
+      "footPivotX": 61,
+      "footPivotY": 75
+    },
+    "DEATH_S_1": {
+      "x": 711,
+      "y": 361,
+      "w": 123,
+      "h": 75,
+      "footPivotX": 61,
+      "footPivotY": 75
+    }
+  }
+}

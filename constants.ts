@@ -1084,70 +1084,18 @@ export const ASSET_URLS = {
   elena_survival_atlas: 'assets/images/elena_survival_atlas.webp',
   weapons_atlas: 'assets/images/weapons_atlas.webp',
 
-  // 3. Bio-Husk Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  husk_idle: 'assets/images/new_asset_1795442410360_idle.webp',
-  husk_walk: 'assets/images/new_asset_1795442410360_walk.webp',
-  husk_run: 'assets/images/new_asset_1795442410360_run.webp',
-  husk_attack: 'assets/images/new_asset_1795442410360_attack.webp',
-  husk_hurt: 'assets/images/new_asset_1795442410360_hurt.webp',
-  husk_death: 'assets/images/new_asset_1795442410360_death.webp',
+  // 3-7. Batch A: 5 Standard Enemy 3-Dir Atlases (WebP q92)
+  enemy_husk_atlas: 'assets/images/enemy_husk_atlas.webp',
+  enemy_blind_crawler_atlas: 'assets/images/enemy_blind_crawler_atlas.webp',
+  enemy_acid_spitter_atlas: 'assets/images/enemy_acid_spitter_atlas.webp',
+  enemy_armored_riot_husk_atlas:
+    'assets/images/enemy_armored_riot_husk_atlas.webp',
+  enemy_bio_warden_atlas: 'assets/images/enemy_bio_warden_atlas.webp',
 
-  // 4. Blind Crawler Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  crawler_idle: 'assets/images/new_asset_1795444102721_idle.webp',
-  crawler_walk: 'assets/images/new_asset_1795444102721_walk.webp',
-  crawler_human_crawl: 'assets/images/new_asset_1795444102721_human_crawl.webp',
-  crawler_run: 'assets/images/new_asset_1795444102721_run.webp',
-  crawler_attack: 'assets/images/new_asset_1795444102721_attack.webp',
-  crawler_hurt: 'assets/images/new_asset_1795444102721_hurt.webp',
-  crawler_death: 'assets/images/new_asset_1795444102721_death.webp',
-
-  // 5. Acid Spitter Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  spitter_idle: 'assets/images/acid_spitter_enemy_sheet_idle.webp',
-  spitter_walk: 'assets/images/acid_spitter_enemy_sheet_walk.webp',
-  spitter_run: 'assets/images/acid_spitter_enemy_sheet_run.webp',
-  spitter_attack: 'assets/images/acid_spitter_enemy_sheet_attack.webp',
-  spitter_hurt: 'assets/images/acid_spitter_enemy_sheet_hurt.webp',
-  spitter_death: 'assets/images/acid_spitter_enemy_sheet_death.webp',
-
-  // 6. Armored Riot-Husk Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  riot_idle: 'assets/images/riot_husk_enemy_sheet_idle.webp',
-  riot_walk: 'assets/images/riot_husk_enemy_sheet_walk.webp',
-  riot_run: 'assets/images/riot_husk_enemy_sheet_run.webp',
-  riot_attack: 'assets/images/riot_husk_enemy_sheet_attack.webp',
-  riot_hurt: 'assets/images/riot_husk_enemy_sheet_hurt.webp',
-  riot_death: 'assets/images/riot_husk_enemy_sheet_death.webp',
-
-  // 7. Bio-Warden Stalker Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  warden_idle: 'assets/images/bio_warden_stalker_sheet_idle.webp',
-  warden_walk: 'assets/images/bio_warden_stalker_sheet_walk.webp',
-  warden_run: 'assets/images/bio_warden_stalker_sheet_run.webp',
-  warden_attack: 'assets/images/bio_warden_stalker_sheet_attack.webp',
-  warden_hurt: 'assets/images/bio_warden_stalker_sheet_hurt.webp',
-  warden_death: 'assets/images/bio_warden_stalker_sheet_death.webp',
-
-  // 8. Boss 1: Subject-04 Goliath Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss1_idle: 'assets/images/boss1_goliath_sheet_idle.webp',
-  boss1_walk: 'assets/images/boss1_goliath_sheet_walk.webp',
-  boss1_run: 'assets/images/boss1_goliath_sheet_run.webp',
-  boss1_attack: 'assets/images/boss1_goliath_sheet_attack.webp',
-  boss1_hurt: 'assets/images/boss1_goliath_sheet_hurt.webp',
-  boss1_death: 'assets/images/boss1_goliath_sheet_death.webp',
-
-  // 9. Boss 2: Botanical Hydra Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss2_idle: 'assets/images/boss2_botanical_hydra_sheet_idle.webp',
-  boss2_walk: 'assets/images/boss2_botanical_hydra_sheet_walk.webp',
-  boss2_run: 'assets/images/boss2_botanical_hydra_sheet_run.webp',
-  boss2_attack: 'assets/images/boss2_botanical_hydra_sheet_attack.webp',
-  boss2_hurt: 'assets/images/boss2_botanical_hydra_sheet_hurt.webp',
-  boss2_death: 'assets/images/boss2_botanical_hydra_sheet_death.webp',
-
-  // 10. Boss 3: Apex Bio-Warden Animated Sprite Strips (8192x512, 16 frames @ 512x512)
-  boss3_idle: 'assets/images/boss3_apex_warden_idle.webp',
-  boss3_walk: 'assets/images/boss3_apex_warden_walk.webp',
-  boss3_run: 'assets/images/boss3_apex_warden_run.webp',
-  boss3_attack: 'assets/images/boss3_apex_warden_attack.webp',
-  boss3_hurt: 'assets/images/boss3_apex_warden_hurt.webp',
-  boss3_death: 'assets/images/boss3_apex_warden_death.webp',
+  // 8-10. Batch B: 3 Boss Atlases (WebP q92)
+  boss_goliath_atlas: 'assets/images/boss_goliath_atlas.webp',
+  boss_hydra_atlas: 'assets/images/boss_hydra_atlas.webp',
+  boss_apex_warden_atlas: 'assets/images/boss_apex_warden_atlas.webp',
 } as const;
 
 export const BGM_URLS = {

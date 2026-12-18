@@ -19,6 +19,11 @@ import {
 import {clamp} from '../utils/helper';
 import {BossEncounterRuntime} from './bossSystem';
 import {
+  drawBatchAEnemyAtlasFrame,
+  isBatchAEnemyAtlasReady,
+  isBatchAEnemyId,
+} from './enemyAtlases';
+import {
   drawDirectionalContactShadow,
   drawDirectionalRimHighlight,
 } from './engine25d';
@@ -153,28 +158,28 @@ export const STANDEE_ACTION_CONFIGS: Record<
     DEATH: makeStripConfig('warden_death', 11, false),
   },
   boss_goliath: {
-    IDLE: makeStripConfig('boss1_idle', 8, true),
-    WALK: makeStripConfig('boss1_walk', 10, true),
-    RUN: makeStripConfig('boss1_run', 16, true),
-    ATTACK: makeStripConfig('boss1_attack', 18, true),
-    HURT: makeStripConfig('boss1_hurt', 12, false),
-    DEATH: makeStripConfig('boss1_death', 10, false),
+    IDLE: makeStripConfig('boss_goliath_atlas', 8, true),
+    WALK: makeStripConfig('boss_goliath_atlas', 10, true),
+    RUN: makeStripConfig('boss_goliath_atlas', 16, true),
+    ATTACK: makeStripConfig('boss_goliath_atlas', 18, true),
+    HURT: makeStripConfig('boss_goliath_atlas', 12, false),
+    DEATH: makeStripConfig('boss_goliath_atlas', 10, false),
   },
   boss_hydra: {
-    IDLE: makeStripConfig('boss2_idle', 8, true),
-    WALK: makeStripConfig('boss2_walk', 10, true),
-    RUN: makeStripConfig('boss2_run', 14, true),
-    ATTACK: makeStripConfig('boss2_attack', 17, true),
-    HURT: makeStripConfig('boss2_hurt', 12, false),
-    DEATH: makeStripConfig('boss2_death', 10, false),
+    IDLE: makeStripConfig('boss_hydra_atlas', 8, true),
+    WALK: makeStripConfig('boss_hydra_atlas', 10, true),
+    RUN: makeStripConfig('boss_hydra_atlas', 14, true),
+    ATTACK: makeStripConfig('boss_hydra_atlas', 17, true),
+    HURT: makeStripConfig('boss_hydra_atlas', 12, false),
+    DEATH: makeStripConfig('boss_hydra_atlas', 10, false),
   },
   boss_apex_warden: {
-    IDLE: makeStripConfig('boss3_idle', 8, true),
-    WALK: makeStripConfig('boss3_walk', 11, true),
-    RUN: makeStripConfig('boss3_run', 16, true),
-    ATTACK: makeStripConfig('boss3_attack', 19, true),
-    HURT: makeStripConfig('boss3_hurt', 13, false),
-    DEATH: makeStripConfig('boss3_death', 10, false),
+    IDLE: makeStripConfig('boss_apex_warden_atlas', 8, true),
+    WALK: makeStripConfig('boss_apex_warden_atlas', 11, true),
+    RUN: makeStripConfig('boss_apex_warden_atlas', 16, true),
+    ATTACK: makeStripConfig('boss_apex_warden_atlas', 19, true),
+    HURT: makeStripConfig('boss_apex_warden_atlas', 13, false),
+    DEATH: makeStripConfig('boss_apex_warden_atlas', 10, false),
   },
 };
 
@@ -666,6 +671,8 @@ export function drawUprightStandee25D(
     animTime?: number;
     bioScannerActive?: boolean;
     flashlightOn?: boolean;
+    facingAngle?: number;
+    enemyState?: string;
     assets: Record<string, HTMLImageElement | null>;
   },
 ): boolean {
@@ -675,6 +682,8 @@ export function drawUprightStandee25D(
     wx,
     wy,
     drawSize,
+    facingAngle,
+    enemyState,
     footAnchorRatio = 0.91,
     shadowRx,
     shadowRy,
@@ -839,8 +848,11 @@ export function drawUprightStandee25D(
       assets,
     });
 
+  const batchAEnemyReady = isBatchAEnemyAtlasReady(sheetId, assets);
+
   if (
     !pilot8DirReady &&
+    !batchAEnemyReady &&
     !vancePrebakedReady &&
     !elenaPrebakedReady &&
     !renderer.isActionReady(legacyStripAction, assets, activeOutfit)
@@ -1019,6 +1031,25 @@ export function drawUprightStandee25D(
       assets,
     });
     drewPrebakedOperative = preRes.drew;
+  }
+
+  if (!drewPrebakedOperative && isBatchAEnemyId(sheetId) && batchAEnemyReady) {
+    drewPrebakedOperative = drawBatchAEnemyAtlasFrame(ctx, {
+      sheetId,
+      action: tracker.anim.currentAction,
+      enemyState,
+      animTimer: tracker.anim.timer,
+      timeSec: animTime ?? timeSec,
+      facingAngle,
+      facingRight: tracker.facingRight,
+      wx: wx + jitterX + offsetX,
+      wy: wy + offsetY,
+      drawSize,
+      scaleX,
+      scaleY,
+      alpha,
+      assets,
+    });
   }
 
   if (!drewPrebakedOperative) {
@@ -1691,55 +1722,14 @@ const PRELOAD_SPRITE_KEYS: (keyof typeof ASSET_URLS)[] = [
   'vance_survival_atlas',
   'elena_survival_atlas',
   'weapons_atlas',
-  'husk_idle',
-  'husk_walk',
-  'husk_run',
-  'husk_attack',
-  'husk_hurt',
-  'husk_death',
-  'crawler_idle',
-  'crawler_walk',
-  'crawler_human_crawl',
-  'crawler_run',
-  'crawler_attack',
-  'crawler_hurt',
-  'crawler_death',
-  'spitter_idle',
-  'spitter_walk',
-  'spitter_run',
-  'spitter_attack',
-  'spitter_hurt',
-  'spitter_death',
-  'riot_idle',
-  'riot_walk',
-  'riot_run',
-  'riot_attack',
-  'riot_hurt',
-  'riot_death',
-  'warden_idle',
-  'warden_walk',
-  'warden_run',
-  'warden_attack',
-  'warden_hurt',
-  'warden_death',
-  'boss1_idle',
-  'boss1_walk',
-  'boss1_run',
-  'boss1_attack',
-  'boss1_hurt',
-  'boss1_death',
-  'boss2_idle',
-  'boss2_walk',
-  'boss2_run',
-  'boss2_attack',
-  'boss2_hurt',
-  'boss2_death',
-  'boss3_idle',
-  'boss3_walk',
-  'boss3_run',
-  'boss3_attack',
-  'boss3_hurt',
-  'boss3_death',
+  'enemy_husk_atlas',
+  'enemy_blind_crawler_atlas',
+  'enemy_acid_spitter_atlas',
+  'enemy_armored_riot_husk_atlas',
+  'enemy_bio_warden_atlas',
+  'boss_goliath_atlas',
+  'boss_hydra_atlas',
+  'boss_apex_warden_atlas',
 ];
 
 export {

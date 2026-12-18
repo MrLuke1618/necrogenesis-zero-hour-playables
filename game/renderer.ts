@@ -1821,6 +1821,8 @@ function drawMutantEntity25D(
     offsetY: silOffsetY,
     scaleX: silScaleX,
     scaleY: silScaleY,
+    facingAngle: h.angle,
+    enemyState: h.state,
     assets,
   });
 

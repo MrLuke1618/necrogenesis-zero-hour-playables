@@ -1,0 +1,155 @@
+{
+  "id": "boss_hydra",
+  "atlas": "boss_hydra_atlas.webp",
+  "size": [
+    1024,
+    428
+  ],
+  "frameCount": 18,
+  "frames": {
+    "IDLE_LASH_0": {
+      "x": 2,
+      "y": 2,
+      "w": 91,
+      "h": 156,
+      "footPivotX": 45,
+      "footPivotY": 156
+    },
+    "IDLE_LASH_1": {
+      "x": 95,
+      "y": 2,
+      "w": 91,
+      "h": 156,
+      "footPivotX": 45,
+      "footPivotY": 156
+    },
+    "IDLE_LASH_2": {
+      "x": 188,
+      "y": 2,
+      "w": 91,
+      "h": 156,
+      "footPivotX": 45,
+      "footPivotY": 156
+    },
+    "IDLE_LASH_3": {
+      "x": 281,
+      "y": 2,
+      "w": 91,
+      "h": 156,
+      "footPivotX": 45,
+      "footPivotY": 156
+    },
+    "SPIT_0": {
+      "x": 374,
+      "y": 2,
+      "w": 106,
+      "h": 152,
+      "footPivotX": 53,
+      "footPivotY": 152
+    },
+    "SPIT_1": {
+      "x": 482,
+      "y": 2,
+      "w": 119,
+      "h": 152,
+      "footPivotX": 59,
+      "footPivotY": 152
+    },
+    "VINE_SWEEP_0": {
+      "x": 603,
+      "y": 2,
+      "w": 130,
+      "h": 152,
+      "footPivotX": 65,
+      "footPivotY": 152
+    },
+    "HURT_0": {
+      "x": 735,
+      "y": 2,
+      "w": 97,
+      "h": 151,
+      "footPivotX": 48,
+      "footPivotY": 151
+    },
+    "HURT_1": {
+      "x": 834,
+      "y": 2,
+      "w": 111,
+      "h": 150,
+      "footPivotX": 55,
+      "footPivotY": 150
+    },
+    "VINE_SWEEP_1": {
+      "x": 2,
+      "y": 160,
+      "w": 130,
+      "h": 150,
+      "footPivotX": 65,
+      "footPivotY": 150
+    },
+    "SPIT_2": {
+      "x": 134,
+      "y": 160,
+      "w": 134,
+      "h": 149,
+      "footPivotX": 67,
+      "footPivotY": 149
+    },
+    "VINE_SWEEP_2": {
+      "x": 270,
+      "y": 160,
+      "w": 133,
+      "h": 149,
+      "footPivotX": 66,
+      "footPivotY": 149
+    },
+    "DEATH_0": {
+      "x": 405,
+      "y": 160,
+      "w": 113,
+      "h": 141,
+      "footPivotX": 56,
+      "footPivotY": 141
+    },
+    "VINE_TELEGRAPH_1": {
+      "x": 520,
+      "y": 160,
+      "w": 132,
+      "h": 141,
+      "footPivotX": 66,
+      "footPivotY": 141
+    },
+    "VINE_TELEGRAPH_0": {
+      "x": 654,
+      "y": 160,
+      "w": 133,
+      "h": 140,
+      "footPivotX": 66,
+      "footPivotY": 140
+    },
+    "DEATH_1": {
+      "x": 789,
+      "y": 160,
+      "w": 112,
+      "h": 125,
+      "footPivotX": 56,
+      "footPivotY": 125
+    },
+    "DEATH_2": {
+      "x": 2,
+      "y": 312,
+      "w": 122,
+      "h": 114,
+      "footPivotX": 61,
+      "footPivotY": 114
+    },
+    "DEATH_3": {
+      "x": 126,
+      "y": 312,
+      "w": 103,
+      "h": 74,
+      "footPivotX": 51,
+      "footPivotY": 74
+    }
+  }
+}

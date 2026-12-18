@@ -2538,6 +2538,8 @@ export function drawActiveBoss25D(
         rimRadius: 34,
         inBeam: true,
         hitFlash: g.hitFlashTimer > 0,
+        facingAngle: g.angle,
+        enemyState: g.mode,
         assets,
       });
 
@@ -2725,6 +2727,7 @@ export function drawActiveBoss25D(
         inBeam: true,
         hitFlash: hy.hitFlashTimer > 0,
         chilled: frozen,
+        enemyState: hy.mode,
         assets,
       });
 
@@ -3042,6 +3045,8 @@ export function drawActiveBoss25D(
         inBeam: true,
         hitFlash: ap.hitFlashTimer > 0,
         chilled: ap.carapaceShattered && !ap.overdriveActive,
+        facingAngle: ap.angle,
+        enemyState: ap.mode,
         assets,
       });
 
