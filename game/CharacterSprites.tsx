@@ -398,6 +398,7 @@ export function drawTopDownVanceEnhanced(
     vanceImg: HTMLImageElement | null | undefined;
     assets?: Record<string, HTMLImageElement | null>;
     inBeam?: boolean;
+    bioScannerActive?: boolean;
     damageFlashTimer?: number;
     isStealthActive?: boolean;
     isDying?: boolean;
@@ -442,6 +443,7 @@ export function drawTopDownVanceEnhanced(
     vanceImg,
     assets,
     inBeam = true,
+    bioScannerActive = false,
     damageFlashTimer = 0,
     isStealthActive = false,
     isDying = false,
@@ -546,6 +548,8 @@ export function drawTopDownVanceEnhanced(
       hurtTimer: damageFlashTimer,
       animTime: dyingActive && resolvedDeathElapsed !== undefined ? resolvedDeathElapsed : timeSec,
       timeSec,
+      bioScannerActive,
+      flashlightOn,
       assets,
     });
 

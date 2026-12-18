@@ -664,6 +664,8 @@ export function drawUprightStandee25D(
     deathElapsedSec?: number;
     hurtTimer?: number;
     animTime?: number;
+    bioScannerActive?: boolean;
+    flashlightOn?: boolean;
     assets: Record<string, HTMLImageElement | null>;
   },
 ): boolean {
@@ -713,6 +715,8 @@ export function drawUprightStandee25D(
     deathElapsedSec,
     hurtTimer = 0,
     animTime,
+    bioScannerActive = false,
+    flashlightOn = false,
     assets,
   } = opts;
 
@@ -926,9 +930,9 @@ export function drawUprightStandee25D(
   // 3. Clean, Unaltered Pre-Rendered Pixel-Art Standee (`imageSmoothingEnabled = false`)
   let drewPrebakedOperative = false;
   if (
-    sheetId === 'vance' &&
+    (sheetId === 'vance' || sheetId === 'elena') &&
     canUseVance8DirPilot({
-      operativeId: 'vance',
+      operativeId: sheetId,
       equippedWeapon,
       isDying: dyingNow,
       hp,
@@ -941,6 +945,10 @@ export function drawUprightStandee25D(
     })
   ) {
     drewPrebakedOperative = drawVancePilotWithWeaponSockets(ctx, {
+      operativeId: sheetId,
+      equippedWeapon,
+      bioScannerActive,
+      flashlightOn,
       x: wx + jitterX + offsetX,
       y: wy + offsetY,
       drawSize,
@@ -950,6 +958,8 @@ export function drawUprightStandee25D(
       playerAction,
       recoilTimer: fireRecoilTimer,
       muzzleFlashTimer,
+      knifeSlashTimer,
+      knifeSlashDurationSec,
       animTime: animTime ?? timeSec,
       alpha,
       scaleX,
@@ -972,7 +982,7 @@ export function drawUprightStandee25D(
       assets,
     });
     drewPrebakedOperative = preRes.drew;
-  } else if (sheetId === 'elena' && elenaStance) {
+  } else if (!drewPrebakedOperative && sheetId === 'elena' && elenaStance) {
     const preRes = drawElenaPrebakedFrame(ctx, {
       x: wx + jitterX + offsetX,
       y: wy + offsetY,

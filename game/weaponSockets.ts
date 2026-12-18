@@ -1,18 +1,28 @@
+import elenaPilotAtlasJson from '../assets/images/elena_8dir_pilot_atlas.json';
 import vancePilotAtlasJson from '../assets/images/vance_8dir_pilot_atlas.json';
-import weaponsFxPilotAtlasJson from '../assets/images/weapons_fx_pilot_atlas.json';
+import weaponsAtlasJson from '../assets/images/weapons_atlas.json';
 import { clamp } from '../utils/helper';
 import { EquippedWeapon, OperativeAnimationState, OperativeId } from './types';
 
 /**
- * Toggleable feature flag for the Phase A Pilot (Marcus Vance 8-directional body
- * + socketed `pistol_9mm`, `trigger_hand_cap`, rotated barrel-tip laser & 4-frame muzzle FX).
- * Flipping to `false` (or setting `window.__NEURO_VANCE_8DIR_PILOT__ = false`) instantaneously
- * restores the legacy 2-way `vancePrebakedSheets` path.
+ * Feature flags for the 8-directional weaponless operative + shared `weapons_atlas.webp`
+ * socket system across both Campaign/Story and Training Area (`TR-00`).
  */
 export let ENABLE_VANCE_8DIR_PILOT = true;
+export let ENABLE_ELENA_8DIR_PILOT = true;
 
 export function setVance8DirPilotEnabled(enabled: boolean): void {
   ENABLE_VANCE_8DIR_PILOT = Boolean(enabled);
+}
+
+export function setElena8DirPilotEnabled(enabled: boolean): void {
+  ENABLE_ELENA_8DIR_PILOT = Boolean(enabled);
+}
+
+function normalizeOpId(operativeId?: OperativeId | string): 'vance' | 'elena' | 'other' {
+  if (!operativeId || operativeId === 'vance') return 'vance';
+  if (operativeId === 'elena' || operativeId === 'elena_rostova') return 'elena';
+  return 'other';
 }
 
 export function isVance8DirPilotEnabled(): boolean {
@@ -24,37 +34,57 @@ export function isVance8DirPilotEnabled(): boolean {
   return ENABLE_VANCE_8DIR_PILOT;
 }
 
+export function isElena8DirPilotEnabled(): boolean {
+  if (typeof window !== 'undefined') {
+    const ov = (window as unknown as { __NEURO_ELENA_8DIR_PILOT__?: boolean })
+      .__NEURO_ELENA_8DIR_PILOT__;
+    if (typeof ov === 'boolean') return ov;
+  }
+  return ENABLE_ELENA_8DIR_PILOT;
+}
+
+export function isOperative8DirPilotEnabled(operativeId?: OperativeId | string): boolean {
+  const op = normalizeOpId(operativeId);
+  if (op === 'vance') return isVance8DirPilotEnabled();
+  if (op === 'elena') return isElena8DirPilotEnabled();
+  return false;
+}
+
 export type Dir8 = 'S' | 'SE' | 'E' | 'NE' | 'N' | 'NW' | 'W' | 'SW';
 export type Dir5Base = 'S' | 'SE' | 'E' | 'NE' | 'N';
 export type PilotAnimState = 'IDLE' | 'WALK' | 'AIM_HOLD' | 'FIRE_RECOIL';
 
+export type AtlasWeaponOrPropId =
+  | EquippedWeapon
+  | 'frag_grenade'
+  | 'cryo_canister'
+  | 'elena_lighter'
+  | 'elena_bio_scanner';
+
 export interface WeaponFrameSocket {
-  /** Trigger-hand anchor in normalized 128x128 body cell space (before flipX) */
   handX: number;
   handY: number;
-  /** Optional support/forend hand anchor for two-handed weapons */
   offHandX?: number;
   offHandY?: number;
-  /** Local additive pitch bias (deg) */
   angleBiasDeg: number;
-  /** Draw order relative to operative torso (`back` when facing N/NE/NW) */
   zLayer: 'front' | 'back';
-  /** Vertical flip in left hemisphere (`cos(aimAngle) < 0`) so weapon stays right-side up */
   flipY: boolean;
 }
 
 export interface WeaponSpriteSpec {
-  id: EquippedWeapon;
+  id: AtlasWeaponOrPropId;
   atlasRect: { x: number; y: number; w: number; h: number };
+  rearAtlasRect: { x: number; y: number; w: number; h: number } | null;
   displayW: number;
   displayH: number;
-  /** Grip pivot inside displayW x displayH space */
+  rearDisplayW: number;
+  rearDisplayH: number;
   gripPivotX: number;
   gripPivotY: number;
-  /** Barrel muzzle tip inside displayW x displayH space */
+  rearGripPivotX: number;
+  rearGripPivotY: number;
   muzzleLocalX: number;
   muzzleLocalY: number;
-  /** Shell ejection port inside displayW x displayH space */
   ejectLocalX: number;
   ejectLocalY: number;
   stance: 'PISTOL' | 'SMG_1H' | 'HEAVY_2H' | 'MELEE';
@@ -71,34 +101,163 @@ interface AtlasFrameRect {
   footPivotY: number;
 }
 
+interface SharedWeaponAtlasEntry {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  gripX?: number;
+  gripY?: number;
+  supportHandX?: number | null;
+  supportHandY?: number | null;
+  muzzleX?: number;
+  muzzleY?: number;
+  stanceClass?: 'PISTOL' | 'LONG_GUN' | 'HEAVY' | 'MELEE' | 'THROWABLE';
+  muzzleFxClass?: string;
+  displayW?: number;
+  displayH?: number;
+  source?: string;
+}
+
 const VANCE_FRAMES = vancePilotAtlasJson.frames as Record<string, AtlasFrameRect>;
-const WEAPON_FX_FRAMES = weaponsFxPilotAtlasJson.frames as Record<
+const ELENA_FRAMES = elenaPilotAtlasJson.frames as Record<string, AtlasFrameRect>;
+const WEAPON_FX_FRAMES = weaponsAtlasJson.frames as Record<
   string,
-  { x: number; y: number; w: number; h: number }
+  SharedWeaponAtlasEntry
 >;
 
 const PILOT_CELL_SIZE = vancePilotAtlasJson.cellSize || 128;
 
-export const PISTOL_9MM_SOCKET_SPEC: WeaponSpriteSpec = {
-  id: 'pistol_9mm',
-  atlasRect: WEAPON_FX_FRAMES.pistol_9mm,
-  displayW: 26,
-  displayH: 18,
-  gripPivotX: 6.5,
-  gripPivotY: 10.8,
-  muzzleLocalX: 23.6,
-  muzzleLocalY: 4.2,
-  ejectLocalX: 13.0,
-  ejectLocalY: 3.0,
-  stance: 'PISTOL',
-  muzzleFxKind: 'ballistic_small',
-  recoilKickPx: 4.0,
-};
+export const ALL_SHARED_ARSENAL_IDS: AtlasWeaponOrPropId[] = [
+  'pistol_9mm',
+  'revolver_38',
+  'rail_pistol',
+  'smg_compact',
+  'smg_infinite',
+  'shotgun_riot',
+  'cryo_rifle',
+  'magnum_44',
+  'cryo_heavy_rig',
+  'grenade_launcher',
+  'aegis_disruptor',
+  'combat_knife',
+  'vibro_blade',
+  'stun_baton',
+  'overcharged_baton',
+  'frag_grenade',
+  'cryo_canister',
+  'elena_lighter',
+  'elena_bio_scanner',
+];
 
-/**
- * Per-(state, dir5) hand anchors in normalized 128x128 body cell space.
- * Coordinates correspond to the un-mirrored base angles (`S, SE, E, NE, N`).
- */
+export function resolveActiveAtlasWeaponKey(opts: {
+  operativeId?: OperativeId | string;
+  equippedWeapon?: AtlasWeaponOrPropId | string;
+  bioScannerActive?: boolean;
+  flashlightOn?: boolean;
+}): AtlasWeaponOrPropId | null {
+  const op = normalizeOpId(opts.operativeId);
+  const w = opts.equippedWeapon ?? (op === 'elena' ? 'revolver_38' : 'pistol_9mm');
+  if (w === 'unarmed') {
+    if (op === 'elena') {
+      if (opts.bioScannerActive) return 'elena_bio_scanner';
+      if (opts.flashlightOn) return 'elena_lighter';
+    }
+    return null;
+  }
+  if (w in WEAPON_FX_FRAMES) {
+    return w as AtlasWeaponOrPropId;
+  }
+  return op === 'elena' ? 'revolver_38' : 'pistol_9mm';
+}
+
+export function getSharedWeaponSocketSpec(
+  weaponId: AtlasWeaponOrPropId,
+): WeaponSpriteSpec {
+  const entry = WEAPON_FX_FRAMES[weaponId] ?? WEAPON_FX_FRAMES.pistol_9mm;
+  const rearEntry = WEAPON_FX_FRAMES[`${weaponId}_rear`] ?? null;
+  const dw = entry.displayW ?? 26;
+  const dh = entry.displayH ?? 18;
+  const sx = dw / Math.max(1, entry.w);
+  const sy = dh / Math.max(1, entry.h);
+
+  const rdw = rearEntry?.displayW ?? 14;
+  const rdh = rearEntry?.displayH ?? 18;
+  const rsx = rearEntry ? rdw / Math.max(1, rearEntry.w) : 1;
+  const rsy = rearEntry ? rdh / Math.max(1, rearEntry.h) : 1;
+
+  const stanceRaw = entry.stanceClass ?? 'PISTOL';
+  const stance: WeaponSpriteSpec['stance'] =
+    stanceRaw === 'LONG_GUN' || stanceRaw === 'HEAVY'
+      ? 'HEAVY_2H'
+      : stanceRaw === 'MELEE'
+        ? 'MELEE'
+        : 'PISTOL';
+
+  return {
+    id: weaponId,
+    atlasRect: { x: entry.x, y: entry.y, w: entry.w, h: entry.h },
+    rearAtlasRect: rearEntry
+      ? { x: rearEntry.x, y: rearEntry.y, w: rearEntry.w, h: rearEntry.h }
+      : null,
+    displayW: dw,
+    displayH: dh,
+    rearDisplayW: rdw,
+    rearDisplayH: rdh,
+    gripPivotX: (entry.gripX ?? entry.w * 0.25) * sx,
+    gripPivotY: (entry.gripY ?? entry.h * 0.6) * sy,
+    rearGripPivotX: rearEntry ? (rearEntry.gripX ?? rearEntry.w * 0.5) * rsx : 7,
+    rearGripPivotY: rearEntry ? (rearEntry.gripY ?? rearEntry.h * 0.78) * rsy : 14,
+    muzzleLocalX: (entry.muzzleX ?? entry.w * 0.95) * sx,
+    muzzleLocalY: (entry.muzzleY ?? entry.h * 0.25) * sy,
+    ejectLocalX: entry.w * 0.48 * sx,
+    ejectLocalY: entry.h * 0.2 * sy,
+    stance,
+    muzzleFxKind: stance === 'MELEE' || stanceRaw === 'THROWABLE' ? 'none' : 'ballistic_small',
+    recoilKickPx: stance === 'HEAVY_2H' ? 5.0 : 4.0,
+  };
+}
+
+export const PISTOL_9MM_SOCKET_SPEC: WeaponSpriteSpec =
+  getSharedWeaponSocketSpec('pistol_9mm');
+
+export function getWeaponsAtlasWiringAudit(): Array<{
+  id: string;
+  hasSide: boolean;
+  hasRear: boolean;
+  source: string;
+  stanceClass: string;
+}> {
+  const rows: Array<{
+    id: string;
+    hasSide: boolean;
+    hasRear: boolean;
+    source: string;
+    stanceClass: string;
+  }> = ALL_SHARED_ARSENAL_IDS.map((id) => {
+    const side = WEAPON_FX_FRAMES[id];
+    const rear = WEAPON_FX_FRAMES[`${id}_rear`];
+    return {
+      id,
+      hasSide: Boolean(side),
+      hasRear: Boolean(rear),
+      source: side?.source ?? 'MISSING',
+      stanceClass: side?.stanceClass ?? 'UNKNOWN',
+    };
+  });
+  for (const capId of ['vance_glove_cap', 'elena_glove_cap', 'shell_9mm']) {
+    const e = WEAPON_FX_FRAMES[capId];
+    rows.push({
+      id: capId,
+      hasSide: Boolean(e),
+      hasRear: true,
+      source: e?.source ?? 'MISSING',
+      stanceClass: 'CAP/FX',
+    });
+  }
+  return rows;
+}
+
 const VANCE_HAND_ANCHORS: Record<
   PilotAnimState,
   Record<Dir5Base, { handX: number; handY: number; zLayer: 'front' | 'back' }>
@@ -133,6 +292,40 @@ const VANCE_HAND_ANCHORS: Record<
   },
 };
 
+const ELENA_HAND_ANCHORS: Record<
+  PilotAnimState,
+  Record<Dir5Base, { handX: number; handY: number; zLayer: 'front' | 'back' }>
+> = {
+  AIM_HOLD: {
+    S: { handX: 64, handY: 48, zLayer: 'front' },
+    SE: { handX: 78, handY: 47, zLayer: 'front' },
+    E: { handX: 82, handY: 46, zLayer: 'front' },
+    NE: { handX: 76, handY: 44, zLayer: 'back' },
+    N: { handX: 76, handY: 40, zLayer: 'back' },
+  },
+  FIRE_RECOIL: {
+    S: { handX: 64, handY: 47, zLayer: 'front' },
+    SE: { handX: 77, handY: 46, zLayer: 'front' },
+    E: { handX: 81, handY: 45, zLayer: 'front' },
+    NE: { handX: 75, handY: 43, zLayer: 'back' },
+    N: { handX: 76, handY: 39, zLayer: 'back' },
+  },
+  WALK: {
+    S: { handX: 68, handY: 56, zLayer: 'front' },
+    SE: { handX: 74, handY: 54, zLayer: 'front' },
+    E: { handX: 72, handY: 53, zLayer: 'front' },
+    NE: { handX: 72, handY: 48, zLayer: 'back' },
+    N: { handX: 74, handY: 46, zLayer: 'back' },
+  },
+  IDLE: {
+    S: { handX: 68, handY: 58, zLayer: 'front' },
+    SE: { handX: 74, handY: 56, zLayer: 'front' },
+    E: { handX: 72, handY: 55, zLayer: 'front' },
+    NE: { handX: 72, handY: 50, zLayer: 'back' },
+    N: { handX: 74, handY: 47, zLayer: 'back' },
+  },
+};
+
 const DIR8_CENTERS_RAD: Record<Dir8, number> = {
   E: 0,
   SE: Math.PI * 0.25,
@@ -145,7 +338,10 @@ const DIR8_CENTERS_RAD: Record<Dir8, number> = {
 };
 
 const DIR8_HYSTERESIS_RAD = (2 * Math.PI) / 180;
-let lastResolvedDir8: Dir8 = 'E';
+const lastResolvedDir8ByOp: Record<'vance' | 'elena', Dir8> = {
+  vance: 'E',
+  elena: 'E',
+};
 
 function angularDiffRad(a: number, b: number): number {
   let d = (a - b) % (Math.PI * 2);
@@ -154,14 +350,12 @@ function angularDiffRad(a: number, b: number): number {
   return Math.abs(d);
 }
 
-/**
- * Resolves continuous 360° aimAngle into 8 compass octants with ±6° boundary
- * hysteresis, then maps to the 5 unique generated angles (`dir5`) + `flipX`.
- */
 export function resolveDir8WithHysteresis(
   aimAngle: number,
-  prevDir8: Dir8 = lastResolvedDir8,
+  prevDir8?: Dir8,
+  opKey: 'vance' | 'elena' = 'vance',
 ): { dir8: Dir8; dir5: Dir5Base; flipX: boolean; facingRight: boolean } {
+  const prev = prevDir8 ?? lastResolvedDir8ByOp[opKey];
   const norm = Math.atan2(Math.sin(aimAngle), Math.cos(aimAngle));
   const deg = (norm * 180) / Math.PI;
 
@@ -176,13 +370,13 @@ export function resolveDir8WithHysteresis(
   else rawDir8 = 'NE';
 
   let dir8 = rawDir8;
-  if (prevDir8 && prevDir8 !== rawDir8) {
-    const prevCenter = DIR8_CENTERS_RAD[prevDir8];
+  if (prev && prev !== rawDir8) {
+    const prevCenter = DIR8_CENTERS_RAD[prev];
     if (angularDiffRad(norm, prevCenter) <= Math.PI / 8 + DIR8_HYSTERESIS_RAD) {
-      dir8 = prevDir8;
+      dir8 = prev;
     }
   }
-  lastResolvedDir8 = dir8;
+  lastResolvedDir8ByOp[opKey] = dir8;
 
   let dir5: Dir5Base = 'E';
   let flipX = false;
@@ -216,13 +410,17 @@ export function resolveDir8WithHysteresis(
       break;
   }
 
-  const facingRight = dir8 === 'E' || dir8 === 'SE' || dir8 === 'NE' || (dir8 === 'S' || dir8 === 'N' ? Math.cos(norm) >= 0 : false);
+  const facingRight =
+    dir8 === 'E' ||
+    dir8 === 'SE' ||
+    dir8 === 'NE' ||
+    (dir8 === 'S' || dir8 === 'N' ? Math.cos(norm) >= 0 : false);
   return { dir8, dir5, flipX, facingRight };
 }
 
 export interface VancePilotEligibilityOpts {
   operativeId?: OperativeId | string;
-  equippedWeapon?: EquippedWeapon | string;
+  equippedWeapon?: AtlasWeaponOrPropId | string;
   isDying?: boolean;
   hp?: number;
   isStealthActive?: boolean;
@@ -235,10 +433,14 @@ export interface VancePilotEligibilityOpts {
 
 export function areVancePilotAtlasesReady(
   assets?: Record<string, HTMLImageElement | null>,
+  operativeId?: OperativeId | string,
 ): boolean {
   if (!assets) return false;
-  const bodyImg = assets.vance_8dir_pilot_atlas;
-  const wepImg = assets.weapons_fx_pilot_atlas;
+  const op = normalizeOpId(operativeId);
+  if (op === 'other') return false;
+  const bodyImg =
+    op === 'elena' ? assets.elena_8dir_pilot_atlas : assets.vance_8dir_pilot_atlas;
+  const wepImg = assets.weapons_atlas ?? assets.weapons_fx_pilot_atlas;
   return Boolean(
     bodyImg &&
     bodyImg.complete &&
@@ -250,27 +452,26 @@ export function areVancePilotAtlasesReady(
 }
 
 export function canUseVance8DirPilot(opts: VancePilotEligibilityOpts): boolean {
-  if (!isVance8DirPilotEnabled()) return false;
-  if (opts.operativeId && opts.operativeId !== 'vance') return false;
-  const w = opts.equippedWeapon ?? 'pistol_9mm';
-  if (w !== 'pistol_9mm') return false;
+  const op = normalizeOpId(opts.operativeId);
+  if (op === 'other') return false;
+  if (!isOperative8DirPilotEnabled(op)) return false;
   if (opts.isDying || (opts.hp !== undefined && opts.hp <= 0)) return false;
   if (opts.isStealthActive || opts.isReloading) return false;
-  if ((opts.hurtTimer ?? 0) > 0 || (opts.knifeSlashTimer ?? 0) > 0) return false;
+  if ((opts.hurtTimer ?? 0) > 0) return false;
   if (
     opts.playerAction === 'DEATH' ||
     opts.playerAction === 'HURT' ||
-    opts.playerAction === 'HUMAN_CRAWL' ||
-    opts.playerAction === 'ATTACK'
+    opts.playerAction === 'HUMAN_CRAWL'
   ) {
     return false;
   }
-  return !opts.assets || areVancePilotAtlasesReady(opts.assets);
+  return !opts.assets || areVancePilotAtlasesReady(opts.assets, op);
 }
 
 export function resolveVancePilotAnimState(opts: {
   muzzleFlashTimer?: number;
   fireRecoilTimer?: number;
+  knifeSlashTimer?: number;
   moveSpeedRatio?: number;
   isSprinting?: boolean;
   playerAction?: OperativeAnimationState | string;
@@ -278,7 +479,11 @@ export function resolveVancePilotAnimState(opts: {
   animTime?: number;
 }): { state: PilotAnimState; frameIdx: number } {
   const t = Math.max(0, Number.isFinite(opts.animTime) ? (opts.animTime ?? 0) : 0);
-  if ((opts.muzzleFlashTimer ?? 0) > 0 || (opts.fireRecoilTimer ?? 0) > 0) {
+  if (
+    (opts.muzzleFlashTimer ?? 0) > 0 ||
+    (opts.fireRecoilTimer ?? 0) > 0 ||
+    (opts.knifeSlashTimer ?? 0) > 0
+  ) {
     const f = Math.min(3, Math.floor((t * 16) % 4));
     return { state: 'FIRE_RECOIL', frameIdx: f };
   }
@@ -292,12 +497,13 @@ export function resolveVancePilotAnimState(opts: {
     const f = Math.floor((t * fps) % 6);
     return { state: 'WALK', frameIdx: f };
   }
-  // When holding pistol_9mm in combat ready / aiming stance, use AIM_HOLD 2-frame cycle
   const f = Math.floor((t * 3.5) % 2);
   return { state: 'AIM_HOLD', frameIdx: f };
 }
 
 export interface VancePilotOpticsWorld {
+  operative: 'vance' | 'elena';
+  weaponKey: AtlasWeaponOrPropId | null;
   dir8: Dir8;
   dir5: Dir5Base;
   flipX: boolean;
@@ -314,7 +520,9 @@ export interface VancePilotOpticsWorld {
   ejectWorldY: number;
   shoulderX: number;
   shoulderY: number;
+  effectiveAimAngle: number;
   socket: WeaponFrameSocket;
+  spec: WeaponSpriteSpec;
 }
 
 export function computeVancePilotOpticsWorld(
@@ -322,6 +530,10 @@ export function computeVancePilotOpticsWorld(
   playerY: number,
   aimAngle: number,
   opts: {
+    operativeId?: OperativeId | string;
+    equippedWeapon?: AtlasWeaponOrPropId | string;
+    bioScannerActive?: boolean;
+    flashlightOn?: boolean;
     drawSize?: number;
     moveSpeedRatio?: number;
     isSprinting?: boolean;
@@ -329,15 +541,24 @@ export function computeVancePilotOpticsWorld(
     isFocusing?: boolean;
     recoilTimer?: number;
     muzzleFlashTimer?: number;
+    knifeSlashTimer?: number;
+    knifeSlashDurationSec?: number;
     animTime?: number;
   } = {},
 ): VancePilotOpticsWorld {
-  const drawSize = opts.drawSize ?? 84;
+  const op: 'vance' | 'elena' =
+    normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
+  const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
   const worldScale = drawSize / PILOT_CELL_SIZE;
-  const { dir8, dir5, flipX, facingRight } = resolveDir8WithHysteresis(aimAngle);
+  const { dir8, dir5, flipX, facingRight } = resolveDir8WithHysteresis(
+    aimAngle,
+    undefined,
+    op,
+  );
   const { state, frameIdx } = resolveVancePilotAnimState({
     muzzleFlashTimer: opts.muzzleFlashTimer,
     fireRecoilTimer: opts.recoilTimer,
+    knifeSlashTimer: opts.knifeSlashTimer,
     moveSpeedRatio: opts.moveSpeedRatio,
     isSprinting: opts.isSprinting,
     playerAction: opts.playerAction,
@@ -345,37 +566,53 @@ export function computeVancePilotOpticsWorld(
     animTime: opts.animTime,
   });
 
-  const anchor = VANCE_HAND_ANCHORS[state][dir5];
-  const cosAim = Math.cos(aimAngle);
-  const sinAim = Math.sin(aimAngle);
+  const weaponKey = resolveActiveAtlasWeaponKey({
+    operativeId: op,
+    equippedWeapon: opts.equippedWeapon,
+    bioScannerActive: opts.bioScannerActive,
+    flashlightOn: opts.flashlightOn,
+  });
+  const spec = getSharedWeaponSocketSpec(weaponKey ?? 'pistol_9mm');
+
+  // Apply melee slash swing offset when slashing
+  let effectiveAimAngle = aimAngle;
+  if ((opts.knifeSlashTimer ?? 0) > 0) {
+    const dur = Math.max(0.12, opts.knifeSlashDurationSec ?? 0.24);
+    const prog = clamp(1 - (opts.knifeSlashTimer ?? 0) / dur, 0, 1);
+    const swing = Math.sin(prog * Math.PI * 2) * 0.95;
+    effectiveAimAngle = aimAngle + swing * (facingRight ? 1 : -1);
+  }
+
+  const anchors = op === 'elena' ? ELENA_HAND_ANCHORS : VANCE_HAND_ANCHORS;
+  const anchor = anchors[state][dir5];
+  const cosAim = Math.cos(effectiveAimAngle);
+  const sinAim = Math.sin(effectiveAimAngle);
   const flipY = cosAim < 0;
 
-  // Map 128x128 cell anchor relative to footPivot (64, 118)
   const localHandX = (anchor.handX - 64) * (flipX ? -1 : 1) * worldScale;
   const localHandY = (anchor.handY - 118) * worldScale;
 
   const recoilU = clamp((opts.recoilTimer ?? 0) / 0.09, 0, 1);
-  const recoilPull = PISTOL_9MM_SOCKET_SPEC.recoilKickPx * recoilU;
+  const recoilPull = spec.recoilKickPx * recoilU;
 
   const handWorldX = playerX + localHandX - cosAim * recoilPull;
   const handWorldY = playerY + localHandY - sinAim * recoilPull;
 
-  // Transform weapon-local muzzle & ejection port by aimAngle + flipY around gripPivot
-  const spec = PISTOL_9MM_SOCKET_SPEC;
   let muzzleWorldX: number;
   let muzzleWorldY: number;
   let ejectWorldX: number;
   let ejectWorldY: number;
   let shoulderX: number;
   let shoulderY: number;
-  if (dir5 === 'N') {
-    // Dedicated rear/top-perspective pistol_9mm_rear pointing North from outward grip
-    muzzleWorldX = handWorldX + cosAim * 12;
-    muzzleWorldY = handWorldY + sinAim * 12;
+
+  if (dir5 === 'N' && spec.rearAtlasRect) {
+    const reach = Math.max(10, spec.rearDisplayH * 0.68);
+    muzzleWorldX = handWorldX + cosAim * reach;
+    muzzleWorldY = handWorldY + sinAim * reach;
     ejectWorldX = handWorldX + 2;
     ejectWorldY = handWorldY - 7;
-    shoulderX = handWorldX + cosAim * 8 + 2;
-    shoulderY = handWorldY + sinAim * 8;
+    shoulderX = handWorldX + cosAim * (reach * 0.65) + 2;
+    shoulderY = handWorldY + sinAim * (reach * 0.65);
   } else {
     const barrelForeshorten = dir5 === 'NE' ? 0.84 : 1;
     const mDx = (spec.muzzleLocalX - spec.gripPivotX) * barrelForeshorten;
@@ -405,6 +642,8 @@ export function computeVancePilotOpticsWorld(
   };
 
   return {
+    operative: op,
+    weaponKey,
     dir8,
     dir5,
     flipX,
@@ -421,71 +660,62 @@ export function computeVancePilotOpticsWorld(
     ejectWorldY,
     shoulderX,
     shoulderY,
+    effectiveAimAngle,
     socket,
+    spec,
   };
 }
 
-function drawSocketedPistolAndHand(
+function drawSocketedWeaponAndHand(
   ctx: CanvasRenderingContext2D,
   wepAtlas: HTMLImageElement,
   optics: VancePilotOpticsWorld,
-  aimAngle: number,
   alpha: number,
 ): void {
-  const spec = PISTOL_9MM_SOCKET_SPEC;
-  const rearRect = WEAPON_FX_FRAMES.pistol_9mm_rear;
+  if (!optics.weaponKey) return;
+  const spec = optics.spec;
+  const capKey =
+    optics.operative === 'elena' ? 'elena_glove_cap' : 'vance_glove_cap';
+  const handRect = WEAPON_FX_FRAMES[capKey] ?? WEAPON_FX_FRAMES.vance_glove_cap;
 
-  if (optics.dir5 === 'N' && rearRect) {
-    // Dedicated rear/top-perspective pistol_9mm_rear locked to outward gloved grip
+  if (optics.dir5 === 'N' && spec.rearAtlasRect) {
+    const r = spec.rearAtlasRect;
     ctx.save();
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = clamp(alpha, 0, 1);
     ctx.translate(optics.handWorldX, optics.handWorldY);
-    const tilt = clamp((aimAngle + Math.PI * 0.5) * 0.45, -0.25, 0.25);
+    const tilt = clamp((optics.effectiveAimAngle + Math.PI * 0.5) * 0.45, -0.28, 0.28);
     ctx.rotate(tilt);
     ctx.drawImage(
       wepAtlas,
-      rearRect.x,
-      rearRect.y,
-      rearRect.w,
-      rearRect.h,
-      -7,
-      -15,
-      14,
-      18,
+      r.x,
+      r.y,
+      r.w,
+      r.h,
+      -spec.rearGripPivotX,
+      -spec.rearGripPivotY,
+      spec.rearDisplayW,
+      spec.rearDisplayH,
     );
-    const handRect = WEAPON_FX_FRAMES.trigger_hand_cap;
     if (handRect) {
-      ctx.drawImage(
-        wepAtlas,
-        handRect.x,
-        handRect.y,
-        handRect.w,
-        handRect.h,
-        -5,
-        -4,
-        10,
-        8,
-      );
+      ctx.drawImage(wepAtlas, handRect.x, handRect.y, handRect.w, handRect.h, -5, -4, 10, 8);
     }
     ctx.restore();
     return;
   }
 
   const rect = spec.atlasRect;
-
   ctx.save();
   ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(optics.handWorldX, optics.handWorldY);
-  ctx.rotate(aimAngle);
+  ctx.rotate(optics.effectiveAimAngle);
   if (optics.flipY) {
     ctx.scale(1, -1);
   }
   if (optics.dir5 === 'NE') {
     ctx.scale(0.84, 0.96);
   }
-  // Draw pistol_9mm aligned so gripPivot sits directly at (0, 0) = handWorld
   ctx.drawImage(
     wepAtlas,
     rect.x,
@@ -497,9 +727,6 @@ function drawSocketedPistolAndHand(
     spec.displayW,
     spec.displayH,
   );
-
-  // Draw fingerless tactical glove trigger_hand_cap centered directly over gripPivot (0, 0)
-  const handRect = WEAPON_FX_FRAMES.trigger_hand_cap;
   if (handRect) {
     ctx.drawImage(
       wepAtlas,
@@ -520,12 +747,10 @@ function drawSocketedMuzzleFlash(
   ctx: CanvasRenderingContext2D,
   wepAtlas: HTMLImageElement,
   optics: VancePilotOpticsWorld,
-  aimAngle: number,
   muzzleFlashTimer: number,
   alpha: number,
 ): void {
-  if (muzzleFlashTimer <= 0) return;
-  // Map remaining timer (typically ~0.07s..0.09s) -> frames 0..3
+  if (muzzleFlashTimer <= 0 || optics.spec.muzzleFxKind === 'none') return;
   const norm = clamp(1 - muzzleFlashTimer / 0.09, 0, 0.999);
   const fxIdx = Math.min(3, Math.floor(norm * 4));
   const fxKey = `muzzle_ballistic_${fxIdx}`;
@@ -539,7 +764,7 @@ function drawSocketedMuzzleFlash(
   ctx.imageSmoothingEnabled = false;
   ctx.globalAlpha = clamp(alpha, 0, 1);
   ctx.translate(optics.muzzleWorldX, optics.muzzleWorldY);
-  ctx.rotate(aimAngle);
+  ctx.rotate(optics.effectiveAimAngle);
   if (optics.flipY) {
     ctx.scale(1, -1);
   }
@@ -557,39 +782,54 @@ function drawSocketedMuzzleFlash(
   ctx.restore();
 }
 
+export interface OperativePilotDrawOpts {
+  operativeId?: OperativeId | string;
+  equippedWeapon?: AtlasWeaponOrPropId | string;
+  bioScannerActive?: boolean;
+  flashlightOn?: boolean;
+  x: number;
+  y: number;
+  drawSize?: number;
+  aimAngle: number;
+  moveSpeedRatio?: number;
+  isSprinting?: boolean;
+  playerAction?: OperativeAnimationState | string;
+  isFocusing?: boolean;
+  recoilTimer?: number;
+  muzzleFlashTimer?: number;
+  knifeSlashTimer?: number;
+  knifeSlashDurationSec?: number;
+  animTime?: number;
+  alpha?: number;
+  scaleX?: number;
+  scaleY?: number;
+  assets: Record<string, HTMLImageElement | null>;
+}
+
 /**
- * Draws only Marcus Vance's weaponless 8-directional body frame (`PASS 2`).
- * Used both by `drawVancePilotWithWeaponSockets` and by `renderer.ts` to occlude
- * back-layered (`N / NE / NW`) flashlight cones, glints, and lasers behind his torso.
+ * Draws only the weaponless 8-directional body frame (`PASS 2`) for Vance or Elena.
  */
 export function drawVancePilotBodyOnly(
   ctx: CanvasRenderingContext2D,
-  opts: {
-    x: number;
-    y: number;
-    drawSize?: number;
-    aimAngle: number;
-    moveSpeedRatio?: number;
-    isSprinting?: boolean;
-    playerAction?: OperativeAnimationState | string;
-    isFocusing?: boolean;
-    recoilTimer?: number;
-    muzzleFlashTimer?: number;
-    animTime?: number;
-    alpha?: number;
-    scaleX?: number;
-    scaleY?: number;
-    assets: Record<string, HTMLImageElement | null>;
-  },
+  opts: OperativePilotDrawOpts,
 ): boolean {
-  const bodyAtlas = opts.assets.vance_8dir_pilot_atlas;
+  const op: 'vance' | 'elena' =
+    normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
+  const bodyAtlas =
+    op === 'elena'
+      ? opts.assets.elena_8dir_pilot_atlas
+      : opts.assets.vance_8dir_pilot_atlas;
   if (!bodyAtlas || !bodyAtlas.complete) {
     return false;
   }
-  const drawSize = opts.drawSize ?? 84;
+  const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
   const worldScale = drawSize / PILOT_CELL_SIZE;
   const alpha = opts.alpha ?? 1;
   const optics = computeVancePilotOpticsWorld(opts.x, opts.y, opts.aimAngle, {
+    operativeId: op,
+    equippedWeapon: opts.equippedWeapon,
+    bioScannerActive: opts.bioScannerActive,
+    flashlightOn: opts.flashlightOn,
     drawSize,
     moveSpeedRatio: opts.moveSpeedRatio,
     isSprinting: opts.isSprinting,
@@ -597,15 +837,15 @@ export function drawVancePilotBodyOnly(
     isFocusing: opts.isFocusing,
     recoilTimer: opts.recoilTimer,
     muzzleFlashTimer: opts.muzzleFlashTimer,
+    knifeSlashTimer: opts.knifeSlashTimer,
+    knifeSlashDurationSec: opts.knifeSlashDurationSec,
     animTime: opts.animTime,
   });
 
+  const frameMap = op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES;
   const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
-  const frameRect = VANCE_FRAMES[frameKey] ?? VANCE_FRAMES[`AIM_HOLD_${optics.dir5}_0`];
+  const frameRect = frameMap[frameKey] ?? frameMap[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
-  if (typeof window !== 'undefined') {
-    (window as unknown as { __NEURO_LAST_VANCE_FRAME__?: string }).__NEURO_LAST_VANCE_FRAME__ = frameKey;
-  }
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -631,38 +871,32 @@ export function drawVancePilotBodyOnly(
 }
 
 /**
- * Draws Marcus Vance's 8-directional weaponless body frame layered accurately
- * with `pistol_9mm`, `trigger_hand_cap`, and `muzzle_ballistic_0..3`.
+ * Draws Marcus Vance or Dr. Elena 8-directional weaponless body layered accurately
+ * with ANY weapon/prop from `weapons_atlas.webp`, operative glove cap & muzzle FX.
  */
 export function drawVancePilotWithWeaponSockets(
   ctx: CanvasRenderingContext2D,
-  opts: {
-    x: number;
-    y: number;
-    drawSize?: number;
-    aimAngle: number;
-    moveSpeedRatio?: number;
-    isSprinting?: boolean;
-    playerAction?: OperativeAnimationState | string;
-    isFocusing?: boolean;
-    recoilTimer?: number;
-    muzzleFlashTimer?: number;
-    animTime?: number;
-    alpha?: number;
-    scaleX?: number;
-    scaleY?: number;
-    assets: Record<string, HTMLImageElement | null>;
-  },
+  opts: OperativePilotDrawOpts,
 ): boolean {
-  const bodyAtlas = opts.assets.vance_8dir_pilot_atlas;
-  const wepAtlas = opts.assets.weapons_fx_pilot_atlas;
+  const op: 'vance' | 'elena' =
+    normalizeOpId(opts.operativeId) === 'elena' ? 'elena' : 'vance';
+  const bodyAtlas =
+    op === 'elena'
+      ? opts.assets.elena_8dir_pilot_atlas
+      : opts.assets.vance_8dir_pilot_atlas;
+  const wepAtlas =
+    opts.assets.weapons_atlas ?? opts.assets.weapons_fx_pilot_atlas;
   if (!bodyAtlas || !wepAtlas || !bodyAtlas.complete || !wepAtlas.complete) {
     return false;
   }
 
-  const drawSize = opts.drawSize ?? 84;
+  const drawSize = opts.drawSize ?? (op === 'elena' ? 81 : 84);
   const alpha = opts.alpha ?? 1;
   const optics = computeVancePilotOpticsWorld(opts.x, opts.y, opts.aimAngle, {
+    operativeId: op,
+    equippedWeapon: opts.equippedWeapon,
+    bioScannerActive: opts.bioScannerActive,
+    flashlightOn: opts.flashlightOn,
     drawSize,
     moveSpeedRatio: opts.moveSpeedRatio,
     isSprinting: opts.isSprinting,
@@ -670,56 +904,62 @@ export function drawVancePilotWithWeaponSockets(
     isFocusing: opts.isFocusing,
     recoilTimer: opts.recoilTimer,
     muzzleFlashTimer: opts.muzzleFlashTimer,
+    knifeSlashTimer: opts.knifeSlashTimer,
+    knifeSlashDurationSec: opts.knifeSlashDurationSec,
     animTime: opts.animTime,
   });
 
+  const frameMap = op === 'elena' ? ELENA_FRAMES : VANCE_FRAMES;
   const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
-  const frameRect = VANCE_FRAMES[frameKey] ?? VANCE_FRAMES[`AIM_HOLD_${optics.dir5}_0`];
+  const frameRect = frameMap[frameKey] ?? frameMap[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
   if (typeof window !== 'undefined') {
-    (window as unknown as { __NEURO_LAST_VANCE_FRAME__?: string }).__NEURO_LAST_VANCE_FRAME__ = frameKey;
+    const w = window as unknown as {
+      __NEURO_LAST_VANCE_FRAME__?: string;
+      __NEURO_LAST_PILOT_INFO__?: {
+        operative: string;
+        frameKey: string;
+        weaponKey: string | null;
+        usedRear: boolean;
+        dir8: Dir8;
+        zLayer: string;
+      };
+    };
+    w.__NEURO_LAST_VANCE_FRAME__ = frameKey;
+    w.__NEURO_LAST_PILOT_INFO__ = {
+      operative: op,
+      frameKey,
+      weaponKey: optics.weaponKey,
+      usedRear: optics.dir5 === 'N' && Boolean(optics.spec.rearAtlasRect),
+      dir8: optics.dir8,
+      zLayer: optics.zLayer,
+    };
   }
 
-  // PASS 1: Back-layered weapon & flash (`N / NE / NW`)
   if (optics.zLayer === 'back') {
-    drawSocketedMuzzleFlash(
-      ctx,
-      wepAtlas,
-      optics,
-      opts.aimAngle,
-      opts.muzzleFlashTimer ?? 0,
-      alpha,
-    );
-    drawSocketedPistolAndHand(ctx, wepAtlas, optics, opts.aimAngle, alpha);
+    drawSocketedMuzzleFlash(ctx, wepAtlas, optics, opts.muzzleFlashTimer ?? 0, alpha);
+    drawSocketedWeaponAndHand(ctx, wepAtlas, optics, alpha);
   }
 
-  // PASS 2: Weaponless 8-dir Marcus Vance body
   drawVancePilotBodyOnly(ctx, opts);
 
-  // PASS 3: Front-layered weapon, trigger-hand cap & muzzle flash (`S / SE / SW / E / W`)
   if (optics.zLayer === 'front') {
-    drawSocketedPistolAndHand(ctx, wepAtlas, optics, opts.aimAngle, alpha);
-    drawSocketedMuzzleFlash(
-      ctx,
-      wepAtlas,
-      optics,
-      opts.aimAngle,
-      opts.muzzleFlashTimer ?? 0,
-      alpha,
-    );
+    drawSocketedWeaponAndHand(ctx, wepAtlas, optics, alpha);
+    drawSocketedMuzzleFlash(ctx, wepAtlas, optics, opts.muzzleFlashTimer ?? 0, alpha);
   }
 
   return true;
 }
 
-/**
- * Draws the `shell_9mm` sprite from `weapons_fx_pilot_atlas` for ejected pistol brass.
- */
 export function drawPilotShellSprite(
   ctx: CanvasRenderingContext2D,
   wepAtlas: HTMLImageElement | null | undefined,
 ): boolean {
-  if (!isVance8DirPilotEnabled() || !wepAtlas || !wepAtlas.complete) {
+  if (
+    (!isVance8DirPilotEnabled() && !isElena8DirPilotEnabled()) ||
+    !wepAtlas ||
+    !wepAtlas.complete
+  ) {
     return false;
   }
   const r = WEAPON_FX_FRAMES.shell_9mm;

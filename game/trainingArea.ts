@@ -89,11 +89,11 @@ export const OPERATIVE_TRAINING_PROFILE: Record<
   vance: {
     callsign: 'MARCUS VANCE',
     strengths:
-      'Strengths: 100 Max HP, precision laser optics, higher firearm DMG, 3 Quick Slots, generous reserve ammo.',
+      'Strengths: 105 Max HP, precision laser optics, higher firearm DMG, 3 Quick Slots, generous reserve ammo.',
     weaknesses:
       'Tradeoffs: Directional flashlight leaves rear flanks dark and footsteps alert nearby husks unless crouching.',
     introVo:
-      'Marcus Vance active. Strong ballistic precision, 100 vitality, and directional shoulder optics, though flanks stay dark.',
+      'Marcus Vance active. Strong ballistic precision, 105 vitality, and directional shoulder optics, though flanks stay dark.',
   },
   elena: {
     callsign: 'DR. ELENA ROSTOVA',

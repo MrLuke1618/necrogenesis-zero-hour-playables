@@ -100,9 +100,9 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
       data-testid="cradle-advisory-toast"
       className={`${isClearance ? 'fixed z-[110]' : 'absolute z-30'} ${
         hookMobile
-          ? 'bottom-[172px] left-8 max-w-[300px]'
-          : 'bottom-[118px] left-4 max-w-[380px]'
-      } pointer-events-none w-full pr-4`}>
+          ? 'bottom-[288px] left-3 max-w-[300px]'
+          : 'bottom-[284px] left-3 max-w-[310px]'
+      } pointer-events-none w-full pr-2`}>
       <div
         className="relative rounded-md border bg-[#070B12]/94 shadow-2xl overflow-hidden"
         style={{borderColor: isClearance ? 'rgba(245, 158, 11, 0.7)' : 'rgba(34, 211, 238, 0.45)'}}>
@@ -164,7 +164,7 @@ export const CradleAdvisoryToast: React.FC<CradleAdvisoryToastProps> = ({
           </div>
 
           <p
-            className="text-[12px] leading-snug text-[#F8FAFC] whitespace-normal break-words"
+            className="text-[14px] leading-snug text-[#F8FAFC] whitespace-normal break-words"
             style={{fontFamily: DESIGN_TOKENS.fonts.body}}>
             {cleanMsg}
           </p>

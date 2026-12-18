@@ -3284,6 +3284,19 @@ function NecrogenesisGame() {
     });
   }, []);
 
+  const clearWeaponEmptyAdvisories = useCallback(() => {
+    setCradleQueue((prev) => {
+      const next = prev.filter(
+        (item) =>
+          !item.message.includes('empty!') &&
+          !item.message.includes('to reload'),
+      );
+      if (next.length === prev.length) return prev;
+      cradleQueueRef.current = next;
+      return next;
+    });
+  }, []);
+
   const triggerHardcoreNightmareAmbushPack = useCallback(
     (opts: {
       triggerKey: string;
@@ -4965,11 +4978,12 @@ function NecrogenesisGame() {
         s.partnerAlly.equippedWeapon =
           newAllyId === 'vance' ? 'pistol_9mm' : 'revolver_38';
       }
+      clearWeaponEmptyAdvisories();
       gameAudio.playConfirmSelect();
       syncHudFromSim(resizedInv, eff);
       return `OPERATIVE SWAPPED: ${OPERATIVE_SPECS[nextOp].name} (${ITEM_REGISTRY[getCanonicalMeleeForOperative(nextOp)].shortName} + STARTING KIT)`;
     },
-    [registerOwnedKeyItem, syncHudFromSim],
+    [clearWeaponEmptyAdvisories, registerOwnedKeyItem, syncHudFromSim],
   );
 
   const countSandboxArenaHostiles = useCallback((): number => {
@@ -11336,6 +11350,7 @@ function NecrogenesisGame() {
       const swapFast = eff.swapSpeedBonusPct > 0;
       s.drawTimer = swapFast ? 0.16 : 0.24;
       s.fireCooldown = Math.min(s.fireCooldown, swapFast ? 0.08 : 0.14);
+      clearWeaponEmptyAdvisories();
       gameAudio.playCrispClick();
       syncHudFromSim();
 
@@ -11343,7 +11358,7 @@ function NecrogenesisGame() {
       pushCradleAdvisory(msg, 'TELEMETRY');
       return msg;
     },
-    [pushCradleAdvisory, syncHudFromSim],
+    [clearWeaponEmptyAdvisories, pushCradleAdvisory, syncHudFromSim],
   );
 
   const triggerCycleWeapon = useCallback(

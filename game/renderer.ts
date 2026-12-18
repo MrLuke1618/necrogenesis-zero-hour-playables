@@ -3100,7 +3100,7 @@ function renderWorldAndLightingViewport(
     stabilizedFacingRight,
   );
   const vanceOptics: VanceMuzzleAndShoulderWorld | null =
-    !isElenaOperative && !isDev87
+    !isDev87
       ? resolveVanceMuzzleAndShoulderWorld(
           player.x,
           player.y,
@@ -3116,6 +3116,8 @@ function renderWorldAndLightingViewport(
             recoilTimer: player.recoilTimer ?? 0,
             isReloading: player.reloadTimer > 0,
             isFocusing: Boolean(player.isFocusing),
+            bioScannerActive: Boolean(player.bioScannerActive),
+            flashlightOn: player.flashlightOn,
           },
         )
       : null;
@@ -7739,6 +7741,7 @@ function renderWorldAndLightingViewport(
             vanceImg: assets['agent_vance'],
             assets,
             inBeam: !hideShoulderLight && fState !== 'OFF',
+            bioScannerActive: Boolean(player.bioScannerActive),
             damageFlashTimer: player.damageFlashTimer,
             isStealthActive: Boolean(player.isStealthActive),
             isDying: Boolean(player.isDying || player.hp <= 0),
@@ -8424,7 +8427,7 @@ function renderWorldAndLightingViewport(
     if (p.kind === 'shell') {
       ctx.translate(p.x, p.y);
       ctx.rotate(p.spin ?? (p.life * 22 + i));
-      if (!drawPilotShellSprite(ctx, assets['weapons_fx_pilot_atlas'])) {
+      if (!drawPilotShellSprite(ctx, assets['weapons_atlas'] ?? assets['weapons_fx_pilot_atlas'])) {
         ctx.fillStyle = '#F59E0B';
         ctx.fillRect(-2.6, -1.2, 5.2, 2.4);
         ctx.fillStyle = '#FFF3B0';
@@ -9402,6 +9405,11 @@ function renderWorldAndLightingViewport(
         }).zLayer === 'back'
       ) {
         drawVancePilotBodyOnly(ctx, {
+          operativeId: player.operativeId,
+          equippedWeapon:
+            defeat && defeat.timerSec >= 0.8
+              ? 'unarmed'
+              : player.equippedWeapon,
           x: player.x,
           y: player.y,
           aimAngle: coneBeamAngle,
@@ -9411,6 +9419,8 @@ function renderWorldAndLightingViewport(
           isFocusing: Boolean(player.isFocusing),
           recoilTimer: player.recoilTimer ?? 0,
           muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+          knifeSlashTimer: player.knifeSlashTimer,
+          knifeSlashDurationSec: player.knifeSlashDurationSec,
           animTime: timeSec,
           assets,
         });
@@ -10801,7 +10811,7 @@ export function renderSector09Scene(
     operativeDeadzoneFacing[player.operativeId === 'elena' ? 'elena' : 'vance'] ??
     Math.cos(sceneConeBeamAngle) >= 0;
   const vanceOpticsScene: VanceMuzzleAndShoulderWorld | null =
-    player.operativeId === 'vance' && !isDev87Scene
+    !isDev87Scene
       ? resolveVanceMuzzleAndShoulderWorld(
           player.x,
           player.y,
@@ -10817,6 +10827,8 @@ export function renderSector09Scene(
             recoilTimer: player.recoilTimer ?? 0,
             isReloading: player.reloadTimer > 0,
             isFocusing: Boolean(player.isFocusing),
+            bioScannerActive: Boolean(player.bioScannerActive),
+            flashlightOn: player.flashlightOn,
           },
         )
       : null;
@@ -10991,6 +11003,8 @@ export function renderSector09Scene(
       ctx.scale(zoom, zoom);
       ctx.translate(-camX, -camY);
       drawVancePilotBodyOnly(ctx, {
+        operativeId: player.operativeId,
+        equippedWeapon: player.equippedWeapon,
         x: player.x,
         y: player.y,
         aimAngle: sceneConeBeamAngle,
@@ -11000,6 +11014,8 @@ export function renderSector09Scene(
         isFocusing: Boolean(player.isFocusing),
         recoilTimer: player.recoilTimer ?? 0,
         muzzleFlashTimer: player.muzzleFlashTimer ?? 0,
+        knifeSlashTimer: player.knifeSlashTimer,
+        knifeSlashDurationSec: player.knifeSlashDurationSec,
         animTime: timeSec,
         assets: state.assets,
       });
