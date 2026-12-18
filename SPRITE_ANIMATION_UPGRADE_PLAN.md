@@ -268,15 +268,26 @@ Do **NOT** touch Dr. Elena, enemies, bosses, or secondary weapons yet. Validate 
 
 ---
 
-## 8. Shared `weapons_atlas.webp` & Multi-Operative Scaling Roadmap (Phase B–D)
+## 8. Hybrid Stance-Baked Pipeline & Multi-Operative Scaling Roadmap (Phase B–D)
 
-Once the Marcus Vance + `pistol_9mm` Pilot (`ENABLE_VANCE_8DIR_PILOT`) is verified in-game, scale cleanly across all 4 phases without duplicating weapon textures per character:
+Instead of baking all 15 weapons into separate full-body sprite sheets (which would blow past YouTube Playables' `30 MiB` cap), both **Marcus Vance** (`RECON-01`, tactical Kevlar + flashlight rig) and **Dr. Elena Rostova** (`BIO-SCI-04`, Hazmat coat + 360° handheld lighter) share a **hybrid stance-baked pipeline** mapped directly from the audited weapon roster (`game/weaponStats.ts`, `game/operatives.ts`):
 
-### A. Shared `weapons_atlas.webp` Schema (All 15 Weapons + Hand Caps + Class FX)
-Every weapon lives once inside a single `512x512` RGBA atlas (`weapons_atlas.webp`) + JSON manifest (`weapons_atlas.json`) shared by **both Marcus Vance and Dr. Elena Rostova**:
+### A. Audited Weapon-to-Stance Mapping (15 Weapons + 2 Throwables + Unarmed)
+
+| Hybrid Stance Class | Audited Weapons Included | Hold & Rendering Architecture |
+| :--- | :--- | :--- |
+| **`TRAVERSAL` (Weaponless Base)** | `unarmed`, `IDLE`, `WALK`, `RUN`, `STEALTH`, `HURT`, `DEATH` | 8-directional weaponless body frames (`S, SE, E, NE, N` + mirrored `SW, W, NW`). |
+| **`PISTOL` (One-Handed / Compact Sidearms & SMGs)** | `pistol_9mm` (Vance starter), `revolver_38` (Elena starter), `rail_pistol`, `smg_compact`, `smg_infinite` | Raised one-hand / compact ready stance (`AIM_HOLD`, `FIRE_RECOIL`, `RELOAD`) + rotated weapon sprite & `trigger_hand_cap` from `weapons_atlas.webp` (foreshortened on `N/NE/NW` with `zLayer: 'back'`). |
+| **`LONG_GUN` (Two-Handed Shouldered)** | `shotgun_riot` (Vance `1F-11`), `cryo_rifle` | Shouldered two-hand `AIM_HOLD` / `FIRE_RECOIL` / `RELOAD` body stance + `grip` + `supportHand` dual-socketed rifle/shotgun from `weapons_atlas.webp`. |
+| **`HEAVY` (Braced Heavy Ordnance)** | `magnum_44` (Zero-Tape Rig), `cryo_heavy_rig`, `grenade_launcher`, `aegis_disruptor` | Wide braced low-hip/heavy-rig stance + oversized heavy launcher/emitter sprites & class-specific blast/cryo/shock FX from `weapons_atlas.webp`. |
+| **`MELEE` (Baked-In Blade / Baton)** | `combat_knife` (Vance starter), `vibro_blade`, `stun_baton` (Elena starter), `overcharged_baton` | Knife/baton baked directly into the 8-dir slash/ready swing frames (plus shock/plasma arc overlay) so melee arcs stay crisp without rotation artifacts. |
+| **`THROWABLE` (Quick-Toss Overlay)** | `frag_grenade` (`[G]`), `cryo_canister` (`[X]`/`[T]`) | One-shot overhand toss animation triggered from active stance before returning to `AIM_HOLD`. |
+
+### B. Shared `weapons_atlas.webp` Schema (Ranged Weapons + Hand Caps + Class FX)
+Every ranged weapon sprite lives once inside a single `512x512` RGBA atlas (`weapons_atlas.webp`) + JSON manifest (`weapons_atlas.json`) shared by **both Marcus Vance and Dr. Elena Rostova**:
 
 ```ts
-export type WeaponGripClass = 'one_hand' | 'two_hand' | 'heavy' | 'melee';
+export type WeaponStanceClass = 'PISTOL' | 'LONG_GUN' | 'HEAVY' | 'MELEE';
 
 export interface SharedWeaponAtlasEntry {
   id: EquippedWeapon;
@@ -284,26 +295,25 @@ export interface SharedWeaponAtlasEntry {
   /** Primary trigger/handle pivot in weapon-local px */
   gripX: number;
   gripY: number;
-  /** Secondary support-hand forend/pump anchor (null for one-hand / melee) */
+  /** Secondary support-hand forend/pump anchor (null for PISTOL / MELEE) */
   supportHandX: number | null;
   supportHandY: number | null;
-  /** Exact barrel tip / emitter / blade tip in weapon-local px */
+  /** Exact barrel tip / emitter in weapon-local px */
   muzzleX: number;
   muzzleY: number;
-  gripClass: WeaponGripClass;
-  muzzleFxClass: 'ballistic_small' | 'ballistic_heavy' | 'cryo' | 'energy' | 'launcher' | 'melee_arc';
-  /** Optional holster / back-sling preview rect or reuse scaled world sprite */
+  stanceClass: WeaponStanceClass;
+  muzzleFxClass: 'ballistic_small' | 'ballistic_heavy' | 'cryo' | 'energy' | 'launcher';
   slingAngleDeg: number;
 }
 ```
 
-- **Operative Independence:** Vance (`vance_8dir_atlas`) and Elena (`elena_8dir_atlas`) only store per-operative `(handX, handY)` sockets, `(offHandX, offHandY)` support-arm anchors, and their own palette-matched `trigger_hand_cap` (`vance_glove_cap` vs `elena_glove_cap`). All 15 weapons mount identically onto both operatives!
+- **Operative Independence:** Vance (`vance_8dir_atlas`) and Elena (`elena_8dir_atlas`) store per-stance `(handX, handY)` sockets, `(offHandX, offHandY)` support-arm anchors, and their own palette-matched `trigger_hand_cap` (`vance_glove_cap` vs `elena_glove_cap`).
+- **Rear (`N`) Over-the-Shoulder Arm Cheat & Dedicated Rear/Top Weapon Sprite Rule:** Across all 6 hybrid stance groups (`TRAVERSAL`, `PISTOL`, `LONG_GUN`, `HEAVY`, `MELEE`, `THROWABLE`), rear-facing (`N`) combat frames must angle the operative's right shoulder/arm **outward past the torso outline** so the forearm and gloved grip remain clearly readable, paired with a dedicated rear/top-perspective weapon sprite (e.g., `pistol_9mm_rear`) instead of a 90°-rotated side profile.
 - **Real Rendering of `backSlingWeaponId` & `holsteredSecondary`:**
-  - Replace the current `void holsteredSecondary; void backSlingWeaponId;` stubs (`CharacterSprites.tsx:466-467`) with real atlas draws:
-    - **`backSlingWeaponId`** (`shotgun_riot`, `cryo_rifle`, `grenade_launcher`, `aegis_disruptor`, `smg_compact`): drawn at `~0.85x` world scale along a diagonal `42°` back-torso socket (`zLayer: 'back'` when facing `S/SE/SW/E/W` so the barrel/stock peeks above the shoulder; `zLayer: 'front'` across the rear MOLLE/hazmat vest when facing `N/NE/NW`).
-    - **`holsteredSecondary`** (`pistol_9mm` / `revolver_38` / `combat_knife` / `stun_baton`): drawn at `~0.55x` scale clipped to the hip/thigh socket when the opposite slot is active.
+  - **`backSlingWeaponId`** (`shotgun_riot`, `cryo_rifle`, `grenade_launcher`, `aegis_disruptor`, `cryo_heavy_rig`, `magnum_44`): drawn at `~0.85x` world scale along a `42°` back-torso socket (`zLayer: 'back'` on `S/SE/SW/E/W`; `zLayer: 'front'` on `N/NE/NW`).
+  - **`holsteredSecondary`** (`pistol_9mm`, `revolver_38`, `combat_knife`, `stun_baton`): drawn at `~0.55x` scale clipped to the hip/thigh socket.
 
-### B. Phased Rollout Schedule
-- **Phase B — Full Arsenal (`weapons_atlas.webp`):** Add remaining 14 weapons (`revolver_38`, `smg_compact`, `smg_infinite`, `rail_pistol`, `shotgun_riot`, `magnum_44`, `cryo_rifle`, `cryo_heavy_rig`, `grenade_launcher`, `aegis_disruptor`, `combat_knife`, `vibro_blade`, `stun_baton`, `overcharged_baton`) + 5 weapon-class muzzle flashes, cryo mist, energy arcs, and casings.
-- **Phase C — Full Operative Roster:** Expand Marcus Vance to remaining states (`RUN`, `STEALTH`, `RELOAD`, `THROW_GADGET`, `HEAL_USE`, `MELEE`, `HURT`, `DEATH`, `SAFEROOM_IDLE`) and run **Dr. Elena Rostova** through the identical `master_refs/elena_turnaround.png` -> 8-dir weaponless atlas pipeline (`~1.1 MB` per operative).
+### C. Phased Rollout Schedule
+- **Phase B — Full Ranged Arsenal (`weapons_atlas.webp`):** Add the 9 remaining ranged weapons (`revolver_38`, `rail_pistol`, `smg_compact`, `smg_infinite`, `shotgun_riot`, `cryo_rifle`, `magnum_44`, `cryo_heavy_rig`, `grenade_launcher`, `aegis_disruptor`) + 5 weapon-class muzzle flashes, cryo mist, energy arcs, and casings.
+- **Phase C — Hybrid Stance Sheets (Vance + Dr. Elena):** Expand Marcus Vance with `LONG_GUN`, `HEAVY`, and baked `MELEE` (`combat_knife`/`vibro_blade`) + remaining traversal states (`RUN`, `STEALTH`, `RELOAD`, `THROWABLE`, `HEAL`, `HURT`, `DEATH`), and run **Dr. Elena Rostova** through the identical `master_refs/elena_turnaround.png` -> 8-dir hybrid stance pipeline (`~1.1 MB` per operative).
 - **Phase D — Enemies & Bosses:** Generate Master Reference Sheets + trimmed `MaxRects` 8-dir WebP atlases (`128x128`–`224x224`) for all 5 enemy variants (`husk`, `blind_crawler`, `acid_spitter`, `armored_riot_husk`, `bio_warden`) and 3 bosses (`boss_goliath`, `boss_hydra`, `boss_apex_warden`), retiring the `~12.2 MB` `8192x512` single-angle strips so the full `.zip` stays safely under `24–26 MiB` (`<< 30 MiB` YouTube Playables cap).

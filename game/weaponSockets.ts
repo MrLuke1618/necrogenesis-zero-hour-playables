@@ -1,7 +1,7 @@
 import vancePilotAtlasJson from '../assets/images/vance_8dir_pilot_atlas.json';
 import weaponsFxPilotAtlasJson from '../assets/images/weapons_fx_pilot_atlas.json';
-import {clamp} from '../utils/helper';
-import {EquippedWeapon, OperativeAnimationState, OperativeId} from './types';
+import { clamp } from '../utils/helper';
+import { EquippedWeapon, OperativeAnimationState, OperativeId } from './types';
 
 /**
  * Toggleable feature flag for the Phase A Pilot (Marcus Vance 8-directional body
@@ -17,7 +17,7 @@ export function setVance8DirPilotEnabled(enabled: boolean): void {
 
 export function isVance8DirPilotEnabled(): boolean {
   if (typeof window !== 'undefined') {
-    const ov = (window as unknown as {__NEURO_VANCE_8DIR_PILOT__?: boolean})
+    const ov = (window as unknown as { __NEURO_VANCE_8DIR_PILOT__?: boolean })
       .__NEURO_VANCE_8DIR_PILOT__;
     if (typeof ov === 'boolean') return ov;
   }
@@ -45,7 +45,7 @@ export interface WeaponFrameSocket {
 
 export interface WeaponSpriteSpec {
   id: EquippedWeapon;
-  atlasRect: {x: number; y: number; w: number; h: number};
+  atlasRect: { x: number; y: number; w: number; h: number };
   displayW: number;
   displayH: number;
   /** Grip pivot inside displayW x displayH space */
@@ -74,7 +74,7 @@ interface AtlasFrameRect {
 const VANCE_FRAMES = vancePilotAtlasJson.frames as Record<string, AtlasFrameRect>;
 const WEAPON_FX_FRAMES = weaponsFxPilotAtlasJson.frames as Record<
   string,
-  {x: number; y: number; w: number; h: number}
+  { x: number; y: number; w: number; h: number }
 >;
 
 const PILOT_CELL_SIZE = vancePilotAtlasJson.cellSize || 128;
@@ -82,14 +82,14 @@ const PILOT_CELL_SIZE = vancePilotAtlasJson.cellSize || 128;
 export const PISTOL_9MM_SOCKET_SPEC: WeaponSpriteSpec = {
   id: 'pistol_9mm',
   atlasRect: WEAPON_FX_FRAMES.pistol_9mm,
-  displayW: 22,
-  displayH: 15,
-  gripPivotX: 6,
-  gripPivotY: 10,
-  muzzleLocalX: 21,
-  muzzleLocalY: 3.5,
-  ejectLocalX: 11.5,
-  ejectLocalY: 2.5,
+  displayW: 26,
+  displayH: 18,
+  gripPivotX: 6.5,
+  gripPivotY: 10.8,
+  muzzleLocalX: 23.6,
+  muzzleLocalY: 4.2,
+  ejectLocalX: 13.0,
+  ejectLocalY: 3.0,
   stance: 'PISTOL',
   muzzleFxKind: 'ballistic_small',
   recoilKickPx: 4.0,
@@ -101,35 +101,35 @@ export const PISTOL_9MM_SOCKET_SPEC: WeaponSpriteSpec = {
  */
 const VANCE_HAND_ANCHORS: Record<
   PilotAnimState,
-  Record<Dir5Base, {handX: number; handY: number; zLayer: 'front' | 'back'}>
+  Record<Dir5Base, { handX: number; handY: number; zLayer: 'front' | 'back' }>
 > = {
   AIM_HOLD: {
-    S: {handX: 64, handY: 48, zLayer: 'front'},
-    SE: {handX: 77, handY: 47, zLayer: 'front'},
-    E: {handX: 81, handY: 46, zLayer: 'front'},
-    NE: {handX: 77, handY: 43, zLayer: 'back'},
-    N: {handX: 69, handY: 40, zLayer: 'back'},
+    S: { handX: 64, handY: 48, zLayer: 'front' },
+    SE: { handX: 77, handY: 47, zLayer: 'front' },
+    E: { handX: 81, handY: 46, zLayer: 'front' },
+    NE: { handX: 73, handY: 46, zLayer: 'back' },
+    N: { handX: 90, handY: 39, zLayer: 'back' },
   },
   FIRE_RECOIL: {
-    S: {handX: 64, handY: 47, zLayer: 'front'},
-    SE: {handX: 76, handY: 46, zLayer: 'front'},
-    E: {handX: 80, handY: 45, zLayer: 'front'},
-    NE: {handX: 76, handY: 42, zLayer: 'back'},
-    N: {handX: 69, handY: 39, zLayer: 'back'},
+    S: { handX: 64, handY: 47, zLayer: 'front' },
+    SE: { handX: 76, handY: 46, zLayer: 'front' },
+    E: { handX: 80, handY: 45, zLayer: 'front' },
+    NE: { handX: 72, handY: 45, zLayer: 'back' },
+    N: { handX: 90, handY: 38, zLayer: 'back' },
   },
   WALK: {
-    S: {handX: 69, handY: 56, zLayer: 'front'},
-    SE: {handX: 74, handY: 54, zLayer: 'front'},
-    E: {handX: 73, handY: 53, zLayer: 'front'},
-    NE: {handX: 72, handY: 48, zLayer: 'back'},
-    N: {handX: 64, handY: 46, zLayer: 'back'},
+    S: { handX: 69, handY: 56, zLayer: 'front' },
+    SE: { handX: 74, handY: 54, zLayer: 'front' },
+    E: { handX: 73, handY: 53, zLayer: 'front' },
+    NE: { handX: 72, handY: 48, zLayer: 'back' },
+    N: { handX: 64, handY: 46, zLayer: 'back' },
   },
   IDLE: {
-    S: {handX: 70, handY: 58, zLayer: 'front'},
-    SE: {handX: 74, handY: 57, zLayer: 'front'},
-    E: {handX: 72, handY: 56, zLayer: 'front'},
-    NE: {handX: 72, handY: 50, zLayer: 'back'},
-    N: {handX: 64, handY: 48, zLayer: 'back'},
+    S: { handX: 70, handY: 58, zLayer: 'front' },
+    SE: { handX: 74, handY: 57, zLayer: 'front' },
+    E: { handX: 72, handY: 56, zLayer: 'front' },
+    NE: { handX: 72, handY: 50, zLayer: 'back' },
+    N: { handX: 64, handY: 48, zLayer: 'back' },
   },
 };
 
@@ -161,7 +161,7 @@ function angularDiffRad(a: number, b: number): number {
 export function resolveDir8WithHysteresis(
   aimAngle: number,
   prevDir8: Dir8 = lastResolvedDir8,
-): {dir8: Dir8; dir5: Dir5Base; flipX: boolean; facingRight: boolean} {
+): { dir8: Dir8; dir5: Dir5Base; flipX: boolean; facingRight: boolean } {
   const norm = Math.atan2(Math.sin(aimAngle), Math.cos(aimAngle));
   const deg = (norm * 180) / Math.PI;
 
@@ -217,7 +217,7 @@ export function resolveDir8WithHysteresis(
   }
 
   const facingRight = dir8 === 'E' || dir8 === 'SE' || dir8 === 'NE' || (dir8 === 'S' || dir8 === 'N' ? Math.cos(norm) >= 0 : false);
-  return {dir8, dir5, flipX, facingRight};
+  return { dir8, dir5, flipX, facingRight };
 }
 
 export interface VancePilotEligibilityOpts {
@@ -241,11 +241,11 @@ export function areVancePilotAtlasesReady(
   const wepImg = assets.weapons_fx_pilot_atlas;
   return Boolean(
     bodyImg &&
-      bodyImg.complete &&
-      bodyImg.naturalWidth > 0 &&
-      wepImg &&
-      wepImg.complete &&
-      wepImg.naturalWidth > 0,
+    bodyImg.complete &&
+    bodyImg.naturalWidth > 0 &&
+    wepImg &&
+    wepImg.complete &&
+    wepImg.naturalWidth > 0,
   );
 }
 
@@ -276,11 +276,11 @@ export function resolveVancePilotAnimState(opts: {
   playerAction?: OperativeAnimationState | string;
   isFocusing?: boolean;
   animTime?: number;
-}): {state: PilotAnimState; frameIdx: number} {
+}): { state: PilotAnimState; frameIdx: number } {
   const t = Math.max(0, Number.isFinite(opts.animTime) ? (opts.animTime ?? 0) : 0);
   if ((opts.muzzleFlashTimer ?? 0) > 0 || (opts.fireRecoilTimer ?? 0) > 0) {
     const f = Math.min(3, Math.floor((t * 16) % 4));
-    return {state: 'FIRE_RECOIL', frameIdx: f};
+    return { state: 'FIRE_RECOIL', frameIdx: f };
   }
   const moving =
     Boolean(opts.isSprinting) ||
@@ -290,11 +290,11 @@ export function resolveVancePilotAnimState(opts: {
   if (moving) {
     const fps = opts.isSprinting ? 14 : 10;
     const f = Math.floor((t * fps) % 6);
-    return {state: 'WALK', frameIdx: f};
+    return { state: 'WALK', frameIdx: f };
   }
   // When holding pistol_9mm in combat ready / aiming stance, use AIM_HOLD 2-frame cycle
   const f = Math.floor((t * 3.5) % 2);
-  return {state: 'AIM_HOLD', frameIdx: f};
+  return { state: 'AIM_HOLD', frameIdx: f };
 }
 
 export interface VancePilotOpticsWorld {
@@ -334,8 +334,8 @@ export function computeVancePilotOpticsWorld(
 ): VancePilotOpticsWorld {
   const drawSize = opts.drawSize ?? 84;
   const worldScale = drawSize / PILOT_CELL_SIZE;
-  const {dir8, dir5, flipX, facingRight} = resolveDir8WithHysteresis(aimAngle);
-  const {state, frameIdx} = resolveVancePilotAnimState({
+  const { dir8, dir5, flipX, facingRight } = resolveDir8WithHysteresis(aimAngle);
+  const { state, frameIdx } = resolveVancePilotAnimState({
     muzzleFlashTimer: opts.muzzleFlashTimer,
     fireRecoilTimer: opts.recoilTimer,
     moveSpeedRatio: opts.moveSpeedRatio,
@@ -362,20 +362,39 @@ export function computeVancePilotOpticsWorld(
 
   // Transform weapon-local muzzle & ejection port by aimAngle + flipY around gripPivot
   const spec = PISTOL_9MM_SOCKET_SPEC;
-  const mDx = spec.muzzleLocalX - spec.gripPivotX;
-  const mDy = (spec.muzzleLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
-  const muzzleWorldX = handWorldX + mDx * cosAim - mDy * sinAim;
-  const muzzleWorldY = handWorldY + mDx * sinAim + mDy * cosAim;
+  let muzzleWorldX: number;
+  let muzzleWorldY: number;
+  let ejectWorldX: number;
+  let ejectWorldY: number;
+  let shoulderX: number;
+  let shoulderY: number;
+  if (dir5 === 'N') {
+    // Dedicated rear/top-perspective pistol_9mm_rear pointing North from outward grip
+    muzzleWorldX = handWorldX + cosAim * 12;
+    muzzleWorldY = handWorldY + sinAim * 12;
+    ejectWorldX = handWorldX + 2;
+    ejectWorldY = handWorldY - 7;
+    shoulderX = handWorldX + cosAim * 8 + 2;
+    shoulderY = handWorldY + sinAim * 8;
+  } else {
+    const barrelForeshorten = dir5 === 'NE' ? 0.84 : 1;
+    const mDx = (spec.muzzleLocalX - spec.gripPivotX) * barrelForeshorten;
+    const mDy = (spec.muzzleLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
+    muzzleWorldX = handWorldX + mDx * cosAim - mDy * sinAim;
+    muzzleWorldY = handWorldY + mDx * sinAim + mDy * cosAim;
 
-  const eDx = spec.ejectLocalX - spec.gripPivotX;
-  const eDy = (spec.ejectLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
-  const ejectWorldX = handWorldX + eDx * cosAim - eDy * sinAim;
-  const ejectWorldY = handWorldY + eDx * sinAim + eDy * cosAim;
+    const eDx = (spec.ejectLocalX - spec.gripPivotX) * barrelForeshorten;
+    const eDy = (spec.ejectLocalY - spec.gripPivotY) * (flipY ? -1 : 1);
+    ejectWorldX = handWorldX + eDx * cosAim - eDy * sinAim;
+    ejectWorldY = handWorldY + eDx * sinAim + eDy * cosAim;
 
-  // Anchor weapon-mounted tactical flashlight just behind muzzle on underbarrel rail
-  const railDist = Math.max(4, spec.muzzleLocalX - spec.gripPivotX - 5);
-  const shoulderX = handWorldX + cosAim * railDist;
-  const shoulderY = handWorldY + sinAim * railDist;
+    const railDist = Math.max(
+      4,
+      (spec.muzzleLocalX - spec.gripPivotX - 5) * barrelForeshorten,
+    );
+    shoulderX = handWorldX + cosAim * railDist;
+    shoulderY = handWorldY + sinAim * railDist;
+  }
 
   const socket: WeaponFrameSocket = {
     handX: anchor.handX,
@@ -414,6 +433,45 @@ function drawSocketedPistolAndHand(
   alpha: number,
 ): void {
   const spec = PISTOL_9MM_SOCKET_SPEC;
+  const rearRect = WEAPON_FX_FRAMES.pistol_9mm_rear;
+
+  if (optics.dir5 === 'N' && rearRect) {
+    // Dedicated rear/top-perspective pistol_9mm_rear locked to outward gloved grip
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    ctx.globalAlpha = clamp(alpha, 0, 1);
+    ctx.translate(optics.handWorldX, optics.handWorldY);
+    const tilt = clamp((aimAngle + Math.PI * 0.5) * 0.45, -0.25, 0.25);
+    ctx.rotate(tilt);
+    ctx.drawImage(
+      wepAtlas,
+      rearRect.x,
+      rearRect.y,
+      rearRect.w,
+      rearRect.h,
+      -7,
+      -15,
+      14,
+      18,
+    );
+    const handRect = WEAPON_FX_FRAMES.trigger_hand_cap;
+    if (handRect) {
+      ctx.drawImage(
+        wepAtlas,
+        handRect.x,
+        handRect.y,
+        handRect.w,
+        handRect.h,
+        -5,
+        -4,
+        10,
+        8,
+      );
+    }
+    ctx.restore();
+    return;
+  }
+
   const rect = spec.atlasRect;
 
   ctx.save();
@@ -423,6 +481,9 @@ function drawSocketedPistolAndHand(
   ctx.rotate(aimAngle);
   if (optics.flipY) {
     ctx.scale(1, -1);
+  }
+  if (optics.dir5 === 'NE') {
+    ctx.scale(0.84, 0.96);
   }
   // Draw pistol_9mm aligned so gripPivot sits directly at (0, 0) = handWorld
   ctx.drawImage(
@@ -437,7 +498,7 @@ function drawSocketedPistolAndHand(
     spec.displayH,
   );
 
-  // Draw fingerless tactical glove trigger_hand_cap over grip
+  // Draw fingerless tactical glove trigger_hand_cap centered directly over gripPivot (0, 0)
   const handRect = WEAPON_FX_FRAMES.trigger_hand_cap;
   if (handRect) {
     ctx.drawImage(
@@ -446,10 +507,10 @@ function drawSocketedPistolAndHand(
       handRect.y,
       handRect.w,
       handRect.h,
-      -spec.gripPivotX - 1,
-      -spec.gripPivotY + 2.5,
-      10,
-      8,
+      -5.5,
+      -4.5,
+      11,
+      9,
     );
   }
   ctx.restore();
@@ -542,6 +603,9 @@ export function drawVancePilotBodyOnly(
   const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
   const frameRect = VANCE_FRAMES[frameKey] ?? VANCE_FRAMES[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
+  if (typeof window !== 'undefined') {
+    (window as unknown as { __NEURO_LAST_VANCE_FRAME__?: string }).__NEURO_LAST_VANCE_FRAME__ = frameKey;
+  }
 
   ctx.save();
   ctx.imageSmoothingEnabled = false;
@@ -612,6 +676,9 @@ export function drawVancePilotWithWeaponSockets(
   const frameKey = `${optics.state}_${optics.dir5}_${optics.frameIdx}`;
   const frameRect = VANCE_FRAMES[frameKey] ?? VANCE_FRAMES[`AIM_HOLD_${optics.dir5}_0`];
   if (!frameRect) return false;
+  if (typeof window !== 'undefined') {
+    (window as unknown as { __NEURO_LAST_VANCE_FRAME__?: string }).__NEURO_LAST_VANCE_FRAME__ = frameKey;
+  }
 
   // PASS 1: Back-layered weapon & flash (`N / NE / NW`)
   if (optics.zLayer === 'back') {

@@ -11331,6 +11331,24 @@ export function renderSector09Scene(
     if (bx < 250 && by < 190) {
       by = Math.min(maxPromptY, 190);
     }
+    // Avoid covering the player's head, torso, or held weapon (scaled by camera zoom)
+    const px = (player.x - camX) * zoom;
+    const py = (player.y - camY) * zoom;
+    const pLeft = px - 44 * zoom;
+    const pRight = px + 44 * zoom;
+    const pTop = py - 108 * zoom;
+    const pBottom = py + 12 * zoom;
+    if (bx < pRight && bx + pillW > pLeft && by < pBottom && by + pillH > pTop) {
+      const aboveY = pTop - pillH - 14;
+      const belowY = pBottom + 10;
+      if (aboveY >= topBarSafeY && !(bx + pillW > canvasWidth - 300 && aboveY < 244) && !(bx < 250 && aboveY < 190)) {
+        by = aboveY;
+      } else if (belowY <= maxPromptY) {
+        by = belowY;
+      } else {
+        by = Math.max(topBarSafeY, aboveY);
+      }
+    }
 
     // Frosted slate pill container
     ctx.fillStyle = 'rgba(10, 14, 18, 0.88)';

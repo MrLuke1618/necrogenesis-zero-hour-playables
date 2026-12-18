@@ -2134,7 +2134,7 @@ const MinimalistHudOverlayImpl: React.FC<MinimalistHudOverlayProps> = ({
         className={`absolute ${
           currentRoomId === 'training_range'
             ? 'top-[274px]'
-            : 'top-[80px]'
+            : 'top-3'
         } left-0 right-0 z-20 flex items-start justify-between gap-2 px-3 pointer-events-none transition-all duration-300 ${cornerVisibilityClass}`}>
       <div
         className={`pointer-events-auto flex flex-col items-start gap-1.5 min-w-0 flex-1 ${
